@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hail Mary — PhD & GIS Research Assistant</title>
+  <title>Hail Mary</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
@@ -15,6 +15,7 @@
       --muted: #8b949e;
       --accent: #2f81f7;
       --accent-hover: #58a6ff;
+      --alee-accent: #a371f7;
       --green: #3fb950;
       --red: #f85149;
     }
@@ -27,6 +28,68 @@
       display: flex;
       overflow: hidden;
     }
+
+    /* Profile Selector Screen */
+    #profile-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+      gap: 24px;
+    }
+    #profile-screen h1 { font-size: 1.8rem; letter-spacing: -0.5px; }
+    .profile-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .profile-card {
+      width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .profile-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-hover);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .profile-card.alee:hover { border-color: var(--alee-accent); }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: rgba(47,129,247,0.18);
+      color: var(--accent-hover);
+      border: 1px solid rgba(47,129,247,0.4);
+    }
+    .profile-card.alee .avatar {
+      background: rgba(163,113,247,0.18);
+      color: var(--alee-accent);
+      border-color: rgba(163,113,247,0.4);
+    }
+    .profile-card h2 { font-size: 1.15rem; }
+    .profile-card span { font-size: 0.82rem; color: var(--muted); }
+
     /* Sidebar */
     #sidebar {
       width: 280px;
@@ -35,7 +98,7 @@
       display: flex;
       flex-direction: column;
       padding: 16px;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
     .brand {
@@ -46,12 +109,17 @@
       font-size: 1.1rem;
     }
     .badge {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       background: rgba(47,129,247,0.15);
       color: var(--accent-hover);
       border: 1px solid rgba(47,129,247,0.4);
       padding: 2px 8px;
       border-radius: 999px;
+    }
+    .badge.alee {
+      background: rgba(163,113,247,0.15);
+      color: var(--alee-accent);
+      border-color: rgba(163,113,247,0.4);
     }
     button {
       background: var(--surface-2);
@@ -90,22 +158,12 @@
       align-items: center;
       gap: 6px;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
     .dot.ok { background: var(--green); }
     .dot.err { background: var(--red); }
 
     /* Main Chat */
-    #main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     header {
       padding: 12px 18px;
       border-bottom: 1px solid var(--border);
@@ -124,10 +182,7 @@
       font-size: 0.9rem;
       font-family: inherit;
     }
-    select:focus, input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent-hover);
-    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent-hover); }
     #messages {
       flex: 1;
       overflow-y: auto;
@@ -143,16 +198,8 @@
       line-height: 1.55;
       font-size: 0.95rem;
     }
-    .msg.user {
-      align-self: flex-end;
-      background: #1f3a60;
-      border: 1px solid #2f5891;
-    }
-    .msg.assistant {
-      align-self: flex-start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
+    .msg.user { align-self: flex-end; background: #1f3a60; border: 1px solid #2f5891; }
+    .msg.assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
     .msg pre {
       background: var(--bg);
       padding: 10px;
@@ -173,12 +220,7 @@
       gap: 10px;
       align-items: flex-end;
     }
-    #prompt {
-      flex: 1;
-      resize: none;
-      min-height: 46px;
-      max-height: 180px;
-    }
+    #prompt { flex: 1; resize: none; min-height: 46px; max-height: 180px; }
 
     /* Modal */
     #modal-backdrop {
@@ -213,15 +255,33 @@
   </style>
 </head>
 <body>
+  <!-- Profile Switcher Gate -->
+  <div id="profile-screen">
+    <h1>Hail Mary</h1>
+    <div class="profile-grid">
+      <div class="profile-card" onclick="selectProfile('erik')">
+        <div class="avatar">E</div>
+        <h2>Erik</h2>
+        <span>Private Workspace</span>
+      </div>
+      <div class="profile-card alee" onclick="selectProfile('alee')">
+        <div class="avatar">A</div>
+        <h2>Alee</h2>
+        <span>Private Workspace</span>
+      </div>
+    </div>
+  </div>
+
   <aside id="sidebar">
     <div class="brand">
       <span>Hail Mary</span>
-      <span class="badge">PhD / GIS</span>
+      <span id="profile-badge" class="badge">Erik</span>
     </div>
-    <button class="primary" onclick="newChat()">+ New Research Session</button>
+    <button onclick="switchProfile()">⇄ Switch Profile</button>
+    <button class="primary" onclick="newChat()">+ New Session</button>
     <button onclick="openSettings()">⚙️ Keys & GitHub Sync</button>
     <button onclick="syncMemoryFromGitHub()">↻ Pull Memory</button>
-    <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Persistent Research Memory</div>
+    <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Memory (<span id="mem-filename">memory-erik.md</span>)</div>
     <div id="memory-preview">No memory loaded yet.</div>
     <div class="status">
       <span id="sync-dot" class="dot"></span>
@@ -239,7 +299,7 @@
         <select id="model"></select>
       </div>
       <div style="display:flex; gap:8px;">
-        <button onclick="distillMemory()" title="Extract key PhD/GIS facts from this chat into private GitHub memory">🧠 Learn & Save</button>
+        <button onclick="distillMemory()" title="Save key facts from this chat into this profile's private GitHub memory">🧠 Learn & Save</button>
         <button onclick="openSettings()">⚙️</button>
       </div>
     </header>
@@ -247,15 +307,19 @@
     <div id="messages"></div>
 
     <div id="composer">
-      <textarea id="prompt" rows="2" placeholder="Ask about GIS workflows, spatial analysis, PhD literature, Python/R scripts..." onkeydown="handleKey(event)"></textarea>
+      <textarea id="prompt" rows="2" placeholder="Ask anything..." onkeydown="handleKey(event)"></textarea>
       <button class="primary" id="send-btn" onclick="sendMessage()">Send</button>
     </div>
   </main>
 
   <div id="modal-backdrop">
     <div id="modal">
-      <h3 style="font-size:1.05rem;">Hail Mary — Private Configuration</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Stored locally in your browser. Memory syncs only to your private GitHub repo.</p>
+      <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
+      <p style="font-size:0.8rem; color:var(--muted);">Stored separately for this profile. Syncs only to its dedicated memory file in your private GitHub repo.</p>
+      <div class="field">
+        <label>Display Name</label>
+        <input type="text" id="cfg-name" />
+      </div>
       <div class="field">
         <label>Google AI Studio API Key (AIza...)</label>
         <input type="password" id="cfg-gemini" placeholder="AIzaSy..." />
@@ -275,11 +339,15 @@
         </div>
       </div>
       <div class="field">
+        <label>Memory File Path in Repo</label>
+        <input type="text" id="cfg-gh-file" placeholder="memory-erik.md" />
+      </div>
+      <div class="field">
         <label>GitHub Fine-Grained Token (github_pat_...)</label>
         <input type="password" id="cfg-gh-token" placeholder="github_pat_..." />
       </div>
       <div class="field">
-        <label>Core Research Persona / Instructions</label>
+        <label>Core Persona / Instructions</label>
         <textarea id="cfg-persona" rows="3"></textarea>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
@@ -292,7 +360,7 @@
   <script>
     const MODELS = {
       gemini: [
-        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite (Fast & Free)" },
+        { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash (Fast & Capable)" },
         { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro (Deep Reasoning)" },
         { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash" }
       ],
@@ -304,19 +372,77 @@
       ]
     };
 
-    const DEFAULT_PERSONA = `You are Hail Mary, a private, self-improving PhD and GIS research collaborator. Provide rigorous, reproducible spatial analysis advice (QGIS, ArcGIS Pro, Python geopandas/rasterio, R sf/terra, PostGIS, remote sensing, academic writing). Be concise, precise, and cite methodological assumptions.`;
-
-    let state = {
-      geminiKey: localStorage.getItem("hm_gemini") || "",
-      openrouterKey: localStorage.getItem("hm_openrouter") || "",
-      ghUser: localStorage.getItem("hm_gh_user") || "erikonway",
-      ghRepo: localStorage.getItem("hm_gh_repo") || "hail-mary-memory",
-      ghToken: localStorage.getItem("hm_gh_token") || "",
-      persona: localStorage.getItem("hm_persona") || DEFAULT_PERSONA,
-      memory: localStorage.getItem("hm_memory") || "# PhD & GIS Research Memory\n- Research focus: PhD & GIS spatial analysis.\n",
-      memorySha: null,
-      history: []
+    const PROFILE_DEFAULTS = {
+      erik: {
+        name: "Erik",
+        file: "memory-erik.md",
+        persona: "You are Hail Mary, Erik's private, self-improving AI collaborator. Provide clear, thorough, well-structured answers and remember key details across sessions.",
+        starterMemory: "# Erik's Memory\n- Workspace initialized.\n"
+      },
+      alee: {
+        name: "Alee",
+        file: "memory-alee.md",
+        persona: "You are Hail Mary, Alee's private, self-improving AI collaborator. Be clear, supportive, structured, and remember key preferences, projects, and notes across sessions.",
+        starterMemory: "# Alee's Memory\n- Workspace initialized.\n"
+      }
     };
+
+    let currentProfile = null;
+    let state = {};
+
+    function pKey(k) {
+      return `hm_${currentProfile}_${k}`;
+    }
+
+    function loadProfileState(profileId) {
+      currentProfile = profileId;
+      const def = PROFILE_DEFAULTS[profileId];
+
+      const legacyGemini = localStorage.getItem("hm_gemini") || "";
+      const legacyGhUser = localStorage.getItem("hm_gh_user") || "erikonway";
+      const legacyGhRepo = localStorage.getItem("hm_gh_repo") || "hail-mary-memory";
+      const legacyGhToken = localStorage.getItem("hm_gh_token") || "";
+
+      state = {
+        name: localStorage.getItem(pKey("name")) || def.name,
+        geminiKey: localStorage.getItem(pKey("gemini")) || legacyGemini,
+        openrouterKey: localStorage.getItem(pKey("openrouter")) || "",
+        ghUser: localStorage.getItem(pKey("gh_user")) || legacyGhUser,
+        ghRepo: localStorage.getItem(pKey("gh_repo")) || legacyGhRepo,
+        ghFile: localStorage.getItem(pKey("gh_file")) || def.file,
+        ghToken: localStorage.getItem(pKey("gh_token")) || legacyGhToken,
+        persona: localStorage.getItem(pKey("persona")) || def.persona,
+        memory: localStorage.getItem(pKey("memory")) || def.starterMemory,
+        memorySha: null,
+        history: []
+      };
+    }
+
+    function selectProfile(profileId) {
+      loadProfileState(profileId);
+      document.getElementById("profile-screen").style.display = "none";
+
+      const badge = document.getElementById("profile-badge");
+      badge.textContent = state.name;
+      badge.className = "badge" + (profileId === "alee" ? " alee" : "");
+      document.getElementById("mem-filename").textContent = state.ghFile;
+
+      renderMemory();
+      document.getElementById("messages").innerHTML = "";
+
+      if (!state.geminiKey && !state.openrouterKey) {
+        addBubble("assistant", `Welcome, **${state.name}**. Click **⚙️ Keys & GitHub Sync** to configure your API key and GitHub sync.`);
+        openSettings();
+      } else {
+        syncMemoryFromGitHub();
+        newChat();
+      }
+    }
+
+    function switchProfile() {
+      currentProfile = null;
+      document.getElementById("profile-screen").style.display = "flex";
+    }
 
     function updateModelList() {
       const p = document.getElementById("provider").value;
@@ -335,10 +461,13 @@
     }
 
     function openSettings() {
+      document.getElementById("modal-title").textContent = `Hail Mary — ${state.name}'s Configuration`;
+      document.getElementById("cfg-name").value = state.name;
       document.getElementById("cfg-gemini").value = state.geminiKey;
       document.getElementById("cfg-openrouter").value = state.openrouterKey;
       document.getElementById("cfg-gh-user").value = state.ghUser;
       document.getElementById("cfg-gh-repo").value = state.ghRepo;
+      document.getElementById("cfg-gh-file").value = state.ghFile;
       document.getElementById("cfg-gh-token").value = state.ghToken;
       document.getElementById("cfg-persona").value = state.persona;
       document.getElementById("modal-backdrop").style.display = "flex";
@@ -349,19 +478,26 @@
     }
 
     async function saveSettings() {
+      state.name = document.getElementById("cfg-name").value.trim() || PROFILE_DEFAULTS[currentProfile].name;
       state.geminiKey = document.getElementById("cfg-gemini").value.trim();
       state.openrouterKey = document.getElementById("cfg-openrouter").value.trim();
       state.ghUser = document.getElementById("cfg-gh-user").value.trim() || "erikonway";
       state.ghRepo = document.getElementById("cfg-gh-repo").value.trim() || "hail-mary-memory";
+      state.ghFile = document.getElementById("cfg-gh-file").value.trim() || PROFILE_DEFAULTS[currentProfile].file;
       state.ghToken = document.getElementById("cfg-gh-token").value.trim();
-      state.persona = document.getElementById("cfg-persona").value.trim() || DEFAULT_PERSONA;
+      state.persona = document.getElementById("cfg-persona").value.trim() || PROFILE_DEFAULTS[currentProfile].persona;
 
-      localStorage.setItem("hm_gemini", state.geminiKey);
-      localStorage.setItem("hm_openrouter", state.openrouterKey);
-      localStorage.setItem("hm_gh_user", state.ghUser);
-      localStorage.setItem("hm_gh_repo", state.ghRepo);
-      localStorage.setItem("hm_gh_token", state.ghToken);
-      localStorage.setItem("hm_persona", state.persona);
+      localStorage.setItem(pKey("name"), state.name);
+      localStorage.setItem(pKey("gemini"), state.geminiKey);
+      localStorage.setItem(pKey("openrouter"), state.openrouterKey);
+      localStorage.setItem(pKey("gh_user"), state.ghUser);
+      localStorage.setItem(pKey("gh_repo"), state.ghRepo);
+      localStorage.setItem(pKey("gh_file"), state.ghFile);
+      localStorage.setItem(pKey("gh_token"), state.ghToken);
+      localStorage.setItem(pKey("persona"), state.persona);
+
+      document.getElementById("profile-badge").textContent = state.name;
+      document.getElementById("mem-filename").textContent = state.ghFile;
 
       closeSettings();
       await syncMemoryFromGitHub();
@@ -380,7 +516,7 @@
         return;
       }
       setStatus(null, "Syncing memory...");
-      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/memory.md`;
+      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
       try {
         const res = await fetch(url, {
           headers: {
@@ -389,24 +525,24 @@
           }
         });
         if (res.status === 404) {
-          await pushMemoryToGitHub("Initialize memory.md");
+          await pushMemoryToGitHub(`Initialize ${state.ghFile}`);
           return;
         }
         if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
         const data = await res.json();
         state.memorySha = data.sha;
         state.memory = decodeB64(data.content);
-        localStorage.setItem("hm_memory", state.memory);
+        localStorage.setItem(pKey("memory"), state.memory);
         renderMemory();
-        setStatus(true, "Synced with private repo");
+        setStatus(true, `Synced (${state.ghFile})`);
       } catch (e) {
         setStatus(false, "Sync error: " + e.message);
       }
     }
 
-    async function pushMemoryToGitHub(commitMsg = "Update research memory") {
+    async function pushMemoryToGitHub(commitMsg = "Update memory") {
       if (!state.ghToken) return;
-      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/memory.md`;
+      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
       const body = {
         message: commitMsg,
         content: encodeB64(state.memory)
@@ -424,9 +560,9 @@
       if (!res.ok) throw new Error(`Push HTTP ${res.status}`);
       const data = await res.json();
       state.memorySha = data.content.sha;
-      localStorage.setItem("hm_memory", state.memory);
+      localStorage.setItem(pKey("memory"), state.memory);
       renderMemory();
-      setStatus(true, "Memory saved to GitHub");
+      setStatus(true, `Saved to ${state.ghFile}`);
     }
 
     function addBubble(role, text) {
@@ -446,7 +582,7 @@
     function newChat() {
       state.history = [];
       document.getElementById("messages").innerHTML = "";
-      addBubble("assistant", "Ready for a new PhD / GIS session. Your persistent memory is active.");
+      addBubble("assistant", `Welcome back, **${state.name}**. Your memory (\`${state.ghFile}\`) is active.`);
     }
 
     function handleKey(e) {
@@ -459,7 +595,7 @@
     async function callLLM(messagesArray) {
       const provider = document.getElementById("provider").value;
       const model = document.getElementById("model").value;
-      const systemPrompt = `${state.persona}\n\n--- PERSISTENT RESEARCH MEMORY ---\n${state.memory}`;
+      const systemPrompt = `${state.persona}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
 
       if (provider === "gemini") {
         if (!state.geminiKey) throw new Error("Missing Google AI Studio API Key (click ⚙️).");
@@ -531,28 +667,19 @@
           ...state.history,
           {
             role: "user",
-            content: "Update our Persistent Research Memory markdown document by merging any new PhD research details, GIS datasets, projections/CRS, methods, software preferences, or open questions from this conversation into the existing memory. Keep it clean, deduplicated, structured in Markdown, and return ONLY the updated Markdown document."
+            content: "Update our Persistent Memory markdown document by merging any new details, preferences, notes, projects, or open questions from this conversation into the existing memory. Keep it clean, deduplicated, structured in Markdown, and return ONLY the updated Markdown document."
           }
         ];
         const updated = await callLLM(distillPrompt);
         state.memory = updated.replace(/^```markdown\n?|```$/g, "").trim();
-        await pushMemoryToGitHub("Self-improve: distill session insights");
-        addBubble("assistant", "✅ **Memory updated & synced** to your private `hail-mary-memory` repository.");
+        await pushMemoryToGitHub(`Update ${state.ghFile}`);
+        addBubble("assistant", `✅ **Memory updated & synced** to \`${state.ghFile}\`.`);
       } catch (err) {
         setStatus(false, "Learn failed: " + err.message);
       }
     }
 
-    // Boot
     updateModelList();
-    renderMemory();
-    if (!state.geminiKey && !state.openrouterKey) {
-      addBubble("assistant", "Welcome to **Hail Mary**! Click **⚙️ Keys & GitHub Sync** to paste your Google AI Studio key, OpenRouter key, and GitHub token.");
-      openSettings();
-    } else {
-      syncMemoryFromGitHub();
-      newChat();
-    }
   </script>
 </body>
 </html>
