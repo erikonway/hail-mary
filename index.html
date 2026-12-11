@@ -17,6 +17,7 @@
       --accent-hover: #58a6ff;
       --alee-accent: #a371f7;
       --green: #3fb950;
+      --amber: #d29922;
       --red: #f85149;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -92,13 +93,13 @@
 
     /* Sidebar */
     #sidebar {
-      width: 290px;
+      width: 300px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 16px;
-      gap: 10px;
+      padding: 14px;
+      gap: 8px;
       flex-shrink: 0;
     }
     .brand {
@@ -125,10 +126,10 @@
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 7px 10px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       transition: 0.15s;
     }
     button:hover { border-color: var(--accent-hover); }
@@ -146,23 +147,102 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
+      padding: 6px 10px;
+      font-size: 0.8rem;
     }
-    #memory-preview {
-      flex: 1;
+    .section-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    /* 30-Day Chat History List */
+    #chat-list {
+      flex: 1.1;
+      min-height: 110px;
       overflow-y: auto;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px;
-      font-size: 0.79rem;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: 0.12s;
+    }
+    .chat-item:hover { background: var(--surface-2); }
+    .chat-item.active {
+      background: rgba(47,129,247,0.14);
+      border-color: rgba(47,129,247,0.45);
+    }
+    .chat-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .chat-title {
+      font-size: 0.82rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-ttl {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .chat-ttl.soon { color: var(--amber); font-weight: 600; }
+    .chat-actions {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 2px 5px;
+      font-size: 0.74rem;
+      border-radius: 4px;
+    }
+    .mini-btn:hover {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .mini-btn.del:hover { color: var(--red); }
+
+    #memory-preview {
+      flex: 0.9;
+      min-height: 90px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.76rem;
       color: var(--muted);
       white-space: pre-wrap;
-      line-height: 1.45;
+      line-height: 1.4;
     }
     .status {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       display: flex;
       align-items: center;
@@ -297,18 +377,18 @@
     }
     #prompt { flex: 1; resize: none; min-height: 46px; max-height: 180px; }
 
-    /* Modal */
-    #modal-backdrop {
+    /* Modals */
+    .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.75);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
-    #modal {
+    .modal-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -320,6 +400,11 @@
       gap: 12px;
       max-height: 90dvh;
       overflow-y: auto;
+    }
+    #expiry-backdrop { z-index: 90; }
+    #expiry-box {
+      max-width: 440px;
+      border-color: var(--amber);
     }
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; color: var(--muted); }
     .row { display: flex; gap: 10px; }
@@ -352,16 +437,30 @@
       <span>Hail Mary</span>
       <span id="profile-badge" class="badge">Erik</span>
     </div>
-    <button onclick="switchProfile()">⇄ Switch Profile</button>
-    <button class="primary" onclick="newChat()">+ New Session</button>
-    <button onclick="openSettings()">⚙️ Keys & GitHub Sync</button>
-    <button onclick="syncMemoryFromGitHub()">↻ Pull Memory</button>
+    <div style="display:flex; gap:6px;">
+      <button style="flex:1;" onclick="switchProfile()">⇄ Switch</button>
+      <button class="primary" style="flex:1.4;" onclick="newChat()">+ New Chat</button>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button style="flex:1;" onclick="openSettings()">⚙️ Keys</button>
+      <button style="flex:1;" onclick="syncMemoryFromGitHub()">↻ Pull</button>
+    </div>
     <div class="toggle-row">
       <span>Auto-Save Notes</span>
       <input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" />
     </div>
-    <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Memory (<span id="mem-filename">memory-erik.md</span>)</div>
+
+    <div class="section-label">
+      <span>Recent Chats (30 Days)</span>
+      <span id="chat-count">0</span>
+    </div>
+    <div id="chat-list"></div>
+
+    <div class="section-label">
+      <span>Memory (<span id="mem-filename">memory-erik.md</span>)</span>
+    </div>
     <div id="memory-preview">No memory loaded yet.</div>
+
     <div class="status">
       <span id="sync-dot" class="dot"></span>
       <span id="sync-text">Not connected</span>
@@ -396,8 +495,9 @@
     </div>
   </main>
 
-  <div id="modal-backdrop">
-    <div id="modal">
+  <!-- Settings Modal -->
+  <div id="modal-backdrop" class="backdrop">
+    <div id="modal" class="modal-box">
       <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
       <p style="font-size:0.8rem; color:var(--muted);">Stored separately for this profile. Syncs only to its dedicated memory file in your private GitHub repo.</p>
       <div class="field">
@@ -441,7 +541,22 @@
     </div>
   </div>
 
+  <!-- 30-Day Expiration Pop-Up Warning -->
+  <div id="expiry-backdrop" class="backdrop">
+    <div id="expiry-box" class="modal-box">
+      <h3 style="font-size:1.05rem; color:var(--amber);">⏳ Chat Expiration Notice</h3>
+      <p id="expiry-message" style="font-size:0.92rem; line-height:1.5; color:var(--text);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button style="color:var(--red); border-color:rgba(248,81,73,0.4);" onclick="confirmDeleteExpiring()">Delete Now</button>
+        <button class="primary" onclick="keepExpiringChat()">Keep It (Extend 30 Days)</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
     const MODELS = {
       gemini: [
         { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite (Fast & Free)" },
@@ -488,6 +603,8 @@ Rules:
     let state = {};
     let stagedAttachments = [];
     let isDistilling = false;
+    let expiryQueue = [];
+    let activeExpirySession = null;
 
     function pKey(k) {
       return `hm_${currentProfile}_${k}`;
@@ -503,6 +620,13 @@ Rules:
       const legacyGhToken = localStorage.getItem("hm_gh_token") || "";
       const savedAuto = localStorage.getItem(pKey("autosave"));
 
+      let savedSessions = [];
+      try {
+        savedSessions = JSON.parse(localStorage.getItem(pKey("sessions")) || "[]");
+      } catch (e) {
+        savedSessions = [];
+      }
+
       state = {
         name: localStorage.getItem(pKey("name")) || def.name,
         geminiKey: localStorage.getItem(pKey("gemini")) || legacyGemini,
@@ -515,8 +639,188 @@ Rules:
         memory: localStorage.getItem(pKey("memory")) || def.starterMemory,
         autoSave: savedAuto === null ? true : savedAuto === "true",
         memorySha: null,
+        sessions: savedSessions,
+        currentSessionId: null,
         history: []
       };
+    }
+
+    function persistSessions() {
+      // Strip heavy binary base64 payloads from saved localStorage sessions so storage never overflows
+      const compactSessions = state.sessions.slice(0, 40).map(s => ({
+        ...s,
+        history: s.history.map(m => ({
+          role: m.role,
+          content: m.content,
+          attachments: (m.attachments || []).map(a => ({
+            kind: a.kind,
+            name: a.name,
+            text: a.kind === "text" ? (a.text || "").slice(0, 12000) : undefined
+          }))
+        }))
+      }));
+      try {
+        localStorage.setItem(pKey("sessions"), JSON.stringify(compactSessions));
+      } catch (e) {
+        // Fallback: keep last 15 text-only sessions if storage quota is tight
+        const slim = compactSessions.slice(0, 15).map(s => ({
+          ...s,
+          history: s.history.map(m => ({ role: m.role, content: m.content }))
+        }));
+        localStorage.setItem(pKey("sessions"), JSON.stringify(slim));
+      }
+      renderChatList();
+    }
+
+    function formatRemaining(msLeft) {
+      if (msLeft <= 0) return "now (30-day limit reached)";
+      const hours = Math.ceil(msLeft / (60 * 60 * 1000));
+      if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"}`;
+      const days = Math.ceil(msLeft / ONE_DAY_MS);
+      return `${days} day${days === 1 ? "" : "s"}`;
+    }
+
+    function checkExpiringSessions() {
+      const now = Date.now();
+      expiryQueue = state.sessions.filter(s => {
+        const msLeft = s.expiresAt - now;
+        const alreadyWarned = s.warnedAt && (now - s.warnedAt) < 12 * 60 * 60 * 1000;
+        return msLeft <= ONE_DAY_MS && !alreadyWarned;
+      });
+      showNextExpiryPrompt();
+    }
+
+    function showNextExpiryPrompt() {
+      if (!expiryQueue.length) {
+        document.getElementById("expiry-backdrop").style.display = "none";
+        activeExpirySession = null;
+        return;
+      }
+      activeExpirySession = expiryQueue.shift();
+      const msLeft = activeExpirySession.expiresAt - Date.now();
+      const timeLabel = formatRemaining(msLeft);
+      document.getElementById("expiry-message").innerHTML =
+        `<strong>"${escapeHtml(activeExpirySession.title)}"</strong> will delete in <strong>${escapeHtml(timeLabel)}</strong>. If you still need this conversation to continue your work, please click <strong>Keep It</strong>.`;
+      document.getElementById("expiry-backdrop").style.display = "flex";
+    }
+
+    function keepExpiringChat() {
+      if (activeExpirySession) {
+        const s = state.sessions.find(x => x.id === activeExpirySession.id);
+        if (s) {
+          s.expiresAt = Date.now() + THIRTY_DAYS_MS;
+          s.warnedAt = null;
+          persistSessions();
+        }
+      }
+      showNextExpiryPrompt();
+    }
+
+    function confirmDeleteExpiring() {
+      if (activeExpirySession) {
+        deleteSessionById(activeExpirySession.id, true);
+      }
+      showNextExpiryPrompt();
+    }
+
+    function keepSessionById(id, e) {
+      if (e) e.stopPropagation();
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      s.expiresAt = Date.now() + THIRTY_DAYS_MS;
+      s.warnedAt = null;
+      persistSessions();
+      setStatus(true, `Kept "${s.title}" for 30 more days`);
+    }
+
+    function deleteSessionById(id, skipConfirm = false, e = null) {
+      if (e) e.stopPropagation();
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      if (!skipConfirm) {
+        const msLeft = s.expiresAt - Date.now();
+        const ok = confirm(`"${s.title}" will delete in ${formatRemaining(msLeft)}.\n\nClick OK to delete it now, or Cancel to keep it.`);
+        if (!ok) return;
+      }
+      state.sessions = state.sessions.filter(x => x.id !== id);
+      persistSessions();
+      if (state.currentSessionId === id) {
+        newChat();
+      }
+    }
+
+    function renderChatList() {
+      const list = document.getElementById("chat-list");
+      document.getElementById("chat-count").textContent = state.sessions.length;
+      if (!state.sessions.length) {
+        list.innerHTML = `<div style="font-size:0.76rem; color:var(--muted); padding:6px;">No saved chats yet. Your chats stay here for 30 days.</div>`;
+        return;
+      }
+      const now = Date.now();
+      list.innerHTML = state.sessions.map(s => {
+        const msLeft = s.expiresAt - now;
+        const daysLeft = Math.max(0, Math.ceil(msLeft / ONE_DAY_MS));
+        const soon = msLeft <= ONE_DAY_MS * 2;
+        const activeClass = s.id === state.currentSessionId ? " active" : "";
+        return `
+          <div class="chat-item${activeClass}" onclick="loadSession('${s.id}')">
+            <div class="chat-meta">
+              <div class="chat-title" title="${escapeHtml(s.title)}">${escapeHtml(s.title)}</div>
+              <div class="chat-ttl${soon ? " soon" : ""}">${daysLeft === 0 ? "Expiring today" : daysLeft + "d left"}</div>
+            </div>
+            <div class="chat-actions">
+              <button class="mini-btn" title="Keep for 30 more days" onclick="keepSessionById('${s.id}', event)">📌</button>
+              <button class="mini-btn del" title="Delete chat" onclick="deleteSessionById('${s.id}', false, event)">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deriveTitle(text, attachments) {
+      const clean = (text || "").replace(/\s+/g, " ").trim();
+      if (clean) return clean.length > 36 ? clean.slice(0, 36) + "…" : clean;
+      if (attachments && attachments.length) return `File: ${attachments[0].name}`;
+      return "Untitled Chat";
+    }
+
+    function saveCurrentSessionToHistory(firstUserText = "", firstAttachments = []) {
+      if (!state.history.length) return;
+      const now = Date.now();
+      let session = state.sessions.find(s => s.id === state.currentSessionId);
+      if (!session) {
+        const id = "chat_" + now + "_" + Math.random().toString(36).slice(2, 6);
+        state.currentSessionId = id;
+        session = {
+          id,
+          title: deriveTitle(firstUserText, firstAttachments),
+          createdAt: now,
+          updatedAt: now,
+          expiresAt: now + THIRTY_DAYS_MS,
+          history: []
+        };
+        state.sessions.unshift(session);
+      } else {
+        session.updatedAt = now;
+        session.expiresAt = now + THIRTY_DAYS_MS;
+        // Move active session to top
+        state.sessions = [session, ...state.sessions.filter(s => s.id !== session.id)];
+      }
+      session.history = [...state.history];
+      persistSessions();
+    }
+
+    function loadSession(id) {
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      state.currentSessionId = s.id;
+      state.history = s.history.map(m => ({ ...m }));
+      const box = document.getElementById("messages");
+      box.innerHTML = "";
+      for (const m of state.history) {
+        addBubble(m.role, m.content, m.attachments || []);
+      }
+      renderChatList();
     }
 
     function toggleAutoSave() {
@@ -538,15 +842,21 @@ Rules:
       stagedAttachments = [];
       renderStagedFiles();
       renderMemory();
+      renderChatList();
       document.getElementById("messages").innerHTML = "";
 
       if (!state.geminiKey && !state.openrouterKey) {
-        addBubble("assistant", `Welcome, **${state.name}**. Click **⚙️ Keys & GitHub Sync** to configure your API key and GitHub sync.`);
+        addBubble("assistant", `Welcome, **${state.name}**. Click **⚙️ Keys** to configure your API key and GitHub sync.`);
         openSettings();
       } else {
         syncMemoryFromGitHub();
-        newChat();
+        if (state.sessions.length) {
+          loadSession(state.sessions[0].id);
+        } else {
+          newChat();
+        }
       }
+      checkExpiringSessions();
     }
 
     function switchProfile() {
@@ -673,7 +983,6 @@ Rules:
         body: JSON.stringify(body)
       });
       if (res.status === 409) {
-        // Refresh SHA on conflict and retry once
         const latest = await fetch(url, {
           headers: {
             "Authorization": `Bearer ${state.ghToken}`,
@@ -818,9 +1127,11 @@ Rules:
     }
 
     function newChat() {
+      state.currentSessionId = null;
       state.history = [];
       document.getElementById("messages").innerHTML = "";
-      addBubble("assistant", `Welcome back, **${state.name}**. Auto-save memory (\`${state.ghFile}\`) is active—your CV, visa status, job eligibility, and notes will be saved automatically.`);
+      renderChatList();
+      addBubble("assistant", `Welcome back, **${state.name}**. Your chats stay saved in **Recent Chats** for **30 days** so you can continue unfinished work anytime.`);
     }
 
     function handleKey(e) {
@@ -845,6 +1156,10 @@ Rules:
             } else if (att.kind === "text" && att.text) {
               parts.push({
                 text: `[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``
+              });
+            } else if (att.name) {
+              parts.push({
+                text: `[Previously attached ${att.kind || "file"}: ${att.name}]`
               });
             }
           }
@@ -890,7 +1205,7 @@ Rules:
               if (att.kind === "text" && att.text) {
                 extra += `\n\n[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``;
               } else {
-                extra += `\n\n[Attached ${att.kind.toUpperCase()}: ${att.name}]`;
+                extra += `\n\n[Attached ${(att.kind || "file").toUpperCase()}: ${att.name}]`;
               }
             }
           }
@@ -928,6 +1243,7 @@ Rules:
 
       addBubble("user", text, attachmentsForMsg);
       state.history.push({ role: "user", content: text, attachments: attachmentsForMsg });
+      saveCurrentSessionToHistory(text, attachmentsForMsg);
 
       const btn = document.getElementById("send-btn");
       btn.disabled = true;
@@ -936,6 +1252,7 @@ Rules:
       try {
         const reply = await callLLM(state.history);
         state.history.push({ role: "assistant", content: reply });
+        saveCurrentSessionToHistory(text, attachmentsForMsg);
         thinking.innerHTML = marked.parse(reply);
 
         if (state.autoSave) {
@@ -958,7 +1275,6 @@ Rules:
       setStatus(null, "Concluding & auto-saving notes...");
 
       try {
-        // Send recent turns (including attachments on the latest user turn) so CVs/PDFs/images are captured accurately
         const recentTurns = state.history.slice(-6);
         const distillPrompt = [
           ...recentTurns,
