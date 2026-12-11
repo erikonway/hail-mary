@@ -250,6 +250,7 @@
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
     .dot.ok { background: var(--green); }
+    .dot.warn { background: var(--amber); }
     .dot.err { background: var(--red); }
 
     /* Main Chat */
@@ -282,10 +283,10 @@
       gap: 16px;
     }
     .msg {
-      max-width: 820px;
+      max-width: 840px;
       padding: 14px 16px;
       border-radius: 12px;
-      line-height: 1.55;
+      line-height: 1.6;
       font-size: 0.95rem;
     }
     .msg.user { align-self: flex-end; background: #1f3a60; border: 1px solid #2f5891; }
@@ -422,12 +423,12 @@
       <div class="profile-card" onclick="selectProfile('erik')">
         <div class="avatar">E</div>
         <h2>Erik</h2>
-        <span>Private Workspace</span>
+        <span>Support Worker Profile</span>
       </div>
       <div class="profile-card alee" onclick="selectProfile('alee')">
         <div class="avatar">A</div>
         <h2>Alee</h2>
-        <span>Private Workspace</span>
+        <span>Support Worker Profile</span>
       </div>
     </div>
   </div>
@@ -442,7 +443,7 @@
       <button class="primary" style="flex:1.4;" onclick="newChat()">+ New Chat</button>
     </div>
     <button onclick="openSettings()">⚙️ Profile Keys & Persona</button>
-    <div class="toggle-row" title="Automatically saves when files are attached or when you say 'keep in mind' / 'save this'">
+    <div class="toggle-row" title="Saves when files are attached or when you say 'keep in mind' / 'save this'">
       <span>Smart Auto-Save</span>
       <input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" />
     </div>
@@ -469,8 +470,8 @@
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <select id="provider" onchange="updateModelList()">
           <option value="combined">Combined Cross-Check (Gemini + OpenRouter)</option>
-          <option value="gemini">Google AI Studio (Live Search)</option>
-          <option value="openrouter">OpenRouter Free Models (Fast & Fallback)</option>
+          <option value="gemini">Google AI Studio (Gemini)</option>
+          <option value="openrouter">OpenRouter (Free Models)</option>
         </select>
         <select id="model"></select>
       </div>
@@ -493,11 +494,11 @@
     </div>
   </main>
 
-  <!-- Settings Modal (Kept separate per profile) -->
+  <!-- Settings Modal -->
   <div id="modal-backdrop" class="backdrop">
     <div id="modal" class="modal-box">
       <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Isolated per profile so healthcare roles, CVs, visa records, and preferences never mix.</p>
+      <p style="font-size:0.8rem; color:var(--muted);">Strictly isolated per support-worker profile so CVs, right-to-work/visa status, applications, and notes never mix.</p>
       <div class="field">
         <label>Display Name</label>
         <input type="text" id="cfg-name" />
@@ -507,7 +508,7 @@
         <input type="password" id="cfg-gemini" placeholder="AIzaSy..." />
       </div>
       <div class="field">
-        <label>OpenRouter API Key (sk-or-v1-... — used for fallback & Cross-Check)</label>
+        <label>OpenRouter API Key (sk-or-v1-...)</label>
         <input type="password" id="cfg-openrouter" placeholder="sk-or-v1-..." />
       </div>
       <div class="row">
@@ -529,7 +530,7 @@
         <input type="password" id="cfg-gh-token" placeholder="github_pat_..." />
       </div>
       <div class="field">
-        <label>Healthcare Role & Core Persona / Preferences</label>
+        <label>Support Worker Scope & Core Persona / Preferences</label>
         <textarea id="cfg-persona" rows="3"></textarea>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
@@ -554,51 +555,51 @@
   <script>
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const GEMINI_COOLDOWN_MS = 10 * 60 * 1000;
     const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
 
     const MODELS = {
       combined: [
-        { id: "cross-check-default", name: "Gemini + OpenRouter Free Synthesis" }
+        { id: "cross-check-default", name: "Multi-Model Cross-Check & Synthesis" }
       ],
       gemini: [
-        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite (Live Search)" },
-        { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro (Deep Reasoning)" }
+        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite" },
+        { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" }
       ],
       openrouter: [
         { id: "openrouter/free", name: "OpenRouter Free Router (Auto)" },
-        { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (Free Reasoning)" },
-        { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (Free Multimodal)" },
-        { id: "inclusionai/ling-3.0-flash-sante:free", name: "Ling 3.0 Flash Sante (Free Health)" }
+        { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (Free)" },
+        { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (Free)" }
       ]
     };
 
     const WRITING_QUALITY_RULES = `
-Academic & Application Writing Standards:
-- Write in natural, authentic human prose with varied sentence rhythm, concrete clinical/domain reasoning, and original phrasing.
-- Avoid repetitive AI clichés, generic filler transitions, or robotic symmetry so coursework has minimal plagiarism risk and personal statements sound genuinely human with low AI-detection footprint.
-- Strictly rely only on the active user's own profile memory—never blend details between different users.`;
+Professional & Support-Work Standards:
+- Both Erik and Alee work as support workers. Identify each user strictly from their active profile and their own chat/memory—never ask generic role-guessing questions or mix records between profiles.
+- Write at a clear, grounded, professional standard suitable for support-worker practice, coursework, CVs, personal statements, and job eligibility evaluations.
+- Use natural, varied, original phrasing to reduce plagiarism risk and AI-detection patterns.`;
 
     const PROFILE_DEFAULTS = {
       erik: {
         name: "Erik",
         file: "memory-erik.md",
-        persona: "You are Hail Mary, Erik's private healthcare & research collaborator. Maintain strict separation for Erik's specific healthcare role, clinical background, CV, visa status, coursework, and job applications." + WRITING_QUALITY_RULES,
-        starterMemory: "# Erik's Memory\n\n## Visa & Immigration Status\n- Not recorded yet.\n\n## CV / Resume & Healthcare Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, a dedicated AI workspace for Erik (support worker). Keep Erik's support work experience, CV, visa/right-to-work status, coursework, personal statements, and job eligibility records strictly separate from Alee." + WRITING_QUALITY_RULES,
+        starterMemory: "# Erik's Memory\n\n## Visa & Right-to-Work Status\n- Not recorded yet.\n\n## CV & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       },
       alee: {
         name: "Alee",
         file: "memory-alee.md",
-        persona: "You are Hail Mary, Alee's private healthcare & research collaborator. Maintain strict separation for Alee's specific healthcare role, clinical background, CV, visa status, coursework, and job applications." + WRITING_QUALITY_RULES,
-        starterMemory: "# Alee's Memory\n\n## Visa & Immigration Status\n- Not recorded yet.\n\n## CV / Resume & Healthcare Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, a dedicated AI workspace for Alee (support worker). Keep Alee's support work experience, CV, visa/right-to-work status, coursework, personal statements, and job eligibility records strictly separate from Erik." + WRITING_QUALITY_RULES,
+        starterMemory: "# Alee's Memory\n\n## Visa & Right-to-Work Status\n- Not recorded yet.\n\n## CV & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       }
     };
 
-    const MEMORY_DISTILL_INSTRUCTIONS = `You are updating this specific user's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
+    const MEMORY_DISTILL_INSTRUCTIONS = `You are updating this specific support worker's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
 
 Organize and maintain these clear Markdown sections:
-1. ## Visa & Immigration Status (visa type, validity/dates, work permissions, sponsorship requirements, location)
-2. ## CV / Resume & Healthcare Background (clinical/healthcare role, registrations/licenses, education, work history, skills, certifications — preserve a comprehensive structured summary if a CV was uploaded or discussed)
-3. ## Job Applications, Personal Statements & Eligibility (for each role/program discussed or applied to: Job/Program Title, Organization/Trust, Date/Deadline, Eligibility Criteria Met vs. Missing/Gaps, and the saved Personal Statement or key tailored points)
+1. ## Visa & Right-to-Work Status (visa type, validity/dates, work permissions, sponsorship requirements, location)
+2. ## CV & Support Worker Background (support worker experience, client/service settings, training/certifications, education, skills — preserve a comprehensive structured summary if a CV was uploaded or discussed)
+3. ## Job Applications, Personal Statements & Eligibility (for each role discussed or applied to: Role Title, Employer/Organisation, Date/Deadline, Eligibility Criteria Met vs. Gaps, and Personal Statement or tailored points)
 4. ## Coursework, Research & Notes (ongoing assignments, preferences, deadlines, or key instructions)
 
 Rules:
@@ -617,6 +618,20 @@ Rules:
       return `hm_${currentProfile}_${k}`;
     }
 
+    function isGeminiInCooldown() {
+      return Boolean(state.geminiCooldownUntil && Date.now() < state.geminiCooldownUntil);
+    }
+
+    function tripGeminiCooldown() {
+      state.geminiCooldownUntil = Date.now() + GEMINI_COOLDOWN_MS;
+      localStorage.setItem(pKey("gemini_cooldown_until"), String(state.geminiCooldownUntil));
+    }
+
+    function clearGeminiCooldown() {
+      state.geminiCooldownUntil = 0;
+      localStorage.removeItem(pKey("gemini_cooldown_until"));
+    }
+
     function loadProfileState(profileId) {
       currentProfile = profileId;
       const def = PROFILE_DEFAULTS[profileId];
@@ -626,6 +641,7 @@ Rules:
       const legacyGhRepo = localStorage.getItem("hm_gh_repo") || "hail-mary-memory";
       const legacyGhToken = localStorage.getItem("hm_gh_token") || "";
       const savedAuto = localStorage.getItem(pKey("autosave"));
+      const savedCooldown = Number(localStorage.getItem(pKey("gemini_cooldown_until")) || "0");
 
       let savedSessions = [];
       try {
@@ -645,6 +661,7 @@ Rules:
         persona: localStorage.getItem(pKey("persona")) || def.persona,
         memory: localStorage.getItem(pKey("memory")) || def.starterMemory,
         autoSave: savedAuto === null ? true : savedAuto === "true",
+        geminiCooldownUntil: Number.isFinite(savedCooldown) ? savedCooldown : 0,
         memorySha: null,
         sessions: savedSessions,
         currentSessionId: null,
@@ -735,7 +752,7 @@ Rules:
       s.expiresAt = Date.now() + THIRTY_DAYS_MS;
       s.warnedAt = null;
       persistSessions();
-      setStatus(true, `Kept "${s.title}" for 30 days`);
+      setStatus("ok", `Kept "${s.title}" for 30 days`);
     }
 
     function deleteSessionById(id, skipConfirm = false, e = null) {
@@ -830,7 +847,7 @@ Rules:
     function toggleAutoSave() {
       state.autoSave = document.getElementById("autosave-toggle").checked;
       localStorage.setItem(pKey("autosave"), String(state.autoSave));
-      setStatus(true, state.autoSave ? "Smart Auto-Save ON" : "Auto-Save OFF");
+      setStatus("ok", state.autoSave ? "Smart Auto-Save ON" : "Auto-Save OFF");
     }
 
     function selectProfile(profileId) {
@@ -878,9 +895,9 @@ Rules:
       document.getElementById("memory-preview").textContent = state.memory;
     }
 
-    function setStatus(ok, text) {
+    function setStatus(level, text) {
       const dot = document.getElementById("sync-dot");
-      dot.className = "dot " + (ok === true ? "ok" : ok === false ? "err" : "");
+      dot.className = "dot " + (level === "ok" ? "ok" : level === "warn" ? "warn" : level === "err" ? "err" : "");
       document.getElementById("sync-text").textContent = text;
     }
 
@@ -902,6 +919,7 @@ Rules:
     }
 
     async function saveSettings() {
+      const prevGeminiKey = state.geminiKey;
       state.name = document.getElementById("cfg-name").value.trim() || PROFILE_DEFAULTS[currentProfile].name;
       state.geminiKey = document.getElementById("cfg-gemini").value.trim();
       state.openrouterKey = document.getElementById("cfg-openrouter").value.trim();
@@ -910,6 +928,10 @@ Rules:
       state.ghFile = document.getElementById("cfg-gh-file").value.trim() || PROFILE_DEFAULTS[currentProfile].file;
       state.ghToken = document.getElementById("cfg-gh-token").value.trim();
       state.persona = document.getElementById("cfg-persona").value.trim() || PROFILE_DEFAULTS[currentProfile].persona;
+
+      if (state.geminiKey !== prevGeminiKey) {
+        clearGeminiCooldown();
+      }
 
       localStorage.setItem(pKey("name"), state.name);
       localStorage.setItem(pKey("gemini"), state.geminiKey);
@@ -958,9 +980,9 @@ Rules:
         state.memory = decodeB64(data.content);
         localStorage.setItem(pKey("memory"), state.memory);
         renderMemory();
-        setStatus(true, `Synced (${state.ghFile})`);
+        setStatus("ok", `Synced (${state.ghFile})`);
       } catch (e) {
-        setStatus(false, "Sync error: " + e.message);
+        setStatus("err", "Sync error: " + e.message);
       }
     }
 
@@ -968,7 +990,7 @@ Rules:
       localStorage.setItem(pKey("memory"), state.memory);
       renderMemory();
       if (!state.ghToken) {
-        setStatus(null, "Saved locally (add GitHub token)");
+        setStatus("warn", "Saved locally (add GitHub token)");
         return;
       }
       const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
@@ -1010,7 +1032,7 @@ Rules:
       if (!res.ok) throw new Error(`Push HTTP ${res.status}`);
       const data = await res.json();
       state.memorySha = data.content.sha;
-      setStatus(true, `Saved (${state.ghFile})`);
+      setStatus("ok", `Saved (${state.ghFile})`);
     }
 
     function readFileAsDataUrl(file) {
@@ -1058,7 +1080,7 @@ Rules:
             name: file.name,
             sizeMb,
             largeFile: true,
-            text: `[Large/Media File Attached: ${file.name} (${sizeMb} MB, type: ${file.type || "unknown"}). Paste any transcript, prompt instructions, or key details if specific frame/audio details need review.]`
+            text: `[Large/Media File Attached: ${file.name} (${sizeMb} MB, type: ${file.type || "unknown"}). Provide transcript, support-work or coursework context, or key timestamps if specific audio/visual segments require analysis.]`
           });
         } else if (isImage || isPdf) {
           const dataUrl = await readFileAsDataUrl(file);
@@ -1077,7 +1099,7 @@ Rules:
             kind: "text",
             name: file.name,
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            text: (extracted || "[Word document attached — if formatting looks sparse, export as PDF for full layout reading.]").slice(0, 120000)
+            text: (extracted || "[Word document attached — export as PDF if formatting/tables need full visual parsing.]").slice(0, 120000)
           });
         } else {
           const textContent = await readFileAsText(file);
@@ -1203,14 +1225,19 @@ Rules:
       const lower = (text || "").toLowerCase();
       const triggers = [
         "keep in mind", "save this", "remember this", "remember that", "note this",
-        "don't forget", "dont forget", "my visa", "visa status", "my cv", "my resume",
-        "personal statement", "eligibility", "applied for", "job application", "interview"
+        "don't forget", "dont forget", "my visa", "visa status", "right to work",
+        "my cv", "my resume", "personal statement", "eligibility", "applied for",
+        "job application", "interview"
       ];
       return triggers.some(t => lower.includes(t));
     }
 
+    function buildSystemPrompt() {
+      return `${state.persona}\n\nActive Support Worker Profile: ${state.name}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
+    }
+
     function buildGeminiContents(messagesArray) {
-      return messagesArray.map(m => {
+      const mapped = messagesArray.map(m => {
         const parts = [];
         if (m.attachments && m.attachments.length) {
           for (const att of m.attachments) {
@@ -1243,21 +1270,26 @@ Rules:
           parts
         };
       });
+      while (mapped.length > 1 && mapped[mapped.length - 1].role === "model") {
+        mapped.pop();
+      }
+      return mapped;
     }
 
-    async function callGeminiSingle(messagesArray, modelId = "gemini-3.5-flash-lite", useSearch = true) {
-      if (!state.geminiKey) throw new Error("Missing Google AI Studio API Key (click ⚙️).");
-      const systemPrompt = `${state.persona}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
+    function isQuotaOrRateError(msg = "") {
+      const m = msg.toLowerCase();
+      return m.includes("quota") || m.includes("rate limit") || m.includes("429") || m.includes("resource_exhausted");
+    }
+
+    async function callGeminiSingle(messagesArray, modelId = "gemini-3.5-flash-lite") {
+      if (!state.geminiKey) throw new Error("Missing Google AI Studio API Key.");
       const contents = buildGeminiContents(messagesArray);
       const payload = {
-        systemInstruction: { parts: [{ text: systemPrompt }] },
+        systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
         contents
       };
-      if (useSearch) {
-        payload.tools = [{ googleSearch: {} }];
-      }
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 35000);
+      const timer = setTimeout(() => controller.abort(), 30000);
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
           method: "POST",
@@ -1266,7 +1298,14 @@ Rules:
           signal: controller.signal
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
+        if (!res.ok) {
+          const errMsg = data.error?.message || `Gemini HTTP ${res.status}`;
+          if (res.status === 429 || isQuotaOrRateError(errMsg)) {
+            tripGeminiCooldown();
+          }
+          throw new Error(errMsg);
+        }
+        clearGeminiCooldown();
         return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "(Empty response)";
       } finally {
         clearTimeout(timer);
@@ -1274,8 +1313,8 @@ Rules:
     }
 
     async function callOpenRouterSingle(messagesArray, modelId = "openrouter/free", customSystemOverride = null) {
-      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key (click ⚙️).");
-      const systemPrompt = customSystemOverride || `${state.persona}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
+      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key.");
+      const systemPrompt = customSystemOverride || buildSystemPrompt();
       const formatted = messagesArray.map(m => {
         let extra = "";
         if (m.attachments && m.attachments.length) {
@@ -1313,64 +1352,84 @@ Rules:
     async function callLLM(messagesArray, hasLargeOrVideo = false) {
       const provider = document.getElementById("provider").value;
       const model = document.getElementById("model").value;
+      const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
 
       if (hasLargeOrVideo && state.openrouterKey) {
-        setStatus(null, "Large/video file → routing via OpenRouter...");
+        setStatus("ok", "Active: OpenRouter (Large/Media)");
         return await callOpenRouterSingle(messagesArray, "openrouter/free");
-      }
-
-      if (provider === "gemini") {
-        try {
-          return await callGeminiSingle(messagesArray, model, true);
-        } catch (err) {
-          if (state.openrouterKey) {
-            setStatus(null, "Gemini quota/timeout → using OpenRouter");
-            const fallbackReply = await callOpenRouterSingle(messagesArray, "openrouter/free");
-            return `${fallbackReply}\n\n*(Answered via OpenRouter because Gemini reached its free-tier quota.)*`;
-          }
-          throw err;
-        }
       }
 
       if (provider === "openrouter") {
+        setStatus("ok", "Active: OpenRouter");
         return await callOpenRouterSingle(messagesArray, model);
       }
 
-      // Combined Cross-Check Mode
-      if (!state.geminiKey && state.openrouterKey) {
-        return await callOpenRouterSingle(messagesArray, "openrouter/free");
-      }
-      if (state.geminiKey && !state.openrouterKey) {
-        return await callGeminiSingle(messagesArray, "gemini-3.5-flash-lite", true);
+      if (provider === "gemini") {
+        if (geminiAvailable) {
+          try {
+            const out = await callGeminiSingle(messagesArray, model);
+            setStatus("ok", `Active: Gemini (${model})`);
+            return out;
+          } catch (err) {
+            if (state.openrouterKey) {
+              setStatus("warn", "Gemini cooldown → OpenRouter active");
+              return await callOpenRouterSingle(messagesArray, "openrouter/free");
+            }
+            throw err;
+          }
+        }
+        if (state.openrouterKey) {
+          setStatus("warn", "Gemini cooldown → OpenRouter active");
+          return await callOpenRouterSingle(messagesArray, "openrouter/free");
+        }
+        throw new Error("Gemini quota reached and no OpenRouter key configured.");
       }
 
-      const [geminiRes, orRes] = await Promise.allSettled([
-        callGeminiSingle(messagesArray, "gemini-3.5-flash-lite", true),
+      // Combined Cross-Check Mode
+      if (!geminiAvailable && state.openrouterKey) {
+        setStatus("warn", "Gemini cooldown → OpenRouter active");
+        return await callOpenRouterSingle(messagesArray, "openrouter/free");
+      }
+      if (geminiAvailable && !state.openrouterKey) {
+        const out = await callGeminiSingle(messagesArray, "gemini-3.5-flash-lite");
+        setStatus("ok", "Active: Gemini");
+        return out;
+      }
+
+      const [gRes, oRes] = await Promise.allSettled([
+        callGeminiSingle(messagesArray, "gemini-3.5-flash-lite"),
         callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free")
       ]);
 
-      const gText = geminiRes.status === "fulfilled" ? geminiRes.value : null;
-      const oText = orRes.status === "fulfilled" ? orRes.value : null;
+      const gText = gRes.status === "fulfilled" ? gRes.value : null;
+      const oText = oRes.status === "fulfilled" ? oRes.value : null;
 
-      if (gText && !oText) return gText;
+      if (gText && !oText) {
+        setStatus("ok", "Active: Gemini");
+        return gText;
+      }
       if (oText && !gText) {
-        return `${oText}\n\n*(Gemini hit free-tier quota; completed via OpenRouter.)*`;
+        setStatus("warn", isGeminiInCooldown() ? "Gemini cooldown → OpenRouter active" : "Active: OpenRouter");
+        return oText;
       }
       if (!gText && !oText) {
-        throw new Error(geminiRes.reason?.message || orRes.reason?.message || "Both providers failed.");
+        throw new Error(oRes.reason?.message || gRes.reason?.message || "Both providers failed.");
       }
 
       const latestUserQ = messagesArray[messagesArray.length - 1]?.content || "(See attached files)";
       const synthesisPrompt = [
         {
           role: "user",
-          content: `User Request:\n${latestUserQ}\n\n--- Draft A ---\n${gText}\n\n--- Draft B ---\n${oText}\n\nTask: Cross-check both drafts for factual accuracy, current data, and completeness. Combine the strongest points into ONE cohesive, well-structured final response for ${state.name}. Rewrite in clear, original, natural human prose (varied sentence structure, no repetitive AI clichés, minimal plagiarism/AI-detection footprint). Do not mention Draft A or Draft B.`
+          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, support-worker relevance, and clarity. Produce ONE cohesive, natural response for ${state.name} grounded strictly in ${state.name}'s profile and memory. Never reference drafts or internal routing.`
         }
       ];
 
       try {
-        return await callOpenRouterSingle(synthesisPrompt, "openrouter/free");
+        const synthesized = await callOpenRouterSingle(synthesisPrompt, "openrouter/free");
+        setStatus("ok", "Cross-checked: Gemini + OpenRouter");
+        return synthesized;
       } catch (e) {
+        setStatus("ok", "Active: Gemini");
         return gText;
       }
     }
@@ -1399,12 +1458,7 @@ Rules:
 
       const btn = document.getElementById("send-btn");
       btn.disabled = true;
-      const provider = document.getElementById("provider").value;
-      const thinkingLabel = provider === "combined"
-        ? "_Cross-checking latest data..._"
-        : "_Thinking..._";
-      const thinking = addBubble("assistant", thinkingLabel);
-
+      const thinking = addBubble("assistant", "_Thinking..._");
       const hasLargeOrVideo = attachmentsForMsg.some(a => a.largeFile || a.kind === "video");
 
       try {
@@ -1418,6 +1472,7 @@ Rules:
         }
       } catch (err) {
         thinking.innerHTML = `<span style="color:var(--red);">Error: ${escapeHtml(err.message)}</span>`;
+        setStatus("err", err.message);
       } finally {
         btn.disabled = false;
       }
@@ -1441,10 +1496,11 @@ Rules:
             content: MEMORY_DISTILL_INSTRUCTIONS
           }
         ];
+
         let updated = "";
-        if (state.geminiKey) {
+        if (state.geminiKey && !isGeminiInCooldown()) {
           try {
-            updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite", false);
+            updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite");
           } catch (e) {
             if (state.openrouterKey) {
               updated = await callOpenRouterSingle(distillPrompt, "openrouter/free");
@@ -1452,8 +1508,10 @@ Rules:
               throw e;
             }
           }
-        } else {
+        } else if (state.openrouterKey) {
           updated = await callOpenRouterSingle(distillPrompt, "openrouter/free");
+        } else {
+          throw new Error("No active model key available for memory synthesis.");
         }
 
         state.memory = updated.replace(/^```markdown\n?|```$/g, "").trim();
@@ -1462,7 +1520,7 @@ Rules:
           addBubble("assistant", `✅ **Notes organized & saved** to \`${state.ghFile}\`.`);
         }
       } catch (err) {
-        setStatus(false, "Save error: " + err.message);
+        setStatus("err", "Save error: " + err.message);
       } finally {
         isDistilling = false;
       }
