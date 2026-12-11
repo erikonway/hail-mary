@@ -468,9 +468,9 @@
     <header>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <select id="provider" onchange="updateModelList()">
-          <option value="combined">Combined Cross-Check (Gemini + DeepSeek)</option>
+          <option value="combined">Combined Cross-Check (Gemini + OpenRouter)</option>
           <option value="gemini">Google AI Studio (Live Search)</option>
-          <option value="openrouter">DeepSeek / OpenRouter (Fast & Large Files)</option>
+          <option value="openrouter">OpenRouter Free Models (Fast & Fallback)</option>
         </select>
         <select id="model"></select>
       </div>
@@ -507,7 +507,7 @@
         <input type="password" id="cfg-gemini" placeholder="AIzaSy..." />
       </div>
       <div class="field">
-        <label>OpenRouter API Key (sk-or-v1-... — required for DeepSeek & Cross-Check)</label>
+        <label>OpenRouter API Key (sk-or-v1-... — used for fallback & Cross-Check)</label>
         <input type="password" id="cfg-openrouter" placeholder="sk-or-v1-..." />
       </div>
       <div class="row">
@@ -558,16 +558,17 @@
 
     const MODELS = {
       combined: [
-        { id: "cross-check-default", name: "Gemini (Live Web) + DeepSeek R1 Synthesis" }
+        { id: "cross-check-default", name: "Gemini + OpenRouter Free Synthesis" }
       ],
       gemini: [
         { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite (Live Search)" },
         { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro (Deep Reasoning)" }
       ],
       openrouter: [
-        { id: "deepseek/deepseek-r1-0528:free", name: "DeepSeek R1 (Free Reasoning)" },
-        { id: "deepseek/deepseek-chat-v3-0324:free", name: "DeepSeek V3 (Fast)" },
-        { id: "qwen/qwen3-235b-a22b:free", name: "Qwen 3 235B (Free)" }
+        { id: "openrouter/free", name: "OpenRouter Free Router (Auto)" },
+        { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (Free Reasoning)" },
+        { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (Free Multimodal)" },
+        { id: "inclusionai/ling-3.0-flash-sante:free", name: "Ling 3.0 Flash Sante (Free Health)" }
       ]
     };
 
@@ -1057,7 +1058,7 @@ Rules:
             name: file.name,
             sizeMb,
             largeFile: true,
-            text: `[Large/Media File Attached: ${file.name} (${sizeMb} MB, type: ${file.type || "unknown"}). Note: Large media/video files are routed via DeepSeek/text analysis—paste any transcript, prompt instructions, or key timestamps if specific frame/audio details need review.]`
+            text: `[Large/Media File Attached: ${file.name} (${sizeMb} MB, type: ${file.type || "unknown"}). Paste any transcript, prompt instructions, or key details if specific frame/audio details need review.]`
           });
         } else if (isImage || isPdf) {
           const dataUrl = await readFileAsDataUrl(file);
@@ -1272,8 +1273,8 @@ Rules:
       }
     }
 
-    async function callOpenRouterSingle(messagesArray, modelId = "deepseek/deepseek-r1-0528:free", customSystemOverride = null) {
-      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key (click ⚙️) for DeepSeek.");
+    async function callOpenRouterSingle(messagesArray, modelId = "openrouter/free", customSystemOverride = null) {
+      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key (click ⚙️).");
       const systemPrompt = customSystemOverride || `${state.persona}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
       const formatted = messagesArray.map(m => {
         let extra = "";
@@ -1295,7 +1296,9 @@ Rules:
         method: "POST",
         headers: {
           "Authorization": `Bearer ${state.openrouterKey}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "Hail Mary"
         },
         body: JSON.stringify({
           model: modelId,
@@ -1312,8 +1315,8 @@ Rules:
       const model = document.getElementById("model").value;
 
       if (hasLargeOrVideo && state.openrouterKey) {
-        setStatus(null, "Large/video file → routing via DeepSeek...");
-        return await callOpenRouterSingle(messagesArray, "deepseek/deepseek-r1-0528:free");
+        setStatus(null, "Large/video file → routing via OpenRouter...");
+        return await callOpenRouterSingle(messagesArray, "openrouter/free");
       }
 
       if (provider === "gemini") {
@@ -1321,8 +1324,9 @@ Rules:
           return await callGeminiSingle(messagesArray, model, true);
         } catch (err) {
           if (state.openrouterKey) {
-            setStatus(null, "Google slow/unavailable → switched to DeepSeek");
-            return await callOpenRouterSingle(messagesArray, "deepseek/deepseek-r1-0528:free");
+            setStatus(null, "Gemini quota/timeout → using OpenRouter");
+            const fallbackReply = await callOpenRouterSingle(messagesArray, "openrouter/free");
+            return `${fallbackReply}\n\n*(Answered via OpenRouter because Gemini reached its free-tier quota.)*`;
           }
           throw err;
         }
@@ -1332,37 +1336,40 @@ Rules:
         return await callOpenRouterSingle(messagesArray, model);
       }
 
+      // Combined Cross-Check Mode
       if (!state.geminiKey && state.openrouterKey) {
-        return await callOpenRouterSingle(messagesArray, "deepseek/deepseek-r1-0528:free");
+        return await callOpenRouterSingle(messagesArray, "openrouter/free");
       }
       if (state.geminiKey && !state.openrouterKey) {
         return await callGeminiSingle(messagesArray, "gemini-3.5-flash-lite", true);
       }
 
-      const [geminiRes, deepseekRes] = await Promise.allSettled([
+      const [geminiRes, orRes] = await Promise.allSettled([
         callGeminiSingle(messagesArray, "gemini-3.5-flash-lite", true),
-        callOpenRouterSingle(messagesArray, "deepseek/deepseek-r1-0528:free")
+        callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free")
       ]);
 
       const gText = geminiRes.status === "fulfilled" ? geminiRes.value : null;
-      const dText = deepseekRes.status === "fulfilled" ? deepseekRes.value : null;
+      const oText = orRes.status === "fulfilled" ? orRes.value : null;
 
-      if (gText && !dText) return gText;
-      if (dText && !gText) return dText;
-      if (!gText && !dText) {
-        throw new Error(geminiRes.reason?.message || deepseekRes.reason?.message || "Both models failed.");
+      if (gText && !oText) return gText;
+      if (oText && !gText) {
+        return `${oText}\n\n*(Gemini hit free-tier quota; completed via OpenRouter.)*`;
+      }
+      if (!gText && !oText) {
+        throw new Error(geminiRes.reason?.message || orRes.reason?.message || "Both providers failed.");
       }
 
       const latestUserQ = messagesArray[messagesArray.length - 1]?.content || "(See attached files)";
       const synthesisPrompt = [
         {
           role: "user",
-          content: `User Request:\n${latestUserQ}\n\n--- Draft A (Live Web-Grounded Research) ---\n${gText}\n\n--- Draft B (Deep Analytical Reasoning) ---\n${dText}\n\nTask: Cross-check both drafts for factual accuracy, current data, and completeness. Combine the strongest points into ONE cohesive, well-structured final response for ${state.name}. Rewrite in clear, original, natural human prose (varied sentence structure, no repetitive AI clichés, minimal plagiarism/AI-detection footprint). Do not mention Draft A or Draft B.`
+          content: `User Request:\n${latestUserQ}\n\n--- Draft A ---\n${gText}\n\n--- Draft B ---\n${oText}\n\nTask: Cross-check both drafts for factual accuracy, current data, and completeness. Combine the strongest points into ONE cohesive, well-structured final response for ${state.name}. Rewrite in clear, original, natural human prose (varied sentence structure, no repetitive AI clichés, minimal plagiarism/AI-detection footprint). Do not mention Draft A or Draft B.`
         }
       ];
 
       try {
-        return await callOpenRouterSingle(synthesisPrompt, "deepseek/deepseek-chat-v3-0324:free");
+        return await callOpenRouterSingle(synthesisPrompt, "openrouter/free");
       } catch (e) {
         return gText;
       }
@@ -1394,7 +1401,7 @@ Rules:
       btn.disabled = true;
       const provider = document.getElementById("provider").value;
       const thinkingLabel = provider === "combined"
-        ? "_Cross-checking latest data with Gemini & DeepSeek..._"
+        ? "_Cross-checking latest data..._"
         : "_Thinking..._";
       const thinking = addBubble("assistant", thinkingLabel);
 
@@ -1434,9 +1441,20 @@ Rules:
             content: MEMORY_DISTILL_INSTRUCTIONS
           }
         ];
-        const updated = state.geminiKey
-          ? await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite", false)
-          : await callOpenRouterSingle(distillPrompt, "deepseek/deepseek-chat-v3-0324:free");
+        let updated = "";
+        if (state.geminiKey) {
+          try {
+            updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite", false);
+          } catch (e) {
+            if (state.openrouterKey) {
+              updated = await callOpenRouterSingle(distillPrompt, "openrouter/free");
+            } else {
+              throw e;
+            }
+          }
+        } else {
+          updated = await callOpenRouterSingle(distillPrompt, "openrouter/free");
+        }
 
         state.memory = updated.replace(/^```markdown\n?|```$/g, "").trim();
         await pushMemoryToGitHub(`Update ${state.ghFile}`);
