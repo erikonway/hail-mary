@@ -92,7 +92,7 @@
 
     /* Sidebar */
     #sidebar {
-      width: 280px;
+      width: 290px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
@@ -139,6 +139,16 @@
       font-weight: 600;
     }
     button.primary:hover { background: var(--accent-hover); }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
     #memory-preview {
       flex: 1;
       overflow-y: auto;
@@ -146,7 +156,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--muted);
       white-space: pre-wrap;
       line-height: 1.45;
@@ -158,7 +168,7 @@
       align-items: center;
       gap: 6px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
     .dot.ok { background: var(--green); }
     .dot.err { background: var(--red); }
 
@@ -346,7 +356,11 @@
     <button class="primary" onclick="newChat()">+ New Session</button>
     <button onclick="openSettings()">⚙️ Keys & GitHub Sync</button>
     <button onclick="syncMemoryFromGitHub()">↻ Pull Memory</button>
-    <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Memory (<span id="mem-filename">memory-erik.md</span>)</div>
+    <div class="toggle-row">
+      <span>Auto-Save Notes</span>
+      <input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" />
+    </div>
+    <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Memory (<span id="mem-filename">memory-erik.md</span>)</div>
     <div id="memory-preview">No memory loaded yet.</div>
     <div class="status">
       <span id="sync-dot" class="dot"></span>
@@ -364,7 +378,7 @@
         <select id="model"></select>
       </div>
       <div style="display:flex; gap:8px;">
-        <button onclick="distillMemory()" title="Save key facts from this chat into this profile's private GitHub memory">🧠 Learn & Save</button>
+        <button onclick="distillMemory(false)" title="Force save & organize notes right now">🧠 Save Now</button>
         <button onclick="openSettings()">⚙️</button>
       </div>
     </header>
@@ -375,8 +389,8 @@
       <div id="staged-files"></div>
       <div id="composer">
         <input type="file" id="file-input" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.py,.r,.tex,.html,.xml,.log,.yaml,.yml" style="display:none;" onchange="handleFileSelect(event)" />
-        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()" title="Attach images, PDFs, CVs, or text/data files">📎</button>
-        <textarea id="prompt" rows="2" placeholder="Ask anything, or attach images, PDFs, CVs, files (paste screenshots with Ctrl+V)..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
+        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()" title="Attach images, PDFs, CVs, or files">📎</button>
+        <textarea id="prompt" rows="2" placeholder="Ask anything, upload CV/PDFs/images (paste screenshots with Ctrl+V)..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
         <button class="primary" id="send-btn" onclick="sendMessage()">Send</button>
       </div>
     </div>
@@ -446,20 +460,34 @@
       erik: {
         name: "Erik",
         file: "memory-erik.md",
-        persona: "You are Hail Mary, Erik's private, self-improving AI collaborator. Provide clear, thorough, well-structured answers and remember key details across sessions.",
-        starterMemory: "# Erik's Memory\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, Erik's private, self-improving AI collaborator. Provide clear, thorough, well-structured answers. Automatically track and cross-reference Erik's CV/resume, visa/immigration status, job applications, personal statements, and eligibility criteria across sessions.",
+        starterMemory: "# Erik's Memory\n\n## Visa & Immigration Status\n- Not recorded yet.\n\n## CV / Resume & Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Projects & Notes\n- Workspace initialized.\n"
       },
       alee: {
         name: "Alee",
         file: "memory-alee.md",
-        persona: "You are Hail Mary, Alee's private, self-improving AI collaborator. Be clear, supportive, structured, and remember key preferences, projects, and notes across sessions.",
-        starterMemory: "# Alee's Memory\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, Alee's private, self-improving AI collaborator. Be clear, supportive, structured, and automatically track and cross-reference Alee's CV/resume, visa/immigration status, job applications, personal statements, and eligibility criteria across sessions.",
+        starterMemory: "# Alee's Memory\n\n## Visa & Immigration Status\n- Not recorded yet.\n\n## CV / Resume & Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Projects & Notes\n- Workspace initialized.\n"
       }
     };
+
+    const MEMORY_DISTILL_INSTRUCTIONS = `You are updating the user's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
+
+Organize and maintain these clear Markdown sections:
+1. ## Visa & Immigration Status (visa type, validity/dates, work permissions, sponsorship requirements, location)
+2. ## CV / Resume & Background (education, degrees, work history, technical & domain skills, certifications, key achievements — if a CV/resume was uploaded or discussed, preserve a comprehensive structured summary of it)
+3. ## Job Applications, Personal Statements & Eligibility (for each role/program discussed or applied to: Job/Program Title, Organization, Date/Deadline, Eligibility Criteria Met vs. Missing/Gaps, and the saved Personal Statement or key tailored points)
+4. ## Ongoing Projects, Preferences & Notes (other important facts, deadlines, preferences, or open tasks)
+
+Rules:
+- Keep existing records intact unless superseded by newer corrections.
+- Be thorough on CVs, visa rules, eligibility checklists, and personal statements so they can be reused in future chats.
+- Return ONLY the clean, updated Markdown document (no extra commentary).`;
 
     let currentProfile = null;
     let state = {};
     let stagedAttachments = [];
+    let isDistilling = false;
 
     function pKey(k) {
       return `hm_${currentProfile}_${k}`;
@@ -473,6 +501,7 @@
       const legacyGhUser = localStorage.getItem("hm_gh_user") || "erikonway";
       const legacyGhRepo = localStorage.getItem("hm_gh_repo") || "hail-mary-memory";
       const legacyGhToken = localStorage.getItem("hm_gh_token") || "";
+      const savedAuto = localStorage.getItem(pKey("autosave"));
 
       state = {
         name: localStorage.getItem(pKey("name")) || def.name,
@@ -484,9 +513,16 @@
         ghToken: localStorage.getItem(pKey("gh_token")) || legacyGhToken,
         persona: localStorage.getItem(pKey("persona")) || def.persona,
         memory: localStorage.getItem(pKey("memory")) || def.starterMemory,
+        autoSave: savedAuto === null ? true : savedAuto === "true",
         memorySha: null,
         history: []
       };
+    }
+
+    function toggleAutoSave() {
+      state.autoSave = document.getElementById("autosave-toggle").checked;
+      localStorage.setItem(pKey("autosave"), String(state.autoSave));
+      setStatus(true, state.autoSave ? "Auto-save ON" : "Auto-save OFF");
     }
 
     function selectProfile(profileId) {
@@ -497,6 +533,7 @@
       badge.textContent = state.name;
       badge.className = "badge" + (profileId === "alee" ? " alee" : "");
       document.getElementById("mem-filename").textContent = state.ghFile;
+      document.getElementById("autosave-toggle").checked = state.autoSave;
 
       stagedAttachments = [];
       renderStagedFiles();
@@ -614,14 +651,19 @@
     }
 
     async function pushMemoryToGitHub(commitMsg = "Update memory") {
-      if (!state.ghToken) return;
+      localStorage.setItem(pKey("memory"), state.memory);
+      renderMemory();
+      if (!state.ghToken) {
+        setStatus(null, "Saved locally (add GitHub token)");
+        return;
+      }
       const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
       const body = {
         message: commitMsg,
         content: encodeB64(state.memory)
       };
       if (state.memorySha) body.sha = state.memorySha;
-      const res = await fetch(url, {
+      let res = await fetch(url, {
         method: "PUT",
         headers: {
           "Authorization": `Bearer ${state.ghToken}`,
@@ -630,12 +672,32 @@
         },
         body: JSON.stringify(body)
       });
+      if (res.status === 409) {
+        // Refresh SHA on conflict and retry once
+        const latest = await fetch(url, {
+          headers: {
+            "Authorization": `Bearer ${state.ghToken}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+        if (latest.ok) {
+          const latestData = await latest.json();
+          body.sha = latestData.sha;
+          res = await fetch(url, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${state.ghToken}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+        }
+      }
       if (!res.ok) throw new Error(`Push HTTP ${res.status}`);
       const data = await res.json();
       state.memorySha = data.content.sha;
-      localStorage.setItem(pKey("memory"), state.memory);
-      renderMemory();
-      setStatus(true, `Saved to ${state.ghFile}`);
+      setStatus(true, `Auto-saved (${state.ghFile})`);
     }
 
     function readFileAsDataUrl(file) {
@@ -758,7 +820,7 @@
     function newChat() {
       state.history = [];
       document.getElementById("messages").innerHTML = "";
-      addBubble("assistant", `Welcome back, **${state.name}**. Your memory (\`${state.ghFile}\`) is active. Attach images, PDFs, CVs, or files anytime.`);
+      addBubble("assistant", `Welcome back, **${state.name}**. Auto-save memory (\`${state.ghFile}\`) is active—your CV, visa status, job eligibility, and notes will be saved automatically.`);
     }
 
     function handleKey(e) {
@@ -875,6 +937,10 @@
         const reply = await callLLM(state.history);
         state.history.push({ role: "assistant", content: reply });
         thinking.innerHTML = marked.parse(reply);
+
+        if (state.autoSave) {
+          distillMemory(true);
+        }
       } catch (err) {
         thinking.innerHTML = `<span style="color:var(--red);">Error: ${escapeHtml(err.message)}</span>`;
       } finally {
@@ -882,26 +948,35 @@
       }
     }
 
-    async function distillMemory() {
+    async function distillMemory(silent = false) {
       if (state.history.length < 2) {
-        alert("Have a short conversation first so Hail Mary has something new to learn!");
+        if (!silent) alert("Send at least one message first so there is something to save!");
         return;
       }
-      setStatus(null, "Distilling insights...");
+      if (isDistilling) return;
+      isDistilling = true;
+      setStatus(null, "Concluding & auto-saving notes...");
+
       try {
+        // Send recent turns (including attachments on the latest user turn) so CVs/PDFs/images are captured accurately
+        const recentTurns = state.history.slice(-6);
         const distillPrompt = [
-          ...state.history.map(m => ({ role: m.role, content: m.content || (m.attachments?.map(a => `[File: ${a.name}]`).join(" ") || "") })),
+          ...recentTurns,
           {
             role: "user",
-            content: "Update our Persistent Memory markdown document by merging any new details, preferences, notes, projects, or open questions from this conversation into the existing memory. Keep it clean, deduplicated, structured in Markdown, and return ONLY the updated Markdown document."
+            content: MEMORY_DISTILL_INSTRUCTIONS
           }
         ];
         const updated = await callLLM(distillPrompt);
         state.memory = updated.replace(/^```markdown\n?|```$/g, "").trim();
-        await pushMemoryToGitHub(`Update ${state.ghFile}`);
-        addBubble("assistant", `✅ **Memory updated & synced** to \`${state.ghFile}\`.`);
+        await pushMemoryToGitHub(`Auto-update ${state.ghFile}`);
+        if (!silent) {
+          addBubble("assistant", `✅ **Notes organized & saved** to \`${state.ghFile}\`.`);
+        }
       } catch (err) {
-        setStatus(false, "Learn failed: " + err.message);
+        setStatus(false, "Auto-save error: " + err.message);
+      } finally {
+        isDistilling = false;
       }
     }
 
