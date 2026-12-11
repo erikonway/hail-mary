@@ -19,6 +19,24 @@
       --green: #3fb950;
       --amber: #d29922;
       --red: #f85149;
+      --user-bubble-bg: #1f3a60;
+      --user-bubble-border: #2f5891;
+    }
+    body.normal-mode {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #57606a;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --alee-accent: #8250df;
+      --green: #1a7f37;
+      --amber: #9a6700;
+      --red: #cf222e;
+      --user-bubble-bg: #ddf4ff;
+      --user-bubble-border: #54aeff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -53,7 +71,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
     }
     #login-card h1 {
       font-size: 1.45rem;
@@ -270,8 +288,16 @@
       line-height: 1.6;
       font-size: 0.95rem;
     }
-    .msg.user { align-self: flex-end; background: #1f3a60; border: 1px solid #2f5891; }
-    .msg.assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bubble-bg);
+      border: 1px solid var(--user-bubble-border);
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
     .msg pre {
       background: var(--bg);
       padding: 10px;
@@ -293,13 +319,13 @@
       max-width: 240px;
       max-height: 180px;
       border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.15);
+      border: 1px solid var(--border);
     }
     .file-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(13, 17, 23, 0.75);
+      background: var(--bg);
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
@@ -363,7 +389,7 @@
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -383,6 +409,8 @@
       max-height: 90dvh;
       overflow-y: auto;
     }
+    #switch-backdrop { z-index: 80; }
+    #switch-box { max-width: 390px; }
     #expiry-backdrop { z-index: 90; }
     #expiry-box {
       max-width: 440px;
@@ -422,7 +450,8 @@
     </div>
     <div style="display:flex; gap:6px;">
       <button style="flex:1;" onclick="lockToLogin()">🔒 Lock</button>
-      <button class="primary" style="flex:1.4;" onclick="newChat()">+ New Chat</button>
+      <button style="flex:1;" onclick="openSwitchProfile()">🔀 Switch</button>
+      <button class="primary" style="flex:1.2;" onclick="newChat()">+ Chat</button>
     </div>
     <button onclick="openSettings()">⚙️ Profile Keys & Persona</button>
     <div class="toggle-row" title="Saves when files are attached or when you say 'keep in mind' / 'save this'">
@@ -457,7 +486,9 @@
         </select>
         <select id="model"></select>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="Switch between Normal (Light) and Dark mode">☀️ Normal</button>
+        <button onclick="openSwitchProfile()" title="Switch profile with code">🔀 Switch</button>
         <button onclick="distillMemory(false)" title="Save & organize notes right now">🧠 Save Now</button>
         <button onclick="openSettings()">⚙️</button>
       </div>
@@ -475,6 +506,41 @@
       </div>
     </div>
   </main>
+
+  <!-- Switch Profile With Two Separate Codes + Extra Option Below Second Code -->
+  <div id="switch-backdrop" class="backdrop">
+    <div id="switch-box" class="modal-box">
+      <h3 style="font-size:1.05rem;">🔀 Switch Profile</h3>
+      <p style="font-size:0.8rem; color:var(--muted);">Each profile uses its own separate number code.</p>
+      <div class="field">
+        <label>Target Profile</label>
+        <select id="switch-target" onchange="syncSwitchPinLabels()">
+          <option value="erik">Erik (Code 1)</option>
+          <option value="alee">Alee (Code 2)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="switch-pin-1-label">Erik Number Code (Code 1)</label>
+        <input type="password" id="switch-pin-1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Erik 4+ digit code" onkeydown="handleSwitchKey(event)" />
+      </div>
+      <div class="field">
+        <label id="switch-pin-2-label">Alee Number Code (Code 2 — when switching to Alee)</label>
+        <input type="password" id="switch-pin-2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Alee 4+ digit code" onkeydown="handleSwitchKey(event)" />
+      </div>
+      <div class="field">
+        <label>Extra Switch Option (Below Second Code)</label>
+        <select id="switch-extra-mode">
+          <option value="standard">Standard Switch (Keep session unlocked)</option>
+          <option value="strict_lock">Strict Switch (Clear inputs & lock on next lock click)</option>
+        </select>
+      </div>
+      <div id="switch-error" class="login-error"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button onclick="closeSwitchProfile()">Cancel</button>
+        <button class="primary" onclick="confirmSwitchProfile()">Switch Now</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Settings Modal -->
   <div id="modal-backdrop" class="backdrop">
@@ -604,6 +670,26 @@ Rules:
     let expiryQueue = [];
     let activeExpirySession = null;
 
+    function applyThemeMode(mode) {
+      const normalized = mode === "normal" ? "normal" : "dark";
+      document.body.classList.toggle("normal-mode", normalized === "normal");
+      const btn = document.getElementById("theme-toggle-btn");
+      if (btn) {
+        btn.textContent = normalized === "normal" ? "🌙 Dark" : "☀️ Normal";
+      }
+      if (currentProfile) {
+        state.themeMode = normalized;
+        localStorage.setItem(pKey("theme_mode"), normalized);
+      } else {
+        localStorage.setItem("hm_global_theme_mode", normalized);
+      }
+    }
+
+    function toggleThemeMode() {
+      const isNormal = document.body.classList.contains("normal-mode");
+      applyThemeMode(isNormal ? "dark" : "normal");
+    }
+
     function pKeyFor(profileId, k) {
       return `hm_${profileId}_${k}`;
     }
@@ -634,6 +720,83 @@ Rules:
         e.preventDefault();
         submitLogin();
       }
+    }
+
+    function syncSwitchPinLabels() {
+      const target = document.getElementById("switch-target").value;
+      const p1 = document.getElementById("switch-pin-1");
+      const p2 = document.getElementById("switch-pin-2");
+      if (target === "erik") {
+        p1.disabled = false;
+        p2.disabled = true;
+        p2.value = "";
+        p1.focus();
+      } else {
+        p1.disabled = true;
+        p1.value = "";
+        p2.disabled = false;
+        p2.focus();
+      }
+    }
+
+    function openSwitchProfile() {
+      const sel = document.getElementById("switch-target");
+      sel.value = currentProfile === "erik" ? "alee" : "erik";
+      document.getElementById("switch-pin-1").value = "";
+      document.getElementById("switch-pin-2").value = "";
+      document.getElementById("switch-error").textContent = "";
+      document.getElementById("switch-backdrop").style.display = "flex";
+      syncSwitchPinLabels();
+    }
+
+    function closeSwitchProfile() {
+      document.getElementById("switch-backdrop").style.display = "none";
+      document.getElementById("switch-pin-1").value = "";
+      document.getElementById("switch-pin-2").value = "";
+      document.getElementById("switch-error").textContent = "";
+    }
+
+    function handleSwitchKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        confirmSwitchProfile();
+      } else if (e.key === "Escape") {
+        closeSwitchProfile();
+      }
+    }
+
+    async function confirmSwitchProfile() {
+      const targetId = document.getElementById("switch-target").value;
+      const pin = targetId === "erik"
+        ? document.getElementById("switch-pin-1").value.trim()
+        : document.getElementById("switch-pin-2").value.trim();
+      const errEl = document.getElementById("switch-error");
+      errEl.textContent = "";
+
+      if (!/^\d{4,}$/.test(pin)) {
+        errEl.textContent = "Enter a 4+ digit number code for " + PROFILE_DEFAULTS[targetId].name + ".";
+        return;
+      }
+
+      const enteredHash = await hashPin(pin);
+      const storedHash = await getStoredPinHashForProfile(targetId);
+
+      if (!storedHash) {
+        if (!state.isAdmin && targetId !== "erik") {
+          errEl.textContent = "Code not set yet. Admin approval required.";
+          return;
+        }
+        localStorage.setItem(pKeyFor(targetId, "pin_hash"), enteredHash);
+      } else if (enteredHash !== storedHash) {
+        errEl.textContent = "Incorrect number code for " + PROFILE_DEFAULTS[targetId].name + ".";
+        return;
+      }
+
+      const extraMode = document.getElementById("switch-extra-mode").value;
+      localStorage.setItem("hm_switch_extra_mode", extraMode);
+
+      closeSwitchProfile();
+      await selectProfile(targetId);
     }
 
     function extractConfigFromMarkdown(mdText) {
@@ -667,6 +830,7 @@ Rules:
       return {
         name: state.name,
         pinHash: state.pinHash || "",
+        themeMode: state.themeMode || "dark",
         geminiKey: state.geminiKey,
         openrouterKey: state.openrouterKey,
         ghUser: state.ghUser,
@@ -684,6 +848,10 @@ Rules:
       if (typeof cfg.pinHash === "string" && cfg.pinHash.trim()) {
         state.pinHash = cfg.pinHash.trim();
         localStorage.setItem(pKey("pin_hash"), state.pinHash);
+      }
+      if (cfg.themeMode === "normal" || cfg.themeMode === "dark") {
+        state.themeMode = cfg.themeMode;
+        localStorage.setItem(pKey("theme_mode"), state.themeMode);
       }
       if (typeof cfg.geminiKey === "string" && cfg.geminiKey.trim()) state.geminiKey = cfg.geminiKey.trim();
       if (typeof cfg.openrouterKey === "string" && cfg.openrouterKey.trim()) state.openrouterKey = cfg.openrouterKey.trim();
@@ -752,6 +920,7 @@ Rules:
 
     function lockToLogin() {
       closeSettings();
+      closeSwitchProfile();
       currentProfile = null;
       document.getElementById("login-pin").value = "";
       setLoginError("");
@@ -777,6 +946,7 @@ Rules:
       const def = PROFILE_DEFAULTS[profileId];
       const savedAuto = localStorage.getItem(pKey("autosave"));
       const savedCooldown = Number(localStorage.getItem(pKey("gemini_cooldown_until")) || "0");
+      const savedTheme = localStorage.getItem(pKey("theme_mode")) || localStorage.getItem("hm_global_theme_mode") || "dark";
 
       let savedSessions = [];
       try {
@@ -792,6 +962,7 @@ Rules:
         name: localStorage.getItem(pKey("name")) || def.name,
         isAdmin: Boolean(def.isAdmin),
         pinHash: localStorage.getItem(pKey("pin_hash")) || "",
+        themeMode: savedTheme === "normal" ? "normal" : "dark",
         geminiKey: localStorage.getItem(pKey("gemini")) || "",
         openrouterKey: localStorage.getItem(pKey("openrouter")) || "",
         ghUser: localStorage.getItem(pKey("gh_user")) || "",
@@ -808,6 +979,7 @@ Rules:
         history: []
       };
       applyConfigToState(parsedCfg);
+      applyThemeMode(state.themeMode);
     }
 
     function persistSessions() {
@@ -1133,6 +1305,7 @@ Rules:
         const { cleanMemory, parsedCfg } = extractConfigFromMarkdown(decoded);
         state.memory = cleanMemory;
         applyConfigToState(parsedCfg);
+        applyThemeMode(state.themeMode);
         document.getElementById("profile-badge").textContent = state.name;
         document.getElementById("mem-filename").textContent = state.ghFile;
         localStorage.setItem(pKey("memory"), embedConfigInMarkdown(state.memory, buildConfigPayload()));
@@ -1706,6 +1879,7 @@ Rules:
       }
     }
 
+    applyThemeMode(localStorage.getItem("hm_global_theme_mode") || "dark");
     updateModelList();
   </script>
 </body>
