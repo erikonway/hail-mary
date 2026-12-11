@@ -397,7 +397,7 @@
   </style>
 </head>
 <body>
-  <!-- Main Login Gate (Username + Numeric PIN) -->
+  <!-- Main Login Gate (Username + Numeric PIN only; no public self-reset) -->
   <div id="login-screen">
     <div id="login-card">
       <h1>Hail Mary</h1>
@@ -412,14 +412,6 @@
       </div>
       <div id="login-error" class="login-error"></div>
       <button class="primary" onclick="submitLogin()">Unlock</button>
-      <button type="button" onclick="toggleResetPinMode()" style="font-size:0.78rem; color:var(--muted);">Set / Change PIN</button>
-      <div id="reset-pin-panel" style="display:none; flex-direction:column; gap:8px; padding-top:6px; border-top:1px solid var(--border);">
-        <div class="field">
-          <label>New Number Code (for username above)</label>
-          <input type="password" id="new-pin-input" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="e.g. 1234" />
-        </div>
-        <button type="button" onclick="saveNewPinFromLogin()">Save Number Code</button>
-      </div>
     </div>
   </div>
 
@@ -488,14 +480,14 @@
   <div id="modal-backdrop" class="backdrop">
     <div id="modal" class="modal-box">
       <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Saved inside your private GitHub memory file and cached locally on this device until you change or add new settings.</p>
+      <p style="font-size:0.8rem; color:var(--muted);">Stored inside your private memory file and synced on change. PIN changes require admin approval.</p>
       <div class="field">
         <label>Display Name</label>
         <input type="text" id="cfg-name" autocomplete="off" />
       </div>
       <div class="field">
-        <label>Number Code (optional — leave blank to keep current)</label>
-        <input type="password" id="cfg-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="4+ digits" />
+        <label>Admin Approval & New Number Code (Admin only — leave blank to keep fixed)</label>
+        <input type="password" id="cfg-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="Admin: enter 4+ digit code" />
       </div>
       <div class="field">
         <label>Google AI Studio API Key</label>
@@ -578,12 +570,14 @@ Professional & Support-Work Standards:
     const PROFILE_DEFAULTS = {
       erik: {
         name: "Erik",
+        isAdmin: true,
         file: "memory-erik.md",
         persona: "You are Hail Mary, a dedicated AI workspace for Erik (support worker). Keep Erik's support work experience, CV, visa/right-to-work status, coursework, personal statements, and job eligibility records strictly separate from Alee." + WRITING_QUALITY_RULES,
         starterMemory: "# Erik's Memory\n\n## Visa & Right-to-Work Status\n- Not recorded yet.\n\n## CV & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       },
       alee: {
         name: "Alee",
+        isAdmin: false,
         file: "memory-alee.md",
         persona: "You are Hail Mary, a dedicated AI workspace for Alee (support worker). Keep Alee's support work experience, CV, visa/right-to-work status, coursework, personal statements, and job eligibility records strictly separate from Erik." + WRITING_QUALITY_RULES,
         starterMemory: "# Alee's Memory\n\n## Visa & Right-to-Work Status\n- Not recorded yet.\n\n## CV & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
@@ -635,74 +629,11 @@ Rules:
       document.getElementById("login-error").textContent = msg || "";
     }
 
-    function toggleResetPinMode() {
-      const panel = document.getElementById("reset-pin-panel");
-      panel.style.display = panel.style.display === "none" ? "flex" : "none";
-      setLoginError("");
-    }
-
-    async function saveNewPinFromLogin() {
-      const profileId = resolveProfileId(document.getElementById("login-user").value);
-      const newPin = document.getElementById("new-pin-input").value.trim();
-      if (!profileId) {
-        setLoginError("Enter username 'erik' or 'alee' first.");
-        return;
-      }
-      if (!/^\d{4,}$/.test(newPin)) {
-        setLoginError("Number code must be at least 4 digits.");
-        return;
-      }
-      localStorage.setItem(pKeyFor(profileId, "pin_hash"), await hashPin(newPin));
-      document.getElementById("new-pin-input").value = "";
-      document.getElementById("reset-pin-panel").style.display = "none";
-      setLoginError(`Number code saved for ${PROFILE_DEFAULTS[profileId].name}.`);
-    }
-
     function handleLoginKey(e) {
       if (e.key === "Enter") {
         e.preventDefault();
         submitLogin();
       }
-    }
-
-    async function submitLogin() {
-      setLoginError("");
-      const profileId = resolveProfileId(document.getElementById("login-user").value);
-      const pin = document.getElementById("login-pin").value.trim();
-
-      if (!profileId) {
-        setLoginError("Invalid username.");
-        return;
-      }
-      if (!/^\d{4,}$/.test(pin)) {
-        setLoginError("Enter your numeric code (4+ digits).");
-        return;
-      }
-
-      const storedHash = localStorage.getItem(pKeyFor(profileId, "pin_hash"));
-      const enteredHash = await hashPin(pin);
-
-      if (!storedHash) {
-        localStorage.setItem(pKeyFor(profileId, "pin_hash"), enteredHash);
-      } else if (enteredHash !== storedHash) {
-        setLoginError("Incorrect number code.");
-        return;
-      }
-
-      document.getElementById("login-pin").value = "";
-      document.getElementById("new-pin-input").value = "";
-      document.getElementById("reset-pin-panel").style.display = "none";
-      document.getElementById("login-screen").style.display = "none";
-      selectProfile(profileId);
-    }
-
-    function lockToLogin() {
-      closeSettings();
-      currentProfile = null;
-      document.getElementById("login-pin").value = "";
-      document.getElementById("reset-pin-panel").style.display = "none";
-      setLoginError("");
-      document.getElementById("login-screen").style.display = "flex";
     }
 
     function extractConfigFromMarkdown(mdText) {
@@ -735,6 +666,7 @@ Rules:
     function buildConfigPayload() {
       return {
         name: state.name,
+        pinHash: state.pinHash || "",
         geminiKey: state.geminiKey,
         openrouterKey: state.openrouterKey,
         ghUser: state.ghUser,
@@ -749,6 +681,10 @@ Rules:
       if (!cfg || typeof cfg !== "object") return;
       const def = PROFILE_DEFAULTS[currentProfile];
       if (cfg.name) state.name = String(cfg.name).trim() || def.name;
+      if (typeof cfg.pinHash === "string" && cfg.pinHash.trim()) {
+        state.pinHash = cfg.pinHash.trim();
+        localStorage.setItem(pKey("pin_hash"), state.pinHash);
+      }
       if (typeof cfg.geminiKey === "string" && cfg.geminiKey.trim()) state.geminiKey = cfg.geminiKey.trim();
       if (typeof cfg.openrouterKey === "string" && cfg.openrouterKey.trim()) state.openrouterKey = cfg.openrouterKey.trim();
       if (typeof cfg.ghUser === "string" && cfg.ghUser.trim()) state.ghUser = cfg.ghUser.trim();
@@ -765,6 +701,61 @@ Rules:
       if (state.ghFile) localStorage.setItem(pKey("gh_file"), state.ghFile);
       if (state.ghToken) localStorage.setItem(pKey("gh_token"), state.ghToken);
       if (state.persona) localStorage.setItem(pKey("persona"), state.persona);
+    }
+
+    async function getStoredPinHashForProfile(profileId) {
+      const localHash = localStorage.getItem(pKeyFor(profileId, "pin_hash"));
+      if (localHash) return localHash;
+      const rawMem = localStorage.getItem(pKeyFor(profileId, "memory"));
+      if (rawMem) {
+        const { parsedCfg } = extractConfigFromMarkdown(rawMem);
+        if (parsedCfg?.pinHash) {
+          localStorage.setItem(pKeyFor(profileId, "pin_hash"), parsedCfg.pinHash);
+          return parsedCfg.pinHash;
+        }
+      }
+      return "";
+    }
+
+    async function submitLogin() {
+      setLoginError("");
+      const profileId = resolveProfileId(document.getElementById("login-user").value);
+      const pin = document.getElementById("login-pin").value.trim();
+
+      if (!profileId) {
+        setLoginError("Invalid username.");
+        return;
+      }
+      if (!/^\d{4,}$/.test(pin)) {
+        setLoginError("Enter your numeric code (4+ digits).");
+        return;
+      }
+
+      const enteredHash = await hashPin(pin);
+      const storedHash = await getStoredPinHashForProfile(profileId);
+
+      if (!storedHash) {
+        if (profileId !== "erik") {
+          setLoginError("Code not initialized yet. Ask admin to set your code.");
+          return;
+        }
+        localStorage.setItem(pKeyFor(profileId, "pin_hash"), enteredHash);
+      } else if (enteredHash !== storedHash) {
+        setLoginError("Incorrect number code.");
+        return;
+      }
+
+      document.getElementById("login-pin").value = "";
+      document.getElementById("login-screen").style.display = "none";
+      selectProfile(profileId);
+    }
+
+    function lockToLogin() {
+      closeSettings();
+      currentProfile = null;
+      document.getElementById("login-pin").value = "";
+      setLoginError("");
+      document.getElementById("login-screen").style.display = "flex";
     }
 
     function isGeminiInCooldown() {
@@ -799,6 +790,8 @@ Rules:
 
       state = {
         name: localStorage.getItem(pKey("name")) || def.name,
+        isAdmin: Boolean(def.isAdmin),
+        pinHash: localStorage.getItem(pKey("pin_hash")) || "",
         geminiKey: localStorage.getItem(pKey("gemini")) || "",
         openrouterKey: localStorage.getItem(pKey("openrouter")) || "",
         ghUser: localStorage.getItem(pKey("gh_user")) || "",
@@ -1043,7 +1036,11 @@ Rules:
     function openSettings() {
       document.getElementById("modal-title").textContent = `Hail Mary — ${state.name}'s Configuration`;
       document.getElementById("cfg-name").value = state.name;
-      document.getElementById("cfg-pin").value = "";
+      const pinInput = document.getElementById("cfg-pin");
+      pinInput.value = "";
+      pinInput.disabled = !state.isAdmin;
+      pinInput.placeholder = state.isAdmin ? "Admin: enter 4+ digit code" : "Locked (Admin approval required)";
+
       document.getElementById("cfg-gemini").value = state.geminiKey;
       document.getElementById("cfg-openrouter").value = state.openrouterKey;
       document.getElementById("cfg-gh-user").value = state.ghUser;
@@ -1062,11 +1059,17 @@ Rules:
       const prevGeminiKey = state.geminiKey;
       const newPin = document.getElementById("cfg-pin").value.trim();
       if (newPin) {
+        if (!state.isAdmin) {
+          alert("Only admin can change or approve a number code.");
+          return;
+        }
         if (!/^\d{4,}$/.test(newPin)) {
           alert("Number code must be at least 4 digits.");
           return;
         }
-        localStorage.setItem(pKey("pin_hash"), await hashPin(newPin));
+        const hashed = await hashPin(newPin);
+        state.pinHash = hashed;
+        localStorage.setItem(pKey("pin_hash"), hashed);
       }
 
       state.name = document.getElementById("cfg-name").value.trim() || PROFILE_DEFAULTS[currentProfile].name;
