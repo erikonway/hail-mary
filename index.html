@@ -1,18 +1,3 @@
-Understood—you want a **main login screen** where you or Alee sign in with a **small username and numeric code**, keeping keys/GitHub settings tucked away inside the code/config rather than wide open on screen, while giving a clear unlock flow when the PIN gate is shown.
-
-One honest technical note up front: because `index.html` is a static browser file, anything written literally inside `index.html` is still readable if someone views page source or DevTools—so treat a numeric login code + PIN gate here as a **clean access lock** against opening the app or settings on a phone/shared screen, not cryptographic secrecy for raw API keys. Keep real API keys/tokens entered per device in settings (or rotated if ever exposed), and use a simple username + numeric PIN on the main login screen.
-
-### What This Update Gives You
-
-* **Main Login Screen First:** Opens directly to a **Login** box asking for **Username** (e.g., `erik` or `alee`) and **Numeric Code** (PIN), with a clear **Unlock** button and a **Reset / Change PIN** option if needed.
-* **Hidden / Tucked Settings:** Keys and GitHub settings stay inside the `⚙️` modal only after unlocking—never pushed open automatically on load.
-* **Support-Worker Isolation:** Keeps **Erik** and **Alee** strictly separated (`memory-erik.md` and `memory-alee.md`), uses **1 API call for normal chat** and **cross-check for deep analysis**, removes `↻ Pull`, and keeps chat bubbles free of internal fallback banners.
-
----
-
-### Updated `index.html`
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -503,7 +488,7 @@ One honest technical note up front: because `index.html` is a static browser fil
   <div id="modal-backdrop" class="backdrop">
     <div id="modal" class="modal-box">
       <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Stored locally on this device only per support-worker profile.</p>
+      <p style="font-size:0.8rem; color:var(--muted);">Saved inside your private GitHub memory file and cached locally on this device until you change or add new settings.</p>
       <div class="field">
         <label>Display Name</label>
         <input type="text" id="cfg-name" autocomplete="off" />
@@ -566,6 +551,8 @@ One honest technical note up front: because `index.html` is a static browser fil
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const GEMINI_COOLDOWN_MS = 10 * 60 * 1000;
     const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
+    const CONFIG_START = "<!-- HAIL_MARY_CONFIG_START -->";
+    const CONFIG_END = "<!-- HAIL_MARY_CONFIG_END -->";
 
     const MODELS = {
       smart: [
@@ -718,6 +705,68 @@ Rules:
       document.getElementById("login-screen").style.display = "flex";
     }
 
+    function extractConfigFromMarkdown(mdText) {
+      const raw = String(mdText || "");
+      const startIdx = raw.indexOf(CONFIG_START);
+      const endIdx = raw.indexOf(CONFIG_END);
+      const cleanMemory = (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx)
+        ? (raw.slice(0, startIdx) + raw.slice(endIdx + CONFIG_END.length)).trim() + "\n"
+        : raw;
+
+      let parsedCfg = null;
+      if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+        const inner = raw.slice(startIdx + CONFIG_START.length, endIdx).trim();
+        const jsonMatch = inner.match(/```json\s*([\s\S]*?)```/i) || [null, inner];
+        try {
+          parsedCfg = JSON.parse(jsonMatch[1].trim());
+        } catch (e) {
+          parsedCfg = null;
+        }
+      }
+      return { cleanMemory, parsedCfg };
+    }
+
+    function embedConfigInMarkdown(cleanMemory, cfg) {
+      const base = String(cleanMemory || "").trim();
+      const block = `${CONFIG_START}\n\`\`\`json\n${JSON.stringify(cfg, null, 2)}\n\`\`\`\n${CONFIG_END}`;
+      return `${base}\n\n${block}\n`;
+    }
+
+    function buildConfigPayload() {
+      return {
+        name: state.name,
+        geminiKey: state.geminiKey,
+        openrouterKey: state.openrouterKey,
+        ghUser: state.ghUser,
+        ghRepo: state.ghRepo,
+        ghFile: state.ghFile,
+        ghToken: state.ghToken,
+        persona: state.persona
+      };
+    }
+
+    function applyConfigToState(cfg) {
+      if (!cfg || typeof cfg !== "object") return;
+      const def = PROFILE_DEFAULTS[currentProfile];
+      if (cfg.name) state.name = String(cfg.name).trim() || def.name;
+      if (typeof cfg.geminiKey === "string" && cfg.geminiKey.trim()) state.geminiKey = cfg.geminiKey.trim();
+      if (typeof cfg.openrouterKey === "string" && cfg.openrouterKey.trim()) state.openrouterKey = cfg.openrouterKey.trim();
+      if (typeof cfg.ghUser === "string" && cfg.ghUser.trim()) state.ghUser = cfg.ghUser.trim();
+      if (typeof cfg.ghRepo === "string" && cfg.ghRepo.trim()) state.ghRepo = cfg.ghRepo.trim();
+      if (typeof cfg.ghFile === "string" && cfg.ghFile.trim()) state.ghFile = cfg.ghFile.trim();
+      if (typeof cfg.ghToken === "string" && cfg.ghToken.trim()) state.ghToken = cfg.ghToken.trim();
+      if (typeof cfg.persona === "string" && cfg.persona.trim()) state.persona = cfg.persona.trim();
+
+      localStorage.setItem(pKey("name"), state.name);
+      if (state.geminiKey) localStorage.setItem(pKey("gemini"), state.geminiKey);
+      if (state.openrouterKey) localStorage.setItem(pKey("openrouter"), state.openrouterKey);
+      if (state.ghUser) localStorage.setItem(pKey("gh_user"), state.ghUser);
+      if (state.ghRepo) localStorage.setItem(pKey("gh_repo"), state.ghRepo);
+      if (state.ghFile) localStorage.setItem(pKey("gh_file"), state.ghFile);
+      if (state.ghToken) localStorage.setItem(pKey("gh_token"), state.ghToken);
+      if (state.persona) localStorage.setItem(pKey("persona"), state.persona);
+    }
+
     function isGeminiInCooldown() {
       return Boolean(state.geminiCooldownUntil && Date.now() < state.geminiCooldownUntil);
     }
@@ -745,6 +794,9 @@ Rules:
         savedSessions = [];
       }
 
+      const rawMem = localStorage.getItem(pKey("memory")) || def.starterMemory;
+      const { cleanMemory, parsedCfg } = extractConfigFromMarkdown(rawMem);
+
       state = {
         name: localStorage.getItem(pKey("name")) || def.name,
         geminiKey: localStorage.getItem(pKey("gemini")) || "",
@@ -754,7 +806,7 @@ Rules:
         ghFile: localStorage.getItem(pKey("gh_file")) || def.file,
         ghToken: localStorage.getItem(pKey("gh_token")) || "",
         persona: localStorage.getItem(pKey("persona")) || def.persona,
-        memory: localStorage.getItem(pKey("memory")) || def.starterMemory,
+        memory: cleanMemory,
         autoSave: savedAuto === null ? true : savedAuto === "true",
         geminiCooldownUntil: Number.isFinite(savedCooldown) ? savedCooldown : 0,
         memorySha: null,
@@ -762,6 +814,7 @@ Rules:
         currentSessionId: null,
         history: []
       };
+      applyConfigToState(parsedCfg);
     }
 
     function persistSessions() {
@@ -945,7 +998,7 @@ Rules:
       setStatus("ok", state.autoSave ? "Smart Auto-Save ON" : "Auto-Save OFF");
     }
 
-    function selectProfile(profileId) {
+    async function selectProfile(profileId) {
       loadProfileState(profileId);
       const badge = document.getElementById("profile-badge");
       badge.textContent = state.name;
@@ -959,13 +1012,14 @@ Rules:
       renderChatList();
       document.getElementById("messages").innerHTML = "";
 
-      if (state.geminiKey || state.openrouterKey || state.ghToken) {
-        syncMemoryFromGitHub();
-      }
       if (state.sessions.length) {
         loadSession(state.sessions[0].id);
       } else {
         newChat();
+      }
+
+      if (state.ghToken && state.ghUser && state.ghRepo) {
+        await syncMemoryFromGitHub();
       }
       checkExpiringSessions();
     }
@@ -1041,7 +1095,7 @@ Rules:
       document.getElementById("mem-filename").textContent = state.ghFile;
 
       closeSettings();
-      await syncMemoryFromGitHub();
+      await pushMemoryToGitHub(`Save config & memory for ${state.ghFile}`);
     }
 
     function encodeB64(str) {
@@ -1056,7 +1110,7 @@ Rules:
         setStatus(null, "Memory local on device");
         return;
       }
-      setStatus(null, "Syncing memory...");
+      setStatus(null, "Loading private memory...");
       const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
       try {
         const res = await fetch(url, {
@@ -1072,18 +1126,25 @@ Rules:
         if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
         const data = await res.json();
         state.memorySha = data.sha;
-        state.memory = decodeB64(data.content);
-        localStorage.setItem(pKey("memory"), state.memory);
+        const decoded = decodeB64(data.content);
+        const { cleanMemory, parsedCfg } = extractConfigFromMarkdown(decoded);
+        state.memory = cleanMemory;
+        applyConfigToState(parsedCfg);
+        document.getElementById("profile-badge").textContent = state.name;
+        document.getElementById("mem-filename").textContent = state.ghFile;
+        localStorage.setItem(pKey("memory"), embedConfigInMarkdown(state.memory, buildConfigPayload()));
         renderMemory();
-        setStatus("ok", `Synced (${state.ghFile})`);
+        setStatus("ok", `Loaded from ${state.ghFile}`);
       } catch (e) {
         setStatus("err", "Sync error: " + e.message);
       }
     }
 
     async function pushMemoryToGitHub(commitMsg = "Update memory") {
-      localStorage.setItem(pKey("memory"), state.memory);
+      const fullMarkdown = embedConfigInMarkdown(state.memory, buildConfigPayload());
+      localStorage.setItem(pKey("memory"), fullMarkdown);
       renderMemory();
+
       if (!state.ghToken || !state.ghUser || !state.ghRepo) {
         setStatus("warn", "Saved locally on device");
         return;
@@ -1091,7 +1152,7 @@ Rules:
       const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
       const body = {
         message: commitMsg,
-        content: encodeB64(state.memory)
+        content: encodeB64(fullMarkdown)
       };
       if (state.memorySha) body.sha = state.memorySha;
       let res = await fetch(url, {
@@ -1629,7 +1690,8 @@ Rules:
           throw new Error("No active model key available for memory synthesis.");
         }
 
-        state.memory = updated.replace(/^```markdown\n?|```$/g, "").trim();
+        const { cleanMemory } = extractConfigFromMarkdown(updated.replace(/^```markdown\n?|```$/g, "").trim());
+        state.memory = cleanMemory;
         await pushMemoryToGitHub(`Update ${state.ghFile}`);
         if (!silent) {
           addBubble("assistant", `✅ **Notes organized & saved** to \`${state.ghFile}\`.`);
@@ -1645,10 +1707,3 @@ Rules:
   </script>
 </body>
 </html>
-
-```
-
-### How It Works on Login
-
-1. Anyone opening the link sees only the **Login** box asking for **Username** (`erik` or `alee`) and **Number Code** (4+ digits).
-2. The first time you sign in with a username and number code on a device, it sets that profile's number code on that device; afterwards, entering the matching username and number code unlocks that profile, and **Set / Change PIN** lets you update it anytime.
