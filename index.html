@@ -211,14 +211,79 @@
     .msg code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
     .msg p + p { margin-top: 8px; }
     .msg ul, .msg ol { margin: 8px 0 8px 20px; }
+    .msg-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .msg-attachments img {
+      max-width: 240px;
+      max-height: 180px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(13, 17, 23, 0.75);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--text);
+    }
 
-    #composer {
-      padding: 14px 18px;
+    /* Composer & Attachment Staging */
+    #composer-wrap {
       border-top: 1px solid var(--border);
       background: var(--surface);
       display: flex;
+      flex-direction: column;
+    }
+    #staged-files {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 18px 0;
+    }
+    .staged-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    .staged-chip img {
+      width: 28px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    .remove-chip {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0 2px;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .remove-chip:hover { color: var(--red); }
+
+    #composer {
+      padding: 12px 18px;
+      display: flex;
       gap: 10px;
       align-items: flex-end;
+    }
+    #attach-btn {
+      padding: 10px 12px;
+      font-size: 1rem;
+      line-height: 1;
     }
     #prompt { flex: 1; resize: none; min-height: 46px; max-height: 180px; }
 
@@ -306,9 +371,14 @@
 
     <div id="messages"></div>
 
-    <div id="composer">
-      <textarea id="prompt" rows="2" placeholder="Ask anything..." onkeydown="handleKey(event)"></textarea>
-      <button class="primary" id="send-btn" onclick="sendMessage()">Send</button>
+    <div id="composer-wrap">
+      <div id="staged-files"></div>
+      <div id="composer">
+        <input type="file" id="file-input" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.py,.r,.tex,.html,.xml,.log,.yaml,.yml" style="display:none;" onchange="handleFileSelect(event)" />
+        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()" title="Attach images, PDFs, CVs, or text/data files">📎</button>
+        <textarea id="prompt" rows="2" placeholder="Ask anything, or attach images, PDFs, CVs, files (paste screenshots with Ctrl+V)..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
+        <button class="primary" id="send-btn" onclick="sendMessage()">Send</button>
+      </div>
     </div>
   </main>
 
@@ -360,7 +430,7 @@
   <script>
     const MODELS = {
       gemini: [
-        { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash (Fast & Capable)" },
+        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite (Fast & Free)" },
         { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro (Deep Reasoning)" },
         { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash" }
       ],
@@ -389,6 +459,7 @@
 
     let currentProfile = null;
     let state = {};
+    let stagedAttachments = [];
 
     function pKey(k) {
       return `hm_${currentProfile}_${k}`;
@@ -427,6 +498,8 @@
       badge.className = "badge" + (profileId === "alee" ? " alee" : "");
       document.getElementById("mem-filename").textContent = state.ghFile;
 
+      stagedAttachments = [];
+      renderStagedFiles();
       renderMemory();
       document.getElementById("messages").innerHTML = "";
 
@@ -565,24 +638,127 @@
       setStatus(true, `Saved to ${state.ghFile}`);
     }
 
-    function addBubble(role, text) {
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsText(file);
+      });
+    }
+
+    async function addFilesToStage(fileList) {
+      for (const file of Array.from(fileList)) {
+        const isImage = file.type.startsWith("image/");
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+        if (isImage || isPdf) {
+          const dataUrl = await readFileAsDataUrl(file);
+          const base64Data = dataUrl.split(",")[1] || "";
+          const mimeType = isPdf ? "application/pdf" : (file.type || "image/png");
+          stagedAttachments.push({
+            kind: isImage ? "image" : "pdf",
+            name: file.name || (isImage ? "pasted-image.png" : "document.pdf"),
+            mimeType,
+            base64: base64Data,
+            dataUrl
+          });
+        } else {
+          const textContent = await readFileAsText(file);
+          stagedAttachments.push({
+            kind: "text",
+            name: file.name,
+            mimeType: file.type || "text/plain",
+            text: textContent.slice(0, 120000)
+          });
+        }
+      }
+      renderStagedFiles();
+    }
+
+    async function handleFileSelect(e) {
+      if (e.target.files && e.target.files.length) {
+        await addFilesToStage(e.target.files);
+        e.target.value = "";
+      }
+    }
+
+    async function handlePaste(e) {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const imageFiles = [];
+      for (const item of items) {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) imageFiles.push(f);
+        }
+      }
+      if (imageFiles.length) {
+        await addFilesToStage(imageFiles);
+      }
+    }
+
+    function removeStaged(index) {
+      stagedAttachments.splice(index, 1);
+      renderStagedFiles();
+    }
+
+    function renderStagedFiles() {
+      const container = document.getElementById("staged-files");
+      if (!stagedAttachments.length) {
+        container.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+      container.style.display = "flex";
+      container.innerHTML = stagedAttachments.map((att, idx) => {
+        const thumb = att.kind === "image" ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />` : `<span>${att.kind === "pdf" ? "📄" : "📝"}</span>`;
+        return `<div class="staged-chip">${thumb}<span>${escapeHtml(att.name)}</span><button type="button" class="remove-chip" onclick="removeStaged(${idx})" title="Remove">✕</button></div>`;
+      }).join("");
+    }
+
+    function addBubble(role, text, attachments = []) {
       const box = document.getElementById("messages");
       const div = document.createElement("div");
       div.className = "msg " + role;
-      div.innerHTML = role === "assistant" ? marked.parse(text) : escapeHtml(text).replace(/\n/g, "<br>");
+
+      let attHtml = "";
+      if (attachments && attachments.length) {
+        attHtml = `<div class="msg-attachments">` + attachments.map(a => {
+          if (a.kind === "image" && a.dataUrl) {
+            return `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />`;
+          }
+          return `<span class="file-pill">${a.kind === "pdf" ? "📄" : "📝"} ${escapeHtml(a.name)}</span>`;
+        }).join("") + `</div>`;
+      }
+
+      const bodyHtml = role === "assistant"
+        ? marked.parse(text)
+        : (text ? escapeHtml(text).replace(/\n/g, "<br>") : "");
+
+      div.innerHTML = attHtml + bodyHtml;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       return div;
     }
 
     function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
     function newChat() {
       state.history = [];
       document.getElementById("messages").innerHTML = "";
-      addBubble("assistant", `Welcome back, **${state.name}**. Your memory (\`${state.ghFile}\`) is active.`);
+      addBubble("assistant", `Welcome back, **${state.name}**. Your memory (\`${state.ghFile}\`) is active. Attach images, PDFs, CVs, or files anytime.`);
     }
 
     function handleKey(e) {
@@ -592,6 +768,38 @@
       }
     }
 
+    function buildGeminiContents(messagesArray) {
+      return messagesArray.map(m => {
+        const parts = [];
+        if (m.attachments && m.attachments.length) {
+          for (const att of m.attachments) {
+            if ((att.kind === "image" || att.kind === "pdf") && att.base64) {
+              parts.push({
+                inlineData: {
+                  mimeType: att.mimeType,
+                  data: att.base64
+                }
+              });
+            } else if (att.kind === "text" && att.text) {
+              parts.push({
+                text: `[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``
+              });
+            }
+          }
+        }
+        if (m.content) {
+          parts.push({ text: m.content });
+        }
+        if (!parts.length) {
+          parts.push({ text: "(Attached file)" });
+        }
+        return {
+          role: m.role === "assistant" ? "model" : "user",
+          parts
+        };
+      });
+    }
+
     async function callLLM(messagesArray) {
       const provider = document.getElementById("provider").value;
       const model = document.getElementById("model").value;
@@ -599,10 +807,7 @@
 
       if (provider === "gemini") {
         if (!state.geminiKey) throw new Error("Missing Google AI Studio API Key (click ⚙️).");
-        const contents = messagesArray.map(m => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }]
-        }));
+        const contents = buildGeminiContents(messagesArray);
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -616,6 +821,22 @@
         return data.candidates?.[0]?.content?.parts?.[0]?.text || "(Empty response)";
       } else {
         if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key (click ⚙️).");
+        const formatted = messagesArray.map(m => {
+          let extra = "";
+          if (m.attachments && m.attachments.length) {
+            for (const att of m.attachments) {
+              if (att.kind === "text" && att.text) {
+                extra += `\n\n[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``;
+              } else {
+                extra += `\n\n[Attached ${att.kind.toUpperCase()}: ${att.name}]`;
+              }
+            }
+          }
+          return {
+            role: m.role,
+            content: (m.content || "") + extra
+          };
+        });
         const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -624,7 +845,7 @@
           },
           body: JSON.stringify({
             model,
-            messages: [{ role: "system", content: systemPrompt }, ...messagesArray]
+            messages: [{ role: "system", content: systemPrompt }, ...formatted]
           })
         });
         const data = await res.json();
@@ -636,10 +857,15 @@
     async function sendMessage() {
       const input = document.getElementById("prompt");
       const text = input.value.trim();
-      if (!text) return;
+      if (!text && !stagedAttachments.length) return;
+
+      const attachmentsForMsg = [...stagedAttachments];
+      stagedAttachments = [];
+      renderStagedFiles();
       input.value = "";
-      addBubble("user", text);
-      state.history.push({ role: "user", content: text });
+
+      addBubble("user", text, attachmentsForMsg);
+      state.history.push({ role: "user", content: text, attachments: attachmentsForMsg });
 
       const btn = document.getElementById("send-btn");
       btn.disabled = true;
@@ -664,7 +890,7 @@
       setStatus(null, "Distilling insights...");
       try {
         const distillPrompt = [
-          ...state.history,
+          ...state.history.map(m => ({ role: m.role, content: m.content || (m.attachments?.map(a => `[File: ${a.name}]`).join(" ") || "") })),
           {
             role: "user",
             content: "Update our Persistent Memory markdown document by merging any new details, preferences, notes, projects, or open questions from this conversation into the existing memory. Keep it clean, deduplicated, structured in Markdown, and return ONLY the updated Markdown document."
