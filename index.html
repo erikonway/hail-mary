@@ -1,3 +1,18 @@
+Understood—you want a **main login screen** where you or Alee sign in with a **small username and numeric code**, keeping keys/GitHub settings tucked away inside the code/config rather than wide open on screen, while giving a clear unlock flow when the PIN gate is shown.
+
+One honest technical note up front: because `index.html` is a static browser file, anything written literally inside `index.html` is still readable if someone views page source or DevTools—so treat a numeric login code + PIN gate here as a **clean access lock** against opening the app or settings on a phone/shared screen, not cryptographic secrecy for raw API keys. Keep real API keys/tokens entered per device in settings (or rotated if ever exposed), and use a simple username + numeric PIN on the main login screen.
+
+### What This Update Gives You
+
+* **Main Login Screen First:** Opens directly to a **Login** box asking for **Username** (e.g., `erik` or `alee`) and **Numeric Code** (PIN), with a clear **Unlock** button and a **Reset / Change PIN** option if needed.
+* **Hidden / Tucked Settings:** Keys and GitHub settings stay inside the `⚙️` modal only after unlocking—never pushed open automatically on load.
+* **Support-Worker Isolation:** Keeps **Erik** and **Alee** strictly separated (`memory-erik.md` and `memory-alee.md`), uses **1 API call for normal chat** and **cross-check for deep analysis**, removes `↻ Pull`, and keeps chat bubbles free of internal fallback banners.
+
+---
+
+### Updated `index.html`
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,8 +45,8 @@
       overflow: hidden;
     }
 
-    /* Profile Selector Screen */
-    #profile-screen {
+    /* Main Login Screen */
+    #login-screen {
       position: fixed;
       inset: 0;
       background: var(--bg);
@@ -41,55 +56,36 @@
       justify-content: center;
       padding: 24px;
       z-index: 100;
-      gap: 24px;
+      gap: 16px;
     }
-    #profile-screen h1 { font-size: 1.8rem; letter-spacing: -0.5px; }
-    .profile-grid {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .profile-card {
-      width: 220px;
+    #login-card {
+      width: 100%;
+      max-width: 340px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 28px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: 0.2s;
+      padding: 24px 20px;
       display: flex;
       flex-direction: column;
-      align-items: center;
       gap: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
-    .profile-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--accent-hover);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    #login-card h1 {
+      font-size: 1.45rem;
+      text-align: center;
+      letter-spacing: -0.4px;
     }
-    .profile-card.alee:hover { border-color: var(--alee-accent); }
-    .avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 700;
-      background: rgba(47,129,247,0.18);
-      color: var(--accent-hover);
-      border: 1px solid rgba(47,129,247,0.4);
+    #login-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
     }
-    .profile-card.alee .avatar {
-      background: rgba(163,113,247,0.18);
-      color: var(--alee-accent);
-      border-color: rgba(163,113,247,0.4);
+    .login-error {
+      font-size: 0.8rem;
+      color: var(--red);
+      min-height: 18px;
+      text-align: center;
     }
-    .profile-card h2 { font-size: 1.15rem; }
-    .profile-card span { font-size: 0.82rem; color: var(--muted); }
 
     /* Sidebar */
     #sidebar {
@@ -126,7 +122,7 @@
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 10px;
+      padding: 8px 11px;
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.85rem;
@@ -416,19 +412,28 @@
   </style>
 </head>
 <body>
-  <!-- Profile Switcher Gate -->
-  <div id="profile-screen">
-    <h1>Hail Mary</h1>
-    <div class="profile-grid">
-      <div class="profile-card" onclick="selectProfile('erik')">
-        <div class="avatar">E</div>
-        <h2>Erik</h2>
-        <span>Support Worker Profile</span>
+  <!-- Main Login Gate (Username + Numeric PIN) -->
+  <div id="login-screen">
+    <div id="login-card">
+      <h1>Hail Mary</h1>
+      <p id="login-sub">Sign in with username and number code</p>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="login-user" autocomplete="username" placeholder="erik or alee" onkeydown="handleLoginKey(event)" />
       </div>
-      <div class="profile-card alee" onclick="selectProfile('alee')">
-        <div class="avatar">A</div>
-        <h2>Alee</h2>
-        <span>Support Worker Profile</span>
+      <div class="field">
+        <label>Number Code</label>
+        <input type="password" id="login-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="4+ digits" onkeydown="handleLoginKey(event)" />
+      </div>
+      <div id="login-error" class="login-error"></div>
+      <button class="primary" onclick="submitLogin()">Unlock</button>
+      <button type="button" onclick="toggleResetPinMode()" style="font-size:0.78rem; color:var(--muted);">Set / Change PIN</button>
+      <div id="reset-pin-panel" style="display:none; flex-direction:column; gap:8px; padding-top:6px; border-top:1px solid var(--border);">
+        <div class="field">
+          <label>New Number Code (for username above)</label>
+          <input type="password" id="new-pin-input" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="e.g. 1234" />
+        </div>
+        <button type="button" onclick="saveNewPinFromLogin()">Save Number Code</button>
       </div>
     </div>
   </div>
@@ -439,7 +444,7 @@
       <span id="profile-badge" class="badge">Erik</span>
     </div>
     <div style="display:flex; gap:6px;">
-      <button style="flex:1;" onclick="switchProfile()">⇄ Switch</button>
+      <button style="flex:1;" onclick="lockToLogin()">🔒 Lock</button>
       <button class="primary" style="flex:1.4;" onclick="newChat()">+ New Chat</button>
     </div>
     <button onclick="openSettings()">⚙️ Profile Keys & Persona</button>
@@ -498,36 +503,40 @@
   <div id="modal-backdrop" class="backdrop">
     <div id="modal" class="modal-box">
       <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Strictly isolated per support-worker profile so CVs, right-to-work/visa status, applications, and notes never mix.</p>
+      <p style="font-size:0.8rem; color:var(--muted);">Stored locally on this device only per support-worker profile.</p>
       <div class="field">
         <label>Display Name</label>
-        <input type="text" id="cfg-name" />
+        <input type="text" id="cfg-name" autocomplete="off" />
       </div>
       <div class="field">
-        <label>Google AI Studio API Key (AIza...)</label>
-        <input type="password" id="cfg-gemini" placeholder="AIzaSy..." />
+        <label>Number Code (optional — leave blank to keep current)</label>
+        <input type="password" id="cfg-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="4+ digits" />
       </div>
       <div class="field">
-        <label>OpenRouter API Key (sk-or-v1-...)</label>
-        <input type="password" id="cfg-openrouter" placeholder="sk-or-v1-..." />
+        <label>Google AI Studio API Key</label>
+        <input type="password" id="cfg-gemini" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>OpenRouter API Key</label>
+        <input type="password" id="cfg-openrouter" autocomplete="off" />
       </div>
       <div class="row">
         <div class="field">
           <label>GitHub Username</label>
-          <input type="text" id="cfg-gh-user" placeholder="erikonway" />
+          <input type="text" id="cfg-gh-user" autocomplete="off" />
         </div>
         <div class="field">
           <label>Private Memory Repo</label>
-          <input type="text" id="cfg-gh-repo" placeholder="hail-mary-memory" />
+          <input type="text" id="cfg-gh-repo" autocomplete="off" />
         </div>
       </div>
       <div class="field">
         <label>Memory File Path in Repo</label>
-        <input type="text" id="cfg-gh-file" placeholder="memory-erik.md" />
+        <input type="text" id="cfg-gh-file" autocomplete="off" />
       </div>
       <div class="field">
-        <label>GitHub Fine-Grained Token (github_pat_...)</label>
-        <input type="password" id="cfg-gh-token" placeholder="github_pat_..." />
+        <label>GitHub Fine-Grained Token</label>
+        <input type="password" id="cfg-gh-token" autocomplete="off" />
       </div>
       <div class="field">
         <label>Support Worker Scope & Core Persona / Preferences</label>
@@ -614,8 +623,99 @@ Rules:
     let expiryQueue = [];
     let activeExpirySession = null;
 
+    function pKeyFor(profileId, k) {
+      return `hm_${profileId}_${k}`;
+    }
+
     function pKey(k) {
       return `hm_${currentProfile}_${k}`;
+    }
+
+    function resolveProfileId(rawUser) {
+      const u = (rawUser || "").trim().toLowerCase();
+      if (u === "erik") return "erik";
+      if (u === "alee") return "alee";
+      return null;
+    }
+
+    async function hashPin(pin) {
+      const data = new TextEncoder().encode(pin);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function setLoginError(msg) {
+      document.getElementById("login-error").textContent = msg || "";
+    }
+
+    function toggleResetPinMode() {
+      const panel = document.getElementById("reset-pin-panel");
+      panel.style.display = panel.style.display === "none" ? "flex" : "none";
+      setLoginError("");
+    }
+
+    async function saveNewPinFromLogin() {
+      const profileId = resolveProfileId(document.getElementById("login-user").value);
+      const newPin = document.getElementById("new-pin-input").value.trim();
+      if (!profileId) {
+        setLoginError("Enter username 'erik' or 'alee' first.");
+        return;
+      }
+      if (!/^\d{4,}$/.test(newPin)) {
+        setLoginError("Number code must be at least 4 digits.");
+        return;
+      }
+      localStorage.setItem(pKeyFor(profileId, "pin_hash"), await hashPin(newPin));
+      document.getElementById("new-pin-input").value = "";
+      document.getElementById("reset-pin-panel").style.display = "none";
+      setLoginError(`Number code saved for ${PROFILE_DEFAULTS[profileId].name}.`);
+    }
+
+    function handleLoginKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitLogin();
+      }
+    }
+
+    async function submitLogin() {
+      setLoginError("");
+      const profileId = resolveProfileId(document.getElementById("login-user").value);
+      const pin = document.getElementById("login-pin").value.trim();
+
+      if (!profileId) {
+        setLoginError("Invalid username.");
+        return;
+      }
+      if (!/^\d{4,}$/.test(pin)) {
+        setLoginError("Enter your numeric code (4+ digits).");
+        return;
+      }
+
+      const storedHash = localStorage.getItem(pKeyFor(profileId, "pin_hash"));
+      const enteredHash = await hashPin(pin);
+
+      if (!storedHash) {
+        localStorage.setItem(pKeyFor(profileId, "pin_hash"), enteredHash);
+      } else if (enteredHash !== storedHash) {
+        setLoginError("Incorrect number code.");
+        return;
+      }
+
+      document.getElementById("login-pin").value = "";
+      document.getElementById("new-pin-input").value = "";
+      document.getElementById("reset-pin-panel").style.display = "none";
+      document.getElementById("login-screen").style.display = "none";
+      selectProfile(profileId);
+    }
+
+    function lockToLogin() {
+      closeSettings();
+      currentProfile = null;
+      document.getElementById("login-pin").value = "";
+      document.getElementById("reset-pin-panel").style.display = "none";
+      setLoginError("");
+      document.getElementById("login-screen").style.display = "flex";
     }
 
     function isGeminiInCooldown() {
@@ -635,11 +735,6 @@ Rules:
     function loadProfileState(profileId) {
       currentProfile = profileId;
       const def = PROFILE_DEFAULTS[profileId];
-
-      const legacyGemini = localStorage.getItem("hm_gemini") || "";
-      const legacyGhUser = localStorage.getItem("hm_gh_user") || "erikonway";
-      const legacyGhRepo = localStorage.getItem("hm_gh_repo") || "hail-mary-memory";
-      const legacyGhToken = localStorage.getItem("hm_gh_token") || "";
       const savedAuto = localStorage.getItem(pKey("autosave"));
       const savedCooldown = Number(localStorage.getItem(pKey("gemini_cooldown_until")) || "0");
 
@@ -652,12 +747,12 @@ Rules:
 
       state = {
         name: localStorage.getItem(pKey("name")) || def.name,
-        geminiKey: localStorage.getItem(pKey("gemini")) || legacyGemini,
+        geminiKey: localStorage.getItem(pKey("gemini")) || "",
         openrouterKey: localStorage.getItem(pKey("openrouter")) || "",
-        ghUser: localStorage.getItem(pKey("gh_user")) || legacyGhUser,
-        ghRepo: localStorage.getItem(pKey("gh_repo")) || legacyGhRepo,
+        ghUser: localStorage.getItem(pKey("gh_user")) || "",
+        ghRepo: localStorage.getItem(pKey("gh_repo")) || "",
         ghFile: localStorage.getItem(pKey("gh_file")) || def.file,
-        ghToken: localStorage.getItem(pKey("gh_token")) || legacyGhToken,
+        ghToken: localStorage.getItem(pKey("gh_token")) || "",
         persona: localStorage.getItem(pKey("persona")) || def.persona,
         memory: localStorage.getItem(pKey("memory")) || def.starterMemory,
         autoSave: savedAuto === null ? true : savedAuto === "true",
@@ -852,8 +947,6 @@ Rules:
 
     function selectProfile(profileId) {
       loadProfileState(profileId);
-      document.getElementById("profile-screen").style.display = "none";
-
       const badge = document.getElementById("profile-badge");
       badge.textContent = state.name;
       badge.className = "badge" + (profileId === "alee" ? " alee" : "");
@@ -866,23 +959,15 @@ Rules:
       renderChatList();
       document.getElementById("messages").innerHTML = "";
 
-      if (!state.geminiKey && !state.openrouterKey) {
-        addBubble("assistant", `Welcome, **${state.name}**.`);
-        openSettings();
-      } else {
+      if (state.geminiKey || state.openrouterKey || state.ghToken) {
         syncMemoryFromGitHub();
-        if (state.sessions.length) {
-          loadSession(state.sessions[0].id);
-        } else {
-          newChat();
-        }
+      }
+      if (state.sessions.length) {
+        loadSession(state.sessions[0].id);
+      } else {
+        newChat();
       }
       checkExpiringSessions();
-    }
-
-    function switchProfile() {
-      currentProfile = null;
-      document.getElementById("profile-screen").style.display = "flex";
     }
 
     function updateModelList() {
@@ -904,6 +989,7 @@ Rules:
     function openSettings() {
       document.getElementById("modal-title").textContent = `Hail Mary — ${state.name}'s Configuration`;
       document.getElementById("cfg-name").value = state.name;
+      document.getElementById("cfg-pin").value = "";
       document.getElementById("cfg-gemini").value = state.geminiKey;
       document.getElementById("cfg-openrouter").value = state.openrouterKey;
       document.getElementById("cfg-gh-user").value = state.ghUser;
@@ -920,11 +1006,20 @@ Rules:
 
     async function saveSettings() {
       const prevGeminiKey = state.geminiKey;
+      const newPin = document.getElementById("cfg-pin").value.trim();
+      if (newPin) {
+        if (!/^\d{4,}$/.test(newPin)) {
+          alert("Number code must be at least 4 digits.");
+          return;
+        }
+        localStorage.setItem(pKey("pin_hash"), await hashPin(newPin));
+      }
+
       state.name = document.getElementById("cfg-name").value.trim() || PROFILE_DEFAULTS[currentProfile].name;
       state.geminiKey = document.getElementById("cfg-gemini").value.trim();
       state.openrouterKey = document.getElementById("cfg-openrouter").value.trim();
-      state.ghUser = document.getElementById("cfg-gh-user").value.trim() || "erikonway";
-      state.ghRepo = document.getElementById("cfg-gh-repo").value.trim() || "hail-mary-memory";
+      state.ghUser = document.getElementById("cfg-gh-user").value.trim();
+      state.ghRepo = document.getElementById("cfg-gh-repo").value.trim();
       state.ghFile = document.getElementById("cfg-gh-file").value.trim() || PROFILE_DEFAULTS[currentProfile].file;
       state.ghToken = document.getElementById("cfg-gh-token").value.trim();
       state.persona = document.getElementById("cfg-persona").value.trim() || PROFILE_DEFAULTS[currentProfile].persona;
@@ -958,7 +1053,7 @@ Rules:
 
     async function syncMemoryFromGitHub() {
       if (!state.ghToken || !state.ghUser || !state.ghRepo) {
-        setStatus(null, "Add GitHub token in ⚙️");
+        setStatus(null, "Memory local on device");
         return;
       }
       setStatus(null, "Syncing memory...");
@@ -989,8 +1084,8 @@ Rules:
     async function pushMemoryToGitHub(commitMsg = "Update memory") {
       localStorage.setItem(pKey("memory"), state.memory);
       renderMemory();
-      if (!state.ghToken) {
-        setStatus("warn", "Saved locally (add GitHub token)");
+      if (!state.ghToken || !state.ghUser || !state.ghRepo) {
+        setStatus("warn", "Saved locally on device");
         return;
       }
       const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
@@ -1401,7 +1496,6 @@ Rules:
       const model = document.getElementById("model").value;
       const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
 
-      // Normal chat & communication uses a single API call
       if (hasLargeOrVideo || provider === "openrouter" || !isDeepTask) {
         const targetProvider = provider === "gemini" ? "gemini" : "openrouter";
         const targetModel = provider === "smart" ? "openrouter/free" : model;
@@ -1412,7 +1506,6 @@ Rules:
         return await runSingleCall(messagesArray, "gemini", model);
       }
 
-      // Deep analysis in Smart mode: cross-check when both providers are available
       if (!geminiAvailable || !state.openrouterKey) {
         return await runSingleCall(messagesArray, geminiAvailable ? "gemini" : "openrouter", "openrouter/free");
       }
@@ -1441,7 +1534,7 @@ Rules:
       const synthesisPrompt = [
         {
           role: "user",
-          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, support-worker relevance, and depth. Produce ONE clear, thorough, natural response for ${state.name} grounded strictly in ${state.name}'s profile and memory. Never reference drafts or internal routing.`
+          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, support-worker relevance, and depth. Produce ONE cohesive, natural response for ${state.name} grounded strictly in ${state.name}'s profile and memory. Never reference drafts or internal routing.`
         }
       ];
 
@@ -1552,3 +1645,10 @@ Rules:
   </script>
 </body>
 </html>
+
+```
+
+### How It Works on Login
+
+1. Anyone opening the link sees only the **Login** box asking for **Username** (`erik` or `alee`) and **Number Code** (4+ digits).
+2. The first time you sign in with a username and number code on a device, it sets that profile's number code on that device; afterwards, entering the matching username and number code unlocks that profile, and **Set / Change PIN** lets you update it anytime.
