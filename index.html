@@ -441,12 +441,9 @@
       <button style="flex:1;" onclick="switchProfile()">⇄ Switch</button>
       <button class="primary" style="flex:1.4;" onclick="newChat()">+ New Chat</button>
     </div>
-    <div style="display:flex; gap:6px;">
-      <button style="flex:1;" onclick="openSettings()">⚙️ Keys</button>
-      <button style="flex:1;" onclick="syncMemoryFromGitHub()">↻ Pull</button>
-    </div>
-    <div class="toggle-row">
-      <span>Auto-Save Notes</span>
+    <button onclick="openSettings()">⚙️ Profile Keys & Persona</button>
+    <div class="toggle-row" title="Automatically saves when files are attached or when you say 'keep in mind' / 'save this'">
+      <span>Smart Auto-Save</span>
       <input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" />
     </div>
 
@@ -471,13 +468,14 @@
     <header>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <select id="provider" onchange="updateModelList()">
-          <option value="gemini">Google AI Studio (Free)</option>
-          <option value="openrouter">OpenRouter (Free Models)</option>
+          <option value="combined">Combined Cross-Check (Gemini + DeepSeek)</option>
+          <option value="gemini">Google AI Studio (Live Search)</option>
+          <option value="openrouter">DeepSeek / OpenRouter (Fast & Large Files)</option>
         </select>
         <select id="model"></select>
       </div>
       <div style="display:flex; gap:8px;">
-        <button onclick="distillMemory(false)" title="Force save & organize notes right now">🧠 Save Now</button>
+        <button onclick="distillMemory(false)" title="Save & organize notes right now">🧠 Save Now</button>
         <button onclick="openSettings()">⚙️</button>
       </div>
     </header>
@@ -487,19 +485,19 @@
     <div id="composer-wrap">
       <div id="staged-files"></div>
       <div id="composer">
-        <input type="file" id="file-input" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.py,.r,.tex,.html,.xml,.log,.yaml,.yml" style="display:none;" onchange="handleFileSelect(event)" />
-        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()" title="Attach images, PDFs, CVs, or files">📎</button>
-        <textarea id="prompt" rows="2" placeholder="Ask anything, upload CV/PDFs/images (paste screenshots with Ctrl+V)..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
+        <input type="file" id="file-input" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.md,.csv,.json,.py,.r,.tex,.html,.xml,.log,.yaml,.yml" style="display:none;" onchange="handleFileSelect(event)" />
+        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()" title="Attach CV, PDF, Word doc, video, screenshot, or text file">📎</button>
+        <textarea id="prompt" rows="2" placeholder="Ask anything, attach CV/PDF/video/images, or say 'keep in mind...' to save..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
         <button class="primary" id="send-btn" onclick="sendMessage()">Send</button>
       </div>
     </div>
   </main>
 
-  <!-- Settings Modal -->
+  <!-- Settings Modal (Kept separate per profile) -->
   <div id="modal-backdrop" class="backdrop">
     <div id="modal" class="modal-box">
       <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Stored separately for this profile. Syncs only to its dedicated memory file in your private GitHub repo.</p>
+      <p style="font-size:0.8rem; color:var(--muted);">Isolated per profile so healthcare roles, CVs, visa records, and preferences never mix.</p>
       <div class="field">
         <label>Display Name</label>
         <input type="text" id="cfg-name" />
@@ -509,7 +507,7 @@
         <input type="password" id="cfg-gemini" placeholder="AIzaSy..." />
       </div>
       <div class="field">
-        <label>OpenRouter API Key (sk-or-v1-...)</label>
+        <label>OpenRouter API Key (sk-or-v1-... — required for DeepSeek & Cross-Check)</label>
         <input type="password" id="cfg-openrouter" placeholder="sk-or-v1-..." />
       </div>
       <div class="row">
@@ -531,7 +529,7 @@
         <input type="password" id="cfg-gh-token" placeholder="github_pat_..." />
       </div>
       <div class="field">
-        <label>Core Persona / Instructions</label>
+        <label>Healthcare Role & Core Persona / Preferences</label>
         <textarea id="cfg-persona" rows="3"></textarea>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
@@ -556,48 +554,56 @@
   <script>
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
 
     const MODELS = {
+      combined: [
+        { id: "cross-check-default", name: "Gemini (Live Web) + DeepSeek R1 Synthesis" }
+      ],
       gemini: [
-        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite (Fast & Free)" },
-        { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro (Deep Reasoning)" },
-        { id: "gemini-2.0-flash", name: "Gemini 2.0 Flash" }
+        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite (Live Search)" },
+        { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro (Deep Reasoning)" }
       ],
       openrouter: [
-        { id: "google/gemma-3-27b-it:free", name: "Gemma 3 27B (Free)" },
-        { id: "meta-llama/llama-3.3-70b-instruct:free", name: "Llama 3.3 70B (Free)" },
         { id: "deepseek/deepseek-r1-0528:free", name: "DeepSeek R1 (Free Reasoning)" },
+        { id: "deepseek/deepseek-chat-v3-0324:free", name: "DeepSeek V3 (Fast)" },
         { id: "qwen/qwen3-235b-a22b:free", name: "Qwen 3 235B (Free)" }
       ]
     };
+
+    const WRITING_QUALITY_RULES = `
+Academic & Application Writing Standards:
+- Write in natural, authentic human prose with varied sentence rhythm, concrete clinical/domain reasoning, and original phrasing.
+- Avoid repetitive AI clichés, generic filler transitions, or robotic symmetry so coursework has minimal plagiarism risk and personal statements sound genuinely human with low AI-detection footprint.
+- Strictly rely only on the active user's own profile memory—never blend details between different users.`;
 
     const PROFILE_DEFAULTS = {
       erik: {
         name: "Erik",
         file: "memory-erik.md",
-        persona: "You are Hail Mary, Erik's private, self-improving AI collaborator. Provide clear, thorough, well-structured answers. Automatically track and cross-reference Erik's CV/resume, visa/immigration status, job applications, personal statements, and eligibility criteria across sessions.",
-        starterMemory: "# Erik's Memory\n\n## Visa & Immigration Status\n- Not recorded yet.\n\n## CV / Resume & Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Projects & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, Erik's private healthcare & research collaborator. Maintain strict separation for Erik's specific healthcare role, clinical background, CV, visa status, coursework, and job applications." + WRITING_QUALITY_RULES,
+        starterMemory: "# Erik's Memory\n\n## Visa & Immigration Status\n- Not recorded yet.\n\n## CV / Resume & Healthcare Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       },
       alee: {
         name: "Alee",
         file: "memory-alee.md",
-        persona: "You are Hail Mary, Alee's private, self-improving AI collaborator. Be clear, supportive, structured, and automatically track and cross-reference Alee's CV/resume, visa/immigration status, job applications, personal statements, and eligibility criteria across sessions.",
-        starterMemory: "# Alee's Memory\n\n## Visa & Immigration Status\n- Not recorded yet.\n\n## CV / Resume & Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Projects & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, Alee's private healthcare & research collaborator. Maintain strict separation for Alee's specific healthcare role, clinical background, CV, visa status, coursework, and job applications." + WRITING_QUALITY_RULES,
+        starterMemory: "# Alee's Memory\n\n## Visa & Immigration Status\n- Not recorded yet.\n\n## CV / Resume & Healthcare Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       }
     };
 
-    const MEMORY_DISTILL_INSTRUCTIONS = `You are updating the user's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
+    const MEMORY_DISTILL_INSTRUCTIONS = `You are updating this specific user's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
 
 Organize and maintain these clear Markdown sections:
 1. ## Visa & Immigration Status (visa type, validity/dates, work permissions, sponsorship requirements, location)
-2. ## CV / Resume & Background (education, degrees, work history, technical & domain skills, certifications, key achievements — if a CV/resume was uploaded or discussed, preserve a comprehensive structured summary of it)
-3. ## Job Applications, Personal Statements & Eligibility (for each role/program discussed or applied to: Job/Program Title, Organization, Date/Deadline, Eligibility Criteria Met vs. Missing/Gaps, and the saved Personal Statement or key tailored points)
-4. ## Ongoing Projects, Preferences & Notes (other important facts, deadlines, preferences, or open tasks)
+2. ## CV / Resume & Healthcare Background (clinical/healthcare role, registrations/licenses, education, work history, skills, certifications — preserve a comprehensive structured summary if a CV was uploaded or discussed)
+3. ## Job Applications, Personal Statements & Eligibility (for each role/program discussed or applied to: Job/Program Title, Organization/Trust, Date/Deadline, Eligibility Criteria Met vs. Missing/Gaps, and the saved Personal Statement or key tailored points)
+4. ## Coursework, Research & Notes (ongoing assignments, preferences, deadlines, or key instructions)
 
 Rules:
 - Keep existing records intact unless superseded by newer corrections.
-- Be thorough on CVs, visa rules, eligibility checklists, and personal statements so they can be reused in future chats.
-- Return ONLY the clean, updated Markdown document (no extra commentary).`;
+- Never invent details or mix profiles.
+- Return ONLY the clean, updated Markdown document.`;
 
     let currentProfile = null;
     let state = {};
@@ -646,7 +652,6 @@ Rules:
     }
 
     function persistSessions() {
-      // Strip heavy binary base64 payloads from saved localStorage sessions so storage never overflows
       const compactSessions = state.sessions.slice(0, 40).map(s => ({
         ...s,
         history: s.history.map(m => ({
@@ -662,7 +667,6 @@ Rules:
       try {
         localStorage.setItem(pKey("sessions"), JSON.stringify(compactSessions));
       } catch (e) {
-        // Fallback: keep last 15 text-only sessions if storage quota is tight
         const slim = compactSessions.slice(0, 15).map(s => ({
           ...s,
           history: s.history.map(m => ({ role: m.role, content: m.content }))
@@ -700,7 +704,7 @@ Rules:
       const msLeft = activeExpirySession.expiresAt - Date.now();
       const timeLabel = formatRemaining(msLeft);
       document.getElementById("expiry-message").innerHTML =
-        `<strong>"${escapeHtml(activeExpirySession.title)}"</strong> will delete in <strong>${escapeHtml(timeLabel)}</strong>. If you still need this conversation to continue your work, please click <strong>Keep It</strong>.`;
+        `<strong>"${escapeHtml(activeExpirySession.title)}"</strong> will delete in <strong>${escapeHtml(timeLabel)}</strong>. If needed, please select <strong>Keep It</strong>.`;
       document.getElementById("expiry-backdrop").style.display = "flex";
     }
 
@@ -730,7 +734,7 @@ Rules:
       s.expiresAt = Date.now() + THIRTY_DAYS_MS;
       s.warnedAt = null;
       persistSessions();
-      setStatus(true, `Kept "${s.title}" for 30 more days`);
+      setStatus(true, `Kept "${s.title}" for 30 days`);
     }
 
     function deleteSessionById(id, skipConfirm = false, e = null) {
@@ -739,7 +743,7 @@ Rules:
       if (!s) return;
       if (!skipConfirm) {
         const msLeft = s.expiresAt - Date.now();
-        const ok = confirm(`"${s.title}" will delete in ${formatRemaining(msLeft)}.\n\nClick OK to delete it now, or Cancel to keep it.`);
+        const ok = confirm(`"${s.title}" will delete in ${formatRemaining(msLeft)}.\n\nClick OK to delete now, or Cancel to keep it.`);
         if (!ok) return;
       }
       state.sessions = state.sessions.filter(x => x.id !== id);
@@ -803,7 +807,6 @@ Rules:
       } else {
         session.updatedAt = now;
         session.expiresAt = now + THIRTY_DAYS_MS;
-        // Move active session to top
         state.sessions = [session, ...state.sessions.filter(s => s.id !== session.id)];
       }
       session.history = [...state.history];
@@ -826,7 +829,7 @@ Rules:
     function toggleAutoSave() {
       state.autoSave = document.getElementById("autosave-toggle").checked;
       localStorage.setItem(pKey("autosave"), String(state.autoSave));
-      setStatus(true, state.autoSave ? "Auto-save ON" : "Auto-save OFF");
+      setStatus(true, state.autoSave ? "Smart Auto-Save ON" : "Auto-Save OFF");
     }
 
     function selectProfile(profileId) {
@@ -846,7 +849,7 @@ Rules:
       document.getElementById("messages").innerHTML = "";
 
       if (!state.geminiKey && !state.openrouterKey) {
-        addBubble("assistant", `Welcome, **${state.name}**. Click **⚙️ Keys** to configure your API key and GitHub sync.`);
+        addBubble("assistant", `Welcome, **${state.name}**.`);
         openSettings();
       } else {
         syncMemoryFromGitHub();
@@ -1006,7 +1009,7 @@ Rules:
       if (!res.ok) throw new Error(`Push HTTP ${res.status}`);
       const data = await res.json();
       state.memorySha = data.content.sha;
-      setStatus(true, `Auto-saved (${state.ghFile})`);
+      setStatus(true, `Saved (${state.ghFile})`);
     }
 
     function readFileAsDataUrl(file) {
@@ -1027,12 +1030,36 @@ Rules:
       });
     }
 
+    async function extractDocxText(file) {
+      try {
+        const buf = await file.arrayBuffer();
+        const raw = new TextDecoder("latin1").decode(buf);
+        const matches = raw.match(/<w:t[^>]*>([^<]+)<\/w:t>/g);
+        if (matches && matches.length) {
+          return matches.map(m => m.replace(/<[^>]+>/g, "")).join(" ");
+        }
+      } catch (e) {}
+      return "";
+    }
+
     async function addFilesToStage(fileList) {
       for (const file of Array.from(fileList)) {
         const isImage = file.type.startsWith("image/");
         const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        const isVideo = file.type.startsWith("video/") || /\.(mp4|mov|avi|mkv|webm)$/i.test(file.name);
+        const isDocx = file.name.toLowerCase().endsWith(".docx");
+        const isLarge = file.size > MAX_INLINE_BYTES;
 
-        if (isImage || isPdf) {
+        if (isVideo || isLarge) {
+          const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+          stagedAttachments.push({
+            kind: isVideo ? "video" : "large-file",
+            name: file.name,
+            sizeMb,
+            largeFile: true,
+            text: `[Large/Media File Attached: ${file.name} (${sizeMb} MB, type: ${file.type || "unknown"}). Note: Large media/video files are routed via DeepSeek/text analysis—paste any transcript, prompt instructions, or key timestamps if specific frame/audio details need review.]`
+          });
+        } else if (isImage || isPdf) {
           const dataUrl = await readFileAsDataUrl(file);
           const base64Data = dataUrl.split(",")[1] || "";
           const mimeType = isPdf ? "application/pdf" : (file.type || "image/png");
@@ -1042,6 +1069,14 @@ Rules:
             mimeType,
             base64: base64Data,
             dataUrl
+          });
+        } else if (isDocx) {
+          const extracted = await extractDocxText(file);
+          stagedAttachments.push({
+            kind: "text",
+            name: file.name,
+            mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            text: (extracted || "[Word document attached — if formatting looks sparse, export as PDF for full layout reading.]").slice(0, 120000)
           });
         } else {
           const textContent = await readFileAsText(file);
@@ -1092,7 +1127,8 @@ Rules:
       }
       container.style.display = "flex";
       container.innerHTML = stagedAttachments.map((att, idx) => {
-        const thumb = att.kind === "image" ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />` : `<span>${att.kind === "pdf" ? "📄" : "📝"}</span>`;
+        const icon = att.kind === "pdf" ? "📄" : att.kind === "video" ? "🎬" : "📝";
+        const thumb = att.kind === "image" ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />` : `<span>${icon}</span>`;
         return `<div class="staged-chip">${thumb}<span>${escapeHtml(att.name)}</span><button type="button" class="remove-chip" onclick="removeStaged(${idx})" title="Remove">✕</button></div>`;
       }).join("");
     }
@@ -1108,7 +1144,8 @@ Rules:
           if (a.kind === "image" && a.dataUrl) {
             return `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />`;
           }
-          return `<span class="file-pill">${a.kind === "pdf" ? "📄" : "📝"} ${escapeHtml(a.name)}</span>`;
+          const icon = a.kind === "pdf" ? "📄" : a.kind === "video" ? "🎬" : "📝";
+          return `<span class="file-pill">${icon} ${escapeHtml(a.name)}</span>`;
         }).join("") + `</div>`;
       }
 
@@ -1131,7 +1168,7 @@ Rules:
       state.history = [];
       document.getElementById("messages").innerHTML = "";
       renderChatList();
-      addBubble("assistant", `Welcome back, **${state.name}**. Your chats stay saved in **Recent Chats** for **30 days** so you can continue unfinished work anytime.`);
+      addBubble("assistant", `Welcome back, **${state.name}**.`);
     }
 
     function handleKey(e) {
@@ -1139,6 +1176,36 @@ Rules:
         e.preventDefault();
         sendMessage();
       }
+    }
+
+    function isCasualReply(text, attachments) {
+      if (attachments && attachments.length > 0) return false;
+      const cleaned = (text || "").toLowerCase().replace(/[!.,?]+/g, "").trim();
+      const casualSet = new Set([
+        "ok", "okay", "k", "kk", "thanks", "thank you", "thank you so much", "thx", "ty",
+        "got it", "noted", "cool", "great", "awesome", "nice", "good", "fine", "yes", "no",
+        "yep", "nope", "sure", "alright", "all right", "understood", "done", "hi", "hello", "hey"
+      ]);
+      return casualSet.has(cleaned);
+    }
+
+    function getAutoReplyForCasual(text) {
+      const cleaned = (text || "").toLowerCase().replace(/[!.,?]+/g, "").trim();
+      if (["hi", "hello", "hey"].includes(cleaned)) {
+        return `Hi **${state.name}**.`;
+      }
+      return `Got it, **${state.name}**.`;
+    }
+
+    function shouldTriggerMemorySave(text, attachments) {
+      if (attachments && attachments.length > 0) return true;
+      const lower = (text || "").toLowerCase();
+      const triggers = [
+        "keep in mind", "save this", "remember this", "remember that", "note this",
+        "don't forget", "dont forget", "my visa", "visa status", "my cv", "my resume",
+        "personal statement", "eligibility", "applied for", "job application", "interview"
+      ];
+      return triggers.some(t => lower.includes(t));
     }
 
     function buildGeminiContents(messagesArray) {
@@ -1153,7 +1220,7 @@ Rules:
                   data: att.base64
                 }
               });
-            } else if (att.kind === "text" && att.text) {
+            } else if (att.text) {
               parts.push({
                 text: `[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``
               });
@@ -1177,57 +1244,127 @@ Rules:
       });
     }
 
-    async function callLLM(messagesArray) {
-      const provider = document.getElementById("provider").value;
-      const model = document.getElementById("model").value;
+    async function callGeminiSingle(messagesArray, modelId = "gemini-3.5-flash-lite", useSearch = true) {
+      if (!state.geminiKey) throw new Error("Missing Google AI Studio API Key (click ⚙️).");
       const systemPrompt = `${state.persona}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
-
-      if (provider === "gemini") {
-        if (!state.geminiKey) throw new Error("Missing Google AI Studio API Key (click ⚙️).");
-        const contents = buildGeminiContents(messagesArray);
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+      const contents = buildGeminiContents(messagesArray);
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents
+      };
+      if (useSearch) {
+        payload.tools = [{ googleSearch: {} }];
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 35000);
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents
-          })
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
-        return data.candidates?.[0]?.content?.parts?.[0]?.text || "(Empty response)";
-      } else {
-        if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key (click ⚙️).");
-        const formatted = messagesArray.map(m => {
-          let extra = "";
-          if (m.attachments && m.attachments.length) {
-            for (const att of m.attachments) {
-              if (att.kind === "text" && att.text) {
-                extra += `\n\n[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``;
-              } else {
-                extra += `\n\n[Attached ${(att.kind || "file").toUpperCase()}: ${att.name}]`;
-              }
+        return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "(Empty response)";
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function callOpenRouterSingle(messagesArray, modelId = "deepseek/deepseek-r1-0528:free", customSystemOverride = null) {
+      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key (click ⚙️) for DeepSeek.");
+      const systemPrompt = customSystemOverride || `${state.persona}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
+      const formatted = messagesArray.map(m => {
+        let extra = "";
+        if (m.attachments && m.attachments.length) {
+          for (const att of m.attachments) {
+            if (att.text) {
+              extra += `\n\n[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``;
+            } else {
+              extra += `\n\n[Attached ${(att.kind || "file").toUpperCase()}: ${att.name}]`;
             }
           }
-          return {
-            role: m.role,
-            content: (m.content || "") + extra
-          };
-        });
-        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${state.openrouterKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model,
-            messages: [{ role: "system", content: systemPrompt }, ...formatted]
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || `OpenRouter HTTP ${res.status}`);
-        return data.choices?.[0]?.message?.content || "(Empty response)";
+        }
+        return {
+          role: m.role,
+          content: (m.content || "") + extra
+        };
+      });
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${state.openrouterKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: modelId,
+          messages: [{ role: "system", content: systemPrompt }, ...formatted]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || `OpenRouter HTTP ${res.status}`);
+      return data.choices?.[0]?.message?.content || "(Empty response)";
+    }
+
+    async function callLLM(messagesArray, hasLargeOrVideo = false) {
+      const provider = document.getElementById("provider").value;
+      const model = document.getElementById("model").value;
+
+      if (hasLargeOrVideo && state.openrouterKey) {
+        setStatus(null, "Large/video file → routing via DeepSeek...");
+        return await callOpenRouterSingle(messagesArray, "deepseek/deepseek-r1-0528:free");
+      }
+
+      if (provider === "gemini") {
+        try {
+          return await callGeminiSingle(messagesArray, model, true);
+        } catch (err) {
+          if (state.openrouterKey) {
+            setStatus(null, "Google slow/unavailable → switched to DeepSeek");
+            return await callOpenRouterSingle(messagesArray, "deepseek/deepseek-r1-0528:free");
+          }
+          throw err;
+        }
+      }
+
+      if (provider === "openrouter") {
+        return await callOpenRouterSingle(messagesArray, model);
+      }
+
+      if (!state.geminiKey && state.openrouterKey) {
+        return await callOpenRouterSingle(messagesArray, "deepseek/deepseek-r1-0528:free");
+      }
+      if (state.geminiKey && !state.openrouterKey) {
+        return await callGeminiSingle(messagesArray, "gemini-3.5-flash-lite", true);
+      }
+
+      const [geminiRes, deepseekRes] = await Promise.allSettled([
+        callGeminiSingle(messagesArray, "gemini-3.5-flash-lite", true),
+        callOpenRouterSingle(messagesArray, "deepseek/deepseek-r1-0528:free")
+      ]);
+
+      const gText = geminiRes.status === "fulfilled" ? geminiRes.value : null;
+      const dText = deepseekRes.status === "fulfilled" ? deepseekRes.value : null;
+
+      if (gText && !dText) return gText;
+      if (dText && !gText) return dText;
+      if (!gText && !dText) {
+        throw new Error(geminiRes.reason?.message || deepseekRes.reason?.message || "Both models failed.");
+      }
+
+      const latestUserQ = messagesArray[messagesArray.length - 1]?.content || "(See attached files)";
+      const synthesisPrompt = [
+        {
+          role: "user",
+          content: `User Request:\n${latestUserQ}\n\n--- Draft A (Live Web-Grounded Research) ---\n${gText}\n\n--- Draft B (Deep Analytical Reasoning) ---\n${dText}\n\nTask: Cross-check both drafts for factual accuracy, current data, and completeness. Combine the strongest points into ONE cohesive, well-structured final response for ${state.name}. Rewrite in clear, original, natural human prose (varied sentence structure, no repetitive AI clichés, minimal plagiarism/AI-detection footprint). Do not mention Draft A or Draft B.`
+        }
+      ];
+
+      try {
+        return await callOpenRouterSingle(synthesisPrompt, "deepseek/deepseek-chat-v3-0324:free");
+      } catch (e) {
+        return gText;
       }
     }
 
@@ -1245,17 +1382,31 @@ Rules:
       state.history.push({ role: "user", content: text, attachments: attachmentsForMsg });
       saveCurrentSessionToHistory(text, attachmentsForMsg);
 
+      if (isCasualReply(text, attachmentsForMsg)) {
+        const autoReply = getAutoReplyForCasual(text);
+        state.history.push({ role: "assistant", content: autoReply });
+        saveCurrentSessionToHistory(text, attachmentsForMsg);
+        addBubble("assistant", autoReply);
+        return;
+      }
+
       const btn = document.getElementById("send-btn");
       btn.disabled = true;
-      const thinking = addBubble("assistant", "_Thinking..._");
+      const provider = document.getElementById("provider").value;
+      const thinkingLabel = provider === "combined"
+        ? "_Cross-checking latest data with Gemini & DeepSeek..._"
+        : "_Thinking..._";
+      const thinking = addBubble("assistant", thinkingLabel);
+
+      const hasLargeOrVideo = attachmentsForMsg.some(a => a.largeFile || a.kind === "video");
 
       try {
-        const reply = await callLLM(state.history);
+        const reply = await callLLM(state.history, hasLargeOrVideo);
         state.history.push({ role: "assistant", content: reply });
         saveCurrentSessionToHistory(text, attachmentsForMsg);
         thinking.innerHTML = marked.parse(reply);
 
-        if (state.autoSave) {
+        if (state.autoSave && shouldTriggerMemorySave(text, attachmentsForMsg)) {
           distillMemory(true);
         }
       } catch (err) {
@@ -1267,12 +1418,12 @@ Rules:
 
     async function distillMemory(silent = false) {
       if (state.history.length < 2) {
-        if (!silent) alert("Send at least one message first so there is something to save!");
+        if (!silent) alert("Have a short exchange first so there is something to save!");
         return;
       }
       if (isDistilling) return;
       isDistilling = true;
-      setStatus(null, "Concluding & auto-saving notes...");
+      setStatus(null, "Saving guided notes...");
 
       try {
         const recentTurns = state.history.slice(-6);
@@ -1283,14 +1434,17 @@ Rules:
             content: MEMORY_DISTILL_INSTRUCTIONS
           }
         ];
-        const updated = await callLLM(distillPrompt);
+        const updated = state.geminiKey
+          ? await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite", false)
+          : await callOpenRouterSingle(distillPrompt, "deepseek/deepseek-chat-v3-0324:free");
+
         state.memory = updated.replace(/^```markdown\n?|```$/g, "").trim();
-        await pushMemoryToGitHub(`Auto-update ${state.ghFile}`);
+        await pushMemoryToGitHub(`Update ${state.ghFile}`);
         if (!silent) {
           addBubble("assistant", `✅ **Notes organized & saved** to \`${state.ghFile}\`.`);
         }
       } catch (err) {
-        setStatus(false, "Auto-save error: " + err.message);
+        setStatus(false, "Save error: " + err.message);
       } finally {
         isDistilling = false;
       }
