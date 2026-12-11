@@ -469,9 +469,9 @@
     <header>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <select id="provider" onchange="updateModelList()">
-          <option value="combined">Combined Cross-Check (Gemini + OpenRouter)</option>
-          <option value="gemini">Google AI Studio (Gemini)</option>
-          <option value="openrouter">OpenRouter (Free Models)</option>
+          <option value="smart">Smart Mode (1 API Chat, Cross-Check Deep Analysis)</option>
+          <option value="openrouter">OpenRouter Only (Fast & Free Models)</option>
+          <option value="gemini">Google AI Studio Only (Gemini)</option>
         </select>
         <select id="model"></select>
       </div>
@@ -559,17 +559,17 @@
     const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
 
     const MODELS = {
-      combined: [
-        { id: "cross-check-default", name: "Multi-Model Cross-Check & Synthesis" }
-      ],
-      gemini: [
-        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite" },
-        { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" }
+      smart: [
+        { id: "smart-default", name: "Auto: Single Chat / Cross-Check Deep Analysis" }
       ],
       openrouter: [
         { id: "openrouter/free", name: "OpenRouter Free Router (Auto)" },
         { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (Free)" },
         { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (Free)" }
+      ],
+      gemini: [
+        { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
+        { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite" }
       ]
     };
 
@@ -1232,6 +1232,20 @@ Rules:
       return triggers.some(t => lower.includes(t));
     }
 
+    function needsDeepCrossCheck(text, attachments) {
+      if (attachments && attachments.length > 0) return true;
+      const clean = (text || "").trim();
+      if (clean.length > 260) return true;
+      const lower = clean.toLowerCase();
+      const deepKeywords = [
+        "analyse", "analyze", "analysis", "cross check", "cross-check", "crosscheck",
+        "compare", "evaluate", "research", "coursework", "assignment", "essay",
+        "personal statement", "eligibility", "cv", "resume", "visa", "right to work",
+        "safeguarding", "care plan", "policy", "review", "draft", "why ", "how "
+      ];
+      return deepKeywords.some(k => lower.includes(k));
+    }
+
     function buildSystemPrompt() {
       return `${state.persona}\n\nActive Support Worker Profile: ${state.name}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
     }
@@ -1349,51 +1363,58 @@ Rules:
       return data.choices?.[0]?.message?.content || "(Empty response)";
     }
 
-    async function callLLM(messagesArray, hasLargeOrVideo = false) {
+    async function runSingleCall(messagesArray, preferredProvider = "openrouter", preferredModel = "openrouter/free") {
+      const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
+
+      if (preferredProvider === "gemini" && geminiAvailable) {
+        try {
+          const out = await callGeminiSingle(messagesArray, preferredModel);
+          setStatus("ok", `Single call: Gemini (${preferredModel})`);
+          return out;
+        } catch (err) {
+          if (state.openrouterKey) {
+            setStatus("warn", "Gemini cooldown → Single call: OpenRouter");
+            return await callOpenRouterSingle(messagesArray, "openrouter/free");
+          }
+          throw err;
+        }
+      }
+
+      if (state.openrouterKey) {
+        const orModel = preferredProvider === "openrouter" ? preferredModel : "openrouter/free";
+        setStatus("ok", "Single call: OpenRouter");
+        return await callOpenRouterSingle(messagesArray, orModel);
+      }
+
+      if (geminiAvailable) {
+        const gModel = preferredProvider === "gemini" ? preferredModel : "gemini-3.5-flash-lite";
+        const out = await callGeminiSingle(messagesArray, gModel);
+        setStatus("ok", `Single call: Gemini (${gModel})`);
+        return out;
+      }
+
+      throw new Error("No available API key or active provider.");
+    }
+
+    async function callLLM(messagesArray, hasLargeOrVideo = false, isDeepTask = false) {
       const provider = document.getElementById("provider").value;
       const model = document.getElementById("model").value;
       const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
 
-      if (hasLargeOrVideo && state.openrouterKey) {
-        setStatus("ok", "Active: OpenRouter (Large/Media)");
-        return await callOpenRouterSingle(messagesArray, "openrouter/free");
-      }
-
-      if (provider === "openrouter") {
-        setStatus("ok", "Active: OpenRouter");
-        return await callOpenRouterSingle(messagesArray, model);
+      // Normal chat & communication uses a single API call
+      if (hasLargeOrVideo || provider === "openrouter" || !isDeepTask) {
+        const targetProvider = provider === "gemini" ? "gemini" : "openrouter";
+        const targetModel = provider === "smart" ? "openrouter/free" : model;
+        return await runSingleCall(messagesArray, targetProvider, targetModel);
       }
 
       if (provider === "gemini") {
-        if (geminiAvailable) {
-          try {
-            const out = await callGeminiSingle(messagesArray, model);
-            setStatus("ok", `Active: Gemini (${model})`);
-            return out;
-          } catch (err) {
-            if (state.openrouterKey) {
-              setStatus("warn", "Gemini cooldown → OpenRouter active");
-              return await callOpenRouterSingle(messagesArray, "openrouter/free");
-            }
-            throw err;
-          }
-        }
-        if (state.openrouterKey) {
-          setStatus("warn", "Gemini cooldown → OpenRouter active");
-          return await callOpenRouterSingle(messagesArray, "openrouter/free");
-        }
-        throw new Error("Gemini quota reached and no OpenRouter key configured.");
+        return await runSingleCall(messagesArray, "gemini", model);
       }
 
-      // Combined Cross-Check Mode
-      if (!geminiAvailable && state.openrouterKey) {
-        setStatus("warn", "Gemini cooldown → OpenRouter active");
-        return await callOpenRouterSingle(messagesArray, "openrouter/free");
-      }
-      if (geminiAvailable && !state.openrouterKey) {
-        const out = await callGeminiSingle(messagesArray, "gemini-3.5-flash-lite");
-        setStatus("ok", "Active: Gemini");
-        return out;
+      // Deep analysis in Smart mode: cross-check when both providers are available
+      if (!geminiAvailable || !state.openrouterKey) {
+        return await runSingleCall(messagesArray, geminiAvailable ? "gemini" : "openrouter", "openrouter/free");
       }
 
       const [gRes, oRes] = await Promise.allSettled([
@@ -1405,11 +1426,11 @@ Rules:
       const oText = oRes.status === "fulfilled" ? oRes.value : null;
 
       if (gText && !oText) {
-        setStatus("ok", "Active: Gemini");
+        setStatus("ok", "Deep analysis: Gemini");
         return gText;
       }
       if (oText && !gText) {
-        setStatus("warn", isGeminiInCooldown() ? "Gemini cooldown → OpenRouter active" : "Active: OpenRouter");
+        setStatus("warn", isGeminiInCooldown() ? "Gemini cooldown → OpenRouter" : "Deep analysis: OpenRouter");
         return oText;
       }
       if (!gText && !oText) {
@@ -1420,7 +1441,7 @@ Rules:
       const synthesisPrompt = [
         {
           role: "user",
-          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, support-worker relevance, and clarity. Produce ONE cohesive, natural response for ${state.name} grounded strictly in ${state.name}'s profile and memory. Never reference drafts or internal routing.`
+          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, support-worker relevance, and depth. Produce ONE clear, thorough, natural response for ${state.name} grounded strictly in ${state.name}'s profile and memory. Never reference drafts or internal routing.`
         }
       ];
 
@@ -1429,7 +1450,7 @@ Rules:
         setStatus("ok", "Cross-checked: Gemini + OpenRouter");
         return synthesized;
       } catch (e) {
-        setStatus("ok", "Active: Gemini");
+        setStatus("ok", "Deep analysis: Gemini");
         return gText;
       }
     }
@@ -1458,11 +1479,12 @@ Rules:
 
       const btn = document.getElementById("send-btn");
       btn.disabled = true;
-      const thinking = addBubble("assistant", "_Thinking..._");
       const hasLargeOrVideo = attachmentsForMsg.some(a => a.largeFile || a.kind === "video");
+      const isDeepTask = needsDeepCrossCheck(text, attachmentsForMsg);
+      const thinking = addBubble("assistant", isDeepTask && !hasLargeOrVideo ? "_Cross-checking analysis..._" : "_Thinking..._");
 
       try {
-        const reply = await callLLM(state.history, hasLargeOrVideo);
+        const reply = await callLLM(state.history, hasLargeOrVideo, isDeepTask);
         state.history.push({ role: "assistant", content: reply });
         saveCurrentSessionToHistory(text, attachmentsForMsg);
         thinking.innerHTML = marked.parse(reply);
