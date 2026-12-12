@@ -507,11 +507,11 @@
     </div>
   </main>
 
-  <!-- Switch Profile With Two Separate Codes + Extra Option Below Second Code -->
+  <!-- Switch Profile With Two Separate Codes + Distinct Switch Behavior -->
   <div id="switch-backdrop" class="backdrop">
     <div id="switch-box" class="modal-box">
       <h3 style="font-size:1.05rem;">🔀 Switch Profile</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Each profile uses its own separate number code.</p>
+      <p style="font-size:0.8rem; color:var(--muted);">Both options require the target profile's number code.</p>
       <div class="field">
         <label>Target Profile</label>
         <select id="switch-target" onchange="syncSwitchPinLabels()">
@@ -530,8 +530,8 @@
       <div class="field">
         <label>Extra Switch Option (Below Second Code)</label>
         <select id="switch-extra-mode">
-          <option value="standard">Standard Switch (Keep session unlocked)</option>
-          <option value="strict_lock">Strict Switch (Clear inputs & lock on next lock click)</option>
+          <option value="standard">Keep session unlocked after switching</option>
+          <option value="strict_lock">Lock immediately after switching</option>
         </select>
       </div>
       <div id="switch-error" class="login-error"></div>
@@ -742,6 +742,10 @@ Rules:
     function openSwitchProfile() {
       const sel = document.getElementById("switch-target");
       sel.value = currentProfile === "erik" ? "alee" : "erik";
+      const savedMode = localStorage.getItem("hm_switch_extra_mode");
+      if (savedMode === "standard" || savedMode === "strict_lock") {
+        document.getElementById("switch-extra-mode").value = savedMode;
+      }
       document.getElementById("switch-pin-1").value = "";
       document.getElementById("switch-pin-2").value = "";
       document.getElementById("switch-error").textContent = "";
@@ -797,6 +801,12 @@ Rules:
 
       closeSwitchProfile();
       await selectProfile(targetId);
+
+      if (extraMode === "strict_lock") {
+        lockToLogin();
+        document.getElementById("login-user").value = targetId;
+        setLoginError(`Switched to ${PROFILE_DEFAULTS[targetId].name} (Strict Lock). Enter code to unlock.`);
+      }
     }
 
     function extractConfigFromMarkdown(mdText) {
@@ -921,6 +931,9 @@ Rules:
     function lockToLogin() {
       closeSettings();
       closeSwitchProfile();
+      stagedAttachments = [];
+      renderStagedFiles();
+      document.getElementById("prompt").value = "";
       currentProfile = null;
       document.getElementById("login-pin").value = "";
       setLoginError("");
