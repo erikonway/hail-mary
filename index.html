@@ -106,7 +106,8 @@
       align-items: center;
       justify-content: space-between;
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      gap: 8px;
     }
     .badge {
       font-size: 0.72rem;
@@ -115,6 +116,7 @@
       border: 1px solid rgba(47,129,247,0.4);
       padding: 2px 8px;
       border-radius: 999px;
+      white-space: nowrap;
     }
     .badge.alee {
       background: rgba(163,113,247,0.15);
@@ -658,7 +660,7 @@
   <aside id="sidebar">
     <div class="brand">
       <span>Hail Mary</span>
-      <span id="profile-badge" class="badge">Erik</span>
+      <span id="profile-badge" class="badge">Kishore Clement</span>
     </div>
     <div style="display:flex; gap:6px;">
       <button style="flex:1;" onclick="lockToLogin()">🔒 Lock</button>
@@ -729,7 +731,7 @@
   <div id="jobs-backdrop" class="backdrop">
     <div id="jobs-box" class="modal-box">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3 style="font-size:1.08rem;">💼 Jobs, Ocean & PhD Hub (<span id="jobs-profile-label">Erik</span>)</h3>
+        <h3 style="font-size:1.08rem;">💼 Jobs, Ocean & PhD Hub (<span id="jobs-profile-label">Kishore Clement</span>)</h3>
         <button onclick="closeJobFinder()" style="padding:4px 9px;">✕</button>
       </div>
 
@@ -823,7 +825,7 @@
       <!-- Tab 2: Saved Shortlist -->
       <div id="job-tab-shortlist" style="display:none; flex-direction:column; gap:10px;">
         <p style="font-size:0.8rem; color:var(--muted);">
-          Saved options stay in your profile memory so you and Alee can compare roles, check household/stipend math, and prepare applications without losing track.
+          Saved options stay in your profile memory so you and Aleesha Albert can compare roles, check household/stipend math, and prepare applications without losing track.
         </p>
         <div id="shortlist-results" class="job-results"></div>
       </div>
@@ -905,16 +907,16 @@
       <div class="field">
         <label>Target Profile</label>
         <select id="switch-target" onchange="syncSwitchPinLabels()">
-          <option value="erik">Erik (Code 1)</option>
-          <option value="alee">Alee (Code 2)</option>
+          <option value="erik">Kishore Clement (Code 1)</option>
+          <option value="alee">Aleesha Albert (Code 2)</option>
         </select>
       </div>
       <div class="field">
-        <label id="switch-pin-1-label">Erik Number Code (Code 1)</label>
+        <label id="switch-pin-1-label">Kishore Clement Number Code (Code 1)</label>
         <input type="password" id="switch-pin-1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Not needed when session unlocked" onkeydown="handleSwitchKey(event)" />
       </div>
       <div class="field">
-        <label id="switch-pin-2-label">Alee Number Code (Code 2)</label>
+        <label id="switch-pin-2-label">Aleesha Albert Number Code (Code 2)</label>
         <input type="password" id="switch-pin-2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Not needed when session unlocked" onkeydown="handleSwitchKey(event)" />
       </div>
       <div class="field">
@@ -1060,7 +1062,7 @@
 
     const POLICY_AND_COACH_RULES = `
 Policy & Career Coaching Grounding (December 2026):
-- Both Erik and Alee work as support workers and pursue well-paid jobs alongside higher studies, PhDs, and ocean/marine-related work (including geography/GIS and international/maritime law). Keep each user's profile, CV, visa/funding status, shortlist, and applications strictly separate.
+- Kishore Clement and Aleesha Albert both work as support workers and pursue well-paid jobs alongside higher studies, PhDs, and ocean/marine-related work (including geography/GIS and international/maritime law). Keep each user's profile, CV, visa/funding status, shortlist, and applications strictly separate.
 - When evaluating UK work or settlement options around December 2026 / January 2027: the UK Home Office laid Statement of Changes HC 791 on 10 December 2026 introducing Earned Settlement from 27 January 2027 (shifting standard Skilled Worker settlement from 5 to 10 years unless qualifying via £50,271+ salary as a one-off window within 28 days of completing 5 years, eligible RQF Level 6+ public service roles, or qualifying pre-12 May 2025 transitional care/worker rows requiring £25,000+ plus going rate and 12-month actual pay), while the Immigration Salary List is abolished from 1 January 2027 and replaced by a 28-classification schedule with transitional protections.
 - When evaluating UKRI PhD stipends for 2026/27 (from 1 October 2026): minimum stipend is £21,805/year (£23,805 with London weighting where offered), with minimum fee level £5,238 (UKRI covers up to home fee rates; international applicants may face extra fee gaps unless waived/covered).
 - Never mention PhDs or personal study plans in top header labels or outside the unlocked user's own workspace.
@@ -1068,18 +1070,18 @@ Policy & Career Coaching Grounding (December 2026):
 
     const PROFILE_DEFAULTS = {
       erik: {
-        name: "Erik",
+        name: "Kishore Clement",
         isAdmin: true,
         file: "memory-erik.md",
-        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Erik (support worker seeking well-paid employment, stepping-stone roles, higher studies, PhD options, and ocean/geography/GIS/international-law opportunities). Keep Erik's records strictly separate from Alee." + POLICY_AND_COACH_RULES,
-        starterMemory: "# Erik's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Support worker experience; interests include ocean/marine work, geography/GIS, international law, and PhD/higher study options.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Kishore Clement (support worker seeking well-paid employment, stepping-stone roles, higher studies, PhD options, and ocean/geography/GIS/international-law opportunities). Keep Kishore Clement's records strictly separate from Aleesha Albert." + POLICY_AND_COACH_RULES,
+        starterMemory: "# Kishore Clement's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Fresh start: add your current CV, support worker experience, and ocean/GIS/law/PhD goals.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Fresh memory initialized for Kishore Clement.\n"
       },
       alee: {
-        name: "Alee",
+        name: "Aleesha Albert",
         isAdmin: false,
         file: "memory-alee.md",
-        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Alee (support worker seeking well-paid employment, stepping-stone roles, higher studies, and ocean/marine-related research or career options). Keep Alee's background, goals, CV, visa status, shortlist, and applications strictly separate from Erik." + POLICY_AND_COACH_RULES,
-        starterMemory: "# Alee's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Support worker experience; interests include higher studies and ocean/marine-related work.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Aleesha Albert (support worker seeking well-paid employment, stepping-stone roles, higher studies, and ocean/marine-related research or career options). Keep Aleesha Albert's background, goals, CV, visa status, shortlist, and applications strictly separate from Kishore Clement." + POLICY_AND_COACH_RULES,
+        starterMemory: "# Aleesha Albert's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Fresh start: add your current CV, support worker experience, and career/higher-study/ocean goals.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Fresh memory initialized for Aleesha Albert.\n"
       }
     };
 
@@ -1136,8 +1138,8 @@ Rules:
 
     function resolveProfileId(rawUser) {
       const u = (rawUser || "").trim().toLowerCase();
-      if (u === "erik") return "erik";
-      if (u === "alee") return "alee";
+      if (u === "erik" || u === "kishore" || u === "kishore clement") return "erik";
+      if (u === "alee" || u === "aleesha" || u === "aleesha albert") return "alee";
       return null;
     }
 
@@ -1255,7 +1257,7 @@ Rules:
     function openJobFinder() {
       document.getElementById("jobs-profile-label").textContent = state.name || "User";
       const mem = state.memory || "";
-      const hasCv = /## CV, Academic & Support Worker Background\s*\n(?!- Not recorded yet)/i.test(mem);
+      const hasCv = /## CV, Academic & Support Worker Background\s*\n(?!- Fresh start:)/i.test(mem);
       document.getElementById("hub-greeting").innerHTML =
         `Hi <strong>${escapeHtml(state.name)}</strong> — showing roles and PhD options that clear your <strong>50%+ match floor</strong> in batches of <strong>10</strong> (Top 10 → Next 10 → Next 10). ${
           hasCv
@@ -1579,7 +1581,7 @@ Rules:
       document.getElementById("switch-error").textContent = "";
 
       if (mode === "unlocked") {
-        hint.textContent = "Session unlocked: switch directly between Erik and Alee without entering a code.";
+        hint.textContent = "Session unlocked: switch directly between Kishore Clement and Aleesha Albert without entering a code.";
         p1.disabled = true;
         p2.disabled = true;
         p1.value = "";
@@ -1594,15 +1596,15 @@ Rules:
         p1.disabled = false;
         p2.disabled = true;
         p2.value = "";
-        p1.placeholder = "Enter Erik 4+ digit code";
-        p2.placeholder = "Disabled for Erik";
+        p1.placeholder = "Enter Kishore Clement 4+ digit code";
+        p2.placeholder = "Disabled for Kishore Clement";
         p1.focus();
       } else {
         p1.disabled = true;
         p1.value = "";
         p2.disabled = false;
-        p1.placeholder = "Disabled for Alee";
-        p2.placeholder = "Enter Alee 4+ digit code";
+        p1.placeholder = "Disabled for Aleesha Albert";
+        p2.placeholder = "Enter Aleesha Albert 4+ digit code";
         p2.focus();
       }
     }
