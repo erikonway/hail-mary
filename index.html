@@ -92,7 +92,7 @@
 
     /* Sidebar */
     #sidebar {
-      width: 300px;
+      width: 305px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
@@ -132,6 +132,7 @@
       transition: 0.15s;
     }
     button:hover { border-color: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.primary {
       background: var(--accent);
       border-color: var(--accent);
@@ -207,6 +208,7 @@
       color: var(--muted);
     }
     .chat-ttl.soon { color: var(--amber); font-weight: 600; }
+    .chat-ttl.pinned { color: var(--accent-hover); font-weight: 600; }
     .chat-actions {
       display: flex;
       gap: 3px;
@@ -224,6 +226,10 @@
       background: var(--surface);
       border-color: var(--border);
       color: var(--text);
+    }
+    .mini-btn.active-pin {
+      color: var(--accent-hover);
+      border-color: rgba(88,166,255,0.4);
     }
     .mini-btn.del:hover { color: var(--red); }
 
@@ -300,6 +306,22 @@
       background: var(--surface);
       border: 1px solid var(--border);
     }
+    .msg-tools {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(139,148,158,0.18);
+    }
+    .copy-clean-btn {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .copy-clean-btn:hover { color: var(--text); }
     .msg pre {
       background: var(--bg);
       padding: 10px;
@@ -412,7 +434,7 @@
       overflow-y: auto;
     }
     #jobs-backdrop { z-index: 75; }
-    #jobs-box { max-width: 760px; }
+    #jobs-box { max-width: 780px; }
     #switch-backdrop { z-index: 80; }
     #switch-box { max-width: 390px; }
     #expiry-backdrop { z-index: 90; }
@@ -425,6 +447,15 @@
     .row > * { flex: 1; min-width: 145px; }
 
     /* Dual-Track Jobs & PhD Hub */
+    .hub-greeting {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
     .tab-bar {
       display: flex;
       gap: 8px;
@@ -434,7 +465,7 @@
     }
     .tab-btn {
       flex: 1;
-      min-width: 145px;
+      min-width: 140px;
       font-weight: 600;
       background: var(--bg);
     }
@@ -474,7 +505,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 320px;
+      max-height: 330px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -487,14 +518,42 @@
       flex-direction: column;
       gap: 6px;
     }
+    .job-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .job-card-title {
       font-weight: 700;
       font-size: 0.95rem;
       color: var(--text);
     }
+    .match-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .match-high {
+      background: rgba(63,185,80,0.16);
+      color: var(--green);
+      border: 1px solid rgba(63,185,80,0.4);
+    }
+    .match-mid {
+      background: rgba(210,153,34,0.16);
+      color: var(--amber);
+      border: 1px solid rgba(210,153,34,0.4);
+    }
     .job-card-meta {
       font-size: 0.78rem;
       color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
     }
     .salary-pill {
       display: inline-block;
@@ -505,16 +564,43 @@
       border-radius: 999px;
       font-weight: 600;
     }
-    .job-card-snippet {
-      font-size: 0.83rem;
+    .visa-tag {
+      display: inline-block;
+      background: rgba(47,129,247,0.12);
+      color: var(--accent-hover);
+      border: 1px solid rgba(47,129,247,0.3);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+    }
+    .job-fit-note {
+      font-size: 0.82rem;
       color: var(--text);
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      padding: 6px 9px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+    .job-card-snippet {
+      font-size: 0.82rem;
+      color: var(--muted);
       line-height: 1.45;
     }
     .job-card-actions {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       margin-top: 4px;
+      align-items: center;
+    }
+    .funnel-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
     }
     .portal-grid {
       display: grid;
@@ -585,9 +671,13 @@
       <span>Smart Auto-Save</span>
       <input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" />
     </div>
+    <div class="toggle-row" title="Keeps 30-day default retention while optionally backing up chats to your private GitHub repo">
+      <span>GitHub Chat Backup</span>
+      <input type="checkbox" id="chat-backup-toggle" onchange="toggleChatBackup()" />
+    </div>
 
     <div class="section-label">
-      <span>Recent Chats (30 Days)</span>
+      <span>Recent Chats (30d / Pin)</span>
       <span id="chat-count">0</span>
     </div>
     <div id="chat-list"></div>
@@ -629,7 +719,7 @@
       <div id="composer">
         <input type="file" id="file-input" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.md,.csv,.json,.py,.r,.tex,.html,.xml,.log,.yaml,.yml" style="display:none;" onchange="handleFileSelect(event)" />
         <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()" title="Attach CV, PDF, Word doc, video, screenshot, or text file">📎</button>
-        <textarea id="prompt" rows="2" placeholder="Ask anything, attach CV/PDF/video/images, or say 'keep in mind...' to save..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
+        <textarea id="prompt" rows="2" placeholder="Ask anything, paste a job/PhD advert to check fit, attach CV/PDF/video/images, or say 'keep in mind...' to save..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
         <button class="primary" id="send-btn" onclick="sendMessage()">Send</button>
       </div>
     </div>
@@ -643,21 +733,25 @@
         <button onclick="closeJobFinder()" style="padding:4px 9px;">✕</button>
       </div>
 
+      <div id="hub-greeting" class="hub-greeting"></div>
+
       <div class="tab-bar">
-        <button id="tab-btn-search" class="tab-btn active" onclick="switchJobTab('search')">🔍 Live Job Search (UK & Global)</button>
+        <button id="tab-btn-search" class="tab-btn active" onclick="switchJobTab('search')">🔍 Smart Match (50%+ Top 10s)</button>
+        <button id="tab-btn-shortlist" class="tab-btn" onclick="switchJobTab('shortlist')">⭐ Shortlist (<span id="shortlist-count">0</span>)</button>
         <button id="tab-btn-portals" class="tab-btn" onclick="switchJobTab('portals')">🎓 PhD, Ocean & Public Boards</button>
         <button id="tab-btn-paste" class="tab-btn" onclick="switchJobTab('paste')">📝 Apply / Proposal Support</button>
       </div>
 
-      <!-- Tab 1: Live Adzuna Search (Both Immediate Good-Salary Jobs + Ocean/Research) -->
+      <!-- Tab 1: Smart Match Search (Top 10 -> Next 10 -> Next 10, 50%+ cutoff) -->
       <div id="job-tab-search" style="display:flex; flex-direction:column; gap:10px;">
         <div class="row">
           <div class="track-group">
-            <div class="track-title">Track 1: Good-Salary Immediate Jobs</div>
+            <div class="track-title">Track 1: Good-Salary Jobs & Bridge Roles</div>
             <div class="preset-row">
               <button class="preset-btn" onclick="applySearchPreset('support_high')">💷 Senior / Complex Support</button>
               <button class="preset-btn" onclick="applySearchPreset('healthcare_nhs')">🏥 Healthcare / NHS / Care Lead</button>
-              <button class="preset-btn" onclick="applySearchPreset('marine_ops')">⚓ Marine / Port / Environmental Ops</button>
+              <button class="preset-btn" onclick="applySearchPreset('bridge_role')">🌉 Stepping-Stone Bridge</button>
+              <button class="preset-btn" onclick="applySearchPreset('marine_ops')">⚓ Marine / Port / Env Ops</button>
             </div>
           </div>
           <div class="track-group">
@@ -708,10 +802,10 @@
             <input type="number" id="job-min-salary" placeholder="e.g. 28000" min="0" step="1000" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
           </div>
           <div class="field">
-            <label>Sort Results By</label>
+            <label>Primary Ranking Priority</label>
             <select id="job-sort">
-              <option value="salary" selected>Highest Salary First</option>
-              <option value="relevance">Best Keyword Match</option>
+              <option value="relevance" selected>Best Profile Match First</option>
+              <option value="salary">Highest Salary First</option>
               <option value="date">Most Recent First</option>
             </select>
           </div>
@@ -719,16 +813,25 @@
 
         <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
           <button onclick="openSettings(); closeJobFinder();" style="font-size:0.78rem;">🔑 Set Adzuna API Keys</button>
-          <button class="primary" id="adzuna-search-btn" onclick="searchAdzunaJobs()">Search Live Jobs</button>
+          <button class="primary" id="adzuna-search-btn" onclick="searchAdzunaJobs()">Find Top 10 Matches (50%+)</button>
         </div>
         <div id="adzuna-status" style="font-size:0.8rem; color:var(--muted);"></div>
         <div id="adzuna-results" class="job-results"></div>
+        <div id="funnel-footer" class="funnel-footer"></div>
       </div>
 
-      <!-- Tab 2: Specialist Academic, PhD, Marine & Public Sector Boards -->
+      <!-- Tab 2: Saved Shortlist -->
+      <div id="job-tab-shortlist" style="display:none; flex-direction:column; gap:10px;">
+        <p style="font-size:0.8rem; color:var(--muted);">
+          Saved options stay in your profile memory so you and Alee can compare roles, check household/stipend math, and prepare applications without losing track.
+        </p>
+        <div id="shortlist-results" class="job-results"></div>
+      </div>
+
+      <!-- Tab 3: Specialist Academic, PhD, Marine & Public Sector Boards -->
       <div id="job-tab-portals" style="display:none; flex-direction:column; gap:10px;">
         <p style="font-size:0.8rem; color:var(--muted);">
-          Use these portals alongside Adzuna for <strong>funded PhDs, university ocean/marine/GIS posts, and direct UK NHS / Civil Service roles</strong>. Copy any listing and paste it into <strong>📝 Apply / Proposal Support</strong>.
+          Browse <strong>funded PhDs, university ocean/marine/GIS posts, and direct UK NHS / Civil Service roles</strong>. Copy any listing and paste it straight into your normal chat box or <strong>📝 Apply / Proposal Support</strong>.
         </p>
         <div class="portal-grid">
           <a class="portal-link" href="https://www.findaphd.com/phds/?Keywords=marine+ocean+gis+law" target="_blank" rel="noopener">
@@ -766,10 +869,10 @@
         </div>
       </div>
 
-      <!-- Tab 3: Paste Any Job, Research Role, or PhD Advert for Full Application Support -->
+      <!-- Tab 4: Paste Any Job, Research Role, or PhD Advert for Full Application Support -->
       <div id="job-tab-paste" style="display:none; flex-direction:column; gap:10px;">
         <p style="font-size:0.8rem; color:var(--muted);">
-          Paste any <strong>high-salary job advert, ocean/GIS/law research role, or PhD studentship</strong> below for eligibility/visa checks, tailored CVs & cover letters, or PhD research proposals.
+          Paste any <strong>high-salary job advert, ocean/GIS/law research role, or PhD studentship</strong> below—or paste it straight into your normal chat box—for eligibility/visa checks, tailored CVs & cover letters, or PhD proposals & supervisor outreach.
         </p>
         <div class="row">
           <div class="field">
@@ -786,9 +889,9 @@
           <textarea id="paste-job-text" rows="7" placeholder="Paste the full job or PhD advert, duties, essential criteria, salary/stipend, and visa/sponsorship notes..."></textarea>
         </div>
         <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-          <button onclick="runPastedJobAction('eligibility')">✅ Check Eligibility, Salary/Funding & Visa</button>
-          <button onclick="runPastedJobAction('proposal')">🔬 Draft PhD Proposal / Supervisor Email</button>
-          <button class="primary" onclick="runPastedJobAction('tailor')">✨ Tailor CV & Cover Letter / Statement</button>
+          <button onclick="runPastedJobAction('eligibility')">✅ Check Fit, Pay & Visa</button>
+          <button onclick="runPastedJobAction('proposal')">🔬 PhD Proposal & Supervisor Email</button>
+          <button class="primary" onclick="runPastedJobAction('tailor')">✨ Prepare My Application</button>
         </div>
       </div>
     </div>
@@ -906,6 +1009,8 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const GEMINI_COOLDOWN_MS = 10 * 60 * 1000;
     const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
+    const MATCH_CUTOFF = 50;
+    const BATCH_SIZE = 10;
     const CONFIG_START = "<!-- HAIL_MARY_CONFIG_START -->";
     const CONFIG_END = "<!-- HAIL_MARY_CONFIG_END -->";
 
@@ -930,6 +1035,7 @@
     const SEARCH_PRESETS = {
       support_high: { query: "Senior Support Worker Complex Care Team Leader", clearWhere: false },
       healthcare_nhs: { query: "Healthcare Assistant Clinical Support NHS Coordinator", clearWhere: false },
+      bridge_role: { query: "Research Assistant Marine Technician GIS Officer Project Coordinator", clearWhere: true },
       marine_ops: { query: "Marine Coastal Environmental Port Hydrographic", clearWhere: true },
       oceanography: { query: "oceanography marine coastal hydrographic ocean", clearWhere: true },
       gis: { query: "GIS spatial geography remote sensing geospatial", clearWhere: true },
@@ -952,35 +1058,37 @@
       ]
     };
 
-    const WRITING_QUALITY_RULES = `
-Academic, Research & Career Standards:
-- Both Erik and Alee work as support workers and both pursue higher studies and ocean/marine-related work alongside strong, well-paid jobs. Identify each user strictly from their active profile and their own chat/memory—never mix records between profiles.
-- Write at an academic, clear, grounded, professional standard suitable for well-paid job applications, doctoral proposals, oceanography/GIS/international-law roles, coursework, personal statements, and CVs.
-- Use natural, varied, original phrasing to reduce plagiarism risk and AI-detection patterns.`;
+    const POLICY_AND_COACH_RULES = `
+Policy & Career Coaching Grounding (December 2026):
+- Both Erik and Alee work as support workers and pursue well-paid jobs alongside higher studies, PhDs, and ocean/marine-related work (including geography/GIS and international/maritime law). Keep each user's profile, CV, visa/funding status, shortlist, and applications strictly separate.
+- When evaluating UK work or settlement options around December 2026 / January 2027: the UK Home Office laid Statement of Changes HC 791 on 10 December 2026 introducing Earned Settlement from 27 January 2027 (shifting standard Skilled Worker settlement from 5 to 10 years unless qualifying via £50,271+ salary as a one-off window within 28 days of completing 5 years, eligible RQF Level 6+ public service roles, or qualifying pre-12 May 2025 transitional care/worker rows requiring £25,000+ plus going rate and 12-month actual pay), while the Immigration Salary List is abolished from 1 January 2027 and replaced by a 28-classification schedule with transitional protections.
+- When evaluating UKRI PhD stipends for 2026/27 (from 1 October 2026): minimum stipend is £21,805/year (£23,805 with London weighting where offered), with minimum fee level £5,238 (UKRI covers up to home fee rates; international applicants may face extra fee gaps unless waived/covered).
+- Never mention PhDs or personal study plans in top header labels or outside the unlocked user's own workspace.
+- Write naturally, clearly, and supportively like a trusted personal advisor—highlighting transferable strengths, honest gaps, visa/household reality, and concrete next steps.`;
 
     const PROFILE_DEFAULTS = {
       erik: {
         name: "Erik",
         isAdmin: true,
         file: "memory-erik.md",
-        persona: "You are Hail Mary, a dedicated AI workspace for Erik (support worker seeking well-paid employment as well as higher studies, PhD options, and ocean/geography/GIS/international-law research roles). Keep Erik's records strictly separate from Alee." + WRITING_QUALITY_RULES,
-        starterMemory: "# Erik's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, PhDs & Research Proposals\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Erik (support worker seeking well-paid employment, stepping-stone roles, higher studies, PhD options, and ocean/geography/GIS/international-law opportunities). Keep Erik's records strictly separate from Alee." + POLICY_AND_COACH_RULES,
+        starterMemory: "# Erik's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Support worker experience; interests include ocean/marine work, geography/GIS, international law, and PhD/higher study options.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       },
       alee: {
         name: "Alee",
         isAdmin: false,
         file: "memory-alee.md",
-        persona: "You are Hail Mary, a dedicated AI workspace for Alee (support worker seeking well-paid employment as well as higher studies and ocean/marine-related research or career opportunities). Keep Alee's background, goals, CV, visa status, and applications strictly separate from Erik." + WRITING_QUALITY_RULES,
-        starterMemory: "# Alee's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, Higher Studies & Ocean/Research Roles\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Alee (support worker seeking well-paid employment, stepping-stone roles, higher studies, and ocean/marine-related research or career options). Keep Alee's background, goals, CV, visa status, shortlist, and applications strictly separate from Erik." + POLICY_AND_COACH_RULES,
+        starterMemory: "# Alee's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Support worker experience; interests include higher studies and ocean/marine-related work.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       }
     };
 
     const MEMORY_DISTILL_INSTRUCTIONS = `You are updating this specific user's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
 
 Organize and maintain these clear Markdown sections:
-1. ## Visa, Funding & Right-to-Work Status (visa type, validity/dates, fee status, sponsorship requirements, preferred countries)
+1. ## Visa, Funding & Right-to-Work Status (visa type, validity/dates, fee status, sponsorship/settlement notes, preferred countries)
 2. ## CV, Academic & Support Worker Background (degrees, ocean/GIS/law or subject specialties, support worker experience, certifications — preserve a comprehensive structured summary if a CV was uploaded)
-3. ## Job Applications, PhDs & Research Proposals (for each job, research role, or PhD discussed/applied to: Title, Employer/University, Country, Salary/Funding, Deadline, Eligibility Fit, and Proposal/Statement points)
+3. ## Active Applications, Shortlist & Deadlines (for each shortlisted or applied job, bridge role, or PhD: Title, Employer/University, Country, Salary/Stipend, Deadline/Status, Match/Eligibility Fit, and Key Notes)
 4. ## Coursework, Research & Notes (ongoing assignments, research interests, preferences, deadlines, or key instructions)
 
 Rules:
@@ -994,7 +1102,8 @@ Rules:
     let isDistilling = false;
     let expiryQueue = [];
     let activeExpirySession = null;
-    let lastAdzunaJobs = [];
+    let scoredQualifyingJobs = [];
+    let visibleBatchCount = BATCH_SIZE;
     let lastAdzunaCountry = "gb";
 
     function applyThemeMode(mode) {
@@ -1049,9 +1158,111 @@ Rules:
       }
     }
 
+    /* Friendly Daily Brief in Chat */
+    function buildDailyBriefText() {
+      const mem = state.memory || "";
+      const focusMatch = mem.match(/## Visa, Funding & Right-to-Work Status\s*\n([\s\S]*?)(\n## |$)/);
+      const deadlineMatch = mem.match(/## Active Applications, Shortlist & Deadlines\s*\n([\s\S]*?)(\n## |$)/);
+
+      const firstBullet = (block) => {
+        if (!block) return "";
+        const line = block.split("\n").map(l => l.replace(/^[-*]\s*/, "").trim()).find(l => l && !l.toLowerCase().includes("not recorded yet"));
+        return line || "";
+      };
+
+      const visaOrFocus = firstBullet(focusMatch ? focusMatch[1] : "");
+      const trackerNote = firstBullet(deadlineMatch ? deadlineMatch[1] : "");
+      const shortlistCount = (state.shortlist || []).length;
+
+      const lines = [
+        `Hey **${state.name}**, good to see you.`,
+        visaOrFocus ? `• **Status & Focus:** ${visaOrFocus}` : `• **Status & Focus:** Add your visa/right-to-work details, target salary, or CV notes anytime so I can tailor your matches even sharper.`,
+        trackerNote ? `• **Applications & Shortlist (${shortlistCount} saved):** ${trackerNote}` : `• **Applications & Shortlist (${shortlistCount} saved):** No active deadlines logged yet—paste any job or PhD advert right here or open **💼 Jobs & PhDs** to run your **Top 10 (50%+ match)** batch.`
+      ];
+      return lines.join("\n\n");
+    }
+
+    /* Local Heuristic Scoring (50%+ Match Cutoff + Visa/Household Tag) */
+    function computeLocalJobMatch(job, queryText, countryCode) {
+      const meta = COUNTRY_META[countryCode] || COUNTRY_META.gb;
+      const title = (job.title || "").toLowerCase();
+      const desc = (job.description || "").replace(/<[^>]+>/g, " ").toLowerCase();
+      const combined = `${title} ${desc}`;
+      const memLower = (state.memory || "").toLowerCase();
+
+      const words = (queryText || "")
+        .toLowerCase()
+        .split(/\s+/)
+        .map(w => w.replace(/[^a-z0-9+#-]/g, ""))
+        .filter(w => w.length >= 3);
+
+      let score = 52;
+      const matchedTerms = [];
+      for (const w of words) {
+        if (title.includes(w)) {
+          score += 11;
+          matchedTerms.push(w);
+        } else if (desc.includes(w)) {
+          score += 5;
+          matchedTerms.push(w);
+        }
+      }
+
+      const domainBoosts = [
+        "support", "care", "health", "nhs", "marine", "ocean", "oceanography",
+        "gis", "spatial", "geography", "environment", "coastal", "hydrographic",
+        "maritime", "international law", "phd", "research", "coordinator", "analyst"
+      ];
+      for (const term of domainBoosts) {
+        if (combined.includes(term) && (memLower.includes(term) || queryText.toLowerCase().includes(term))) {
+          score += 4;
+        }
+      }
+
+      const salVal = Number(job.salary_min || job.salary_max || 0);
+      if (salVal > 0) score += 3;
+      if (countryCode === "gb" && salVal >= 30000) score += 4;
+      if (countryCode === "gb" && salVal >= 50271) score += 3;
+
+      score = Math.min(96, Math.max(32, Math.round(score)));
+
+      const isPhd = /\b(phd|doctoral|studentship|fellowship)\b/i.test(job.title || "");
+      let visaTag = `${meta.name} Listing`;
+      if (countryCode === "gb") {
+        if (isPhd) {
+          visaTag = "🎓 UKRI 26/27 Ref: £21,805+ stipend; check home/intl fees";
+        } else if (salVal >= 50271) {
+          visaTag = "💷 Clears £50,271 5-yr settlement threshold (check basic pay)";
+        } else if (salVal >= 25000 && /\b(care|support|health|nhs|nurse)\b/i.test(combined)) {
+          visaTag = "🏥 Check £25k+ health/care rules & sponsorship";
+        } else {
+          visaTag = "🛂 Check sponsor licence & 2027 settlement rules";
+        }
+      } else if (isPhd) {
+        visaTag = `🎓 ${meta.name} PhD / Stipend — verify living & fee terms`;
+      } else if (salVal > 0) {
+        visaTag = `💷 ${meta.currency}${Math.round(salVal).toLocaleString()} listed (${meta.name})`;
+      }
+
+      const whyFit = matchedTerms.length
+        ? `Matches keywords (${matchedTerms.slice(0, 4).join(", ")}) and fits your ${state.name} profile direction—review essential criteria and bridge any single niche skill with your transferable background.`
+        : `Relevant ${meta.name} listing in your search area—check role duties, pay, and visa/funding terms to see how your transferable experience bridges in.`;
+
+      return { score, visaTag, whyFit };
+    }
+
     /* Dual-Track Jobs, Ocean & PhD Hub */
     function openJobFinder() {
       document.getElementById("jobs-profile-label").textContent = state.name || "User";
+      const mem = state.memory || "";
+      const hasCv = /## CV, Academic & Support Worker Background\s*\n(?!- Not recorded yet)/i.test(mem);
+      document.getElementById("hub-greeting").innerHTML =
+        `Hi <strong>${escapeHtml(state.name)}</strong> — showing roles and PhD options that clear your <strong>50%+ match floor</strong> in batches of <strong>10</strong> (Top 10 → Next 10 → Next 10). ${
+          hasCv
+            ? "Using your saved CV & profile notes to rank fit and flag visa/pay details."
+            : "Tip: upload or paste your CV and visa/right-to-work status in chat anytime for even sharper match scores."
+        }`;
+      renderShortlist();
       document.getElementById("jobs-backdrop").style.display = "flex";
     }
 
@@ -1061,11 +1272,16 @@ Rules:
 
     function switchJobTab(tab) {
       document.getElementById("job-tab-search").style.display = tab === "search" ? "flex" : "none";
+      document.getElementById("job-tab-shortlist").style.display = tab === "shortlist" ? "flex" : "none";
       document.getElementById("job-tab-portals").style.display = tab === "portals" ? "flex" : "none";
       document.getElementById("job-tab-paste").style.display = tab === "paste" ? "flex" : "none";
+
       document.getElementById("tab-btn-search").classList.toggle("active", tab === "search");
+      document.getElementById("tab-btn-shortlist").classList.toggle("active", tab === "shortlist");
       document.getElementById("tab-btn-portals").classList.toggle("active", tab === "portals");
       document.getElementById("tab-btn-paste").classList.toggle("active", tab === "paste");
+
+      if (tab === "shortlist") renderShortlist();
     }
 
     function applySearchPreset(key) {
@@ -1087,29 +1303,109 @@ Rules:
       document.getElementById("job-where").placeholder = `City or leave blank for all of ${meta.name}`;
     }
 
+    function formatJobSalary(job, meta) {
+      if (job.salary_min || job.salary_max) {
+        const minS = job.salary_min ? `${meta.currency}${Math.round(job.salary_min).toLocaleString()}` : "";
+        const maxS = job.salary_max ? `${meta.currency}${Math.round(job.salary_max).toLocaleString()}` : "";
+        return (minS && maxS && minS !== maxS) ? `${minS} - ${maxS}` : (minS || maxS);
+      }
+      return "Salary not listed";
+    }
+
+    function renderScoredJobsBatch() {
+      const resultsEl = document.getElementById("adzuna-results");
+      const footerEl = document.getElementById("funnel-footer");
+      const meta = COUNTRY_META[lastAdzunaCountry] || COUNTRY_META.gb;
+
+      if (!scoredQualifyingJobs.length) {
+        resultsEl.innerHTML = "";
+        footerEl.innerHTML = "";
+        return;
+      }
+
+      const slice = scoredQualifyingJobs.slice(0, visibleBatchCount);
+      resultsEl.innerHTML = slice.map((item, idx) => {
+        const { job, score, visaTag, whyFit } = item;
+        const title = job.title || "Untitled Role";
+        const company = job.company?.display_name || `${meta.name} Employer`;
+        const loc = job.location?.display_name || meta.name;
+        const salary = formatJobSalary(job, meta);
+        const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        const shortDesc = desc.length > 220 ? desc.slice(0, 220) + "…" : desc;
+        const badgeClass = score >= 75 ? "match-high" : "match-mid";
+        const fitLabel = score >= 75 ? `${score}% Strong Fit` : `${score}% Transferable Fit`;
+        const linkHtml = job.redirect_url
+          ? `<a href="${escapeHtml(job.redirect_url)}" target="_blank" rel="noopener" style="font-size:0.78rem; color:var(--accent-hover); text-decoration:none; padding:5px 6px;">Advert ↗</a>`
+          : "";
+
+        return `
+          <div class="job-card">
+            <div class="job-card-top">
+              <div class="job-card-title">#${idx + 1} · ${escapeHtml(title)}</div>
+              <span class="match-pill ${badgeClass}">${escapeHtml(fitLabel)}</span>
+            </div>
+            <div class="job-card-meta">
+              <span>${escapeHtml(company)} • ${escapeHtml(loc)}</span>
+              <span class="salary-pill">${escapeHtml(salary)}</span>
+              <span class="visa-tag">${escapeHtml(visaTag)}</span>
+            </div>
+            <div class="job-fit-note"><strong>Why it fits:</strong> ${escapeHtml(whyFit)}</div>
+            <div class="job-card-snippet">${escapeHtml(shortDesc)}</div>
+            <div class="job-card-actions">
+              <button class="primary" onclick="evaluateScoredJob(${idx}, 'tailor')">✨ Prepare My Application</button>
+              <button onclick="evaluateScoredJob(${idx}, 'fit')">🎯 Fit, Pay & Visa</button>
+              <button onclick="evaluateScoredJob(${idx}, 'interview')">🎙️ Interview / Supervisor Prep</button>
+              <button onclick="shortlistScoredJob(${idx})">⭐ Shortlist</button>
+              ${linkHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const remaining = scoredQualifyingJobs.length - slice.length;
+      if (remaining > 0) {
+        const nextCount = Math.min(BATCH_SIZE, remaining);
+        footerEl.innerHTML = `
+          <span style="font-size:0.78rem; color:var(--muted);">Showing <strong>${slice.length}</strong> of <strong>${scoredQualifyingJobs.length}</strong> qualifying (50%+ match) options.</span>
+          <button class="primary" onclick="showNextTenMatches()">Show Next ${nextCount} Similar Options (50%+)</button>
+        `;
+      } else {
+        footerEl.innerHTML = `
+          <span style="font-size:0.78rem; color:var(--muted);">Showing all <strong>${slice.length}</strong> options that cleared your <strong>50%+ match</strong> floor (items below 50% filtered out).</span>
+        `;
+      }
+    }
+
+    function showNextTenMatches() {
+      visibleBatchCount += BATCH_SIZE;
+      renderScoredJobsBatch();
+    }
+
     async function searchAdzunaJobs() {
       const statusEl = document.getElementById("adzuna-status");
       const resultsEl = document.getElementById("adzuna-results");
+      const footerEl = document.getElementById("funnel-footer");
       const countryCode = document.getElementById("job-country").value || "gb";
       const meta = COUNTRY_META[countryCode] || COUNTRY_META.gb;
       const query = document.getElementById("job-query").value.trim() || "Support Worker";
       const where = document.getElementById("job-where").value.trim();
       const minSalary = document.getElementById("job-min-salary").value.trim();
-      const sortBy = document.getElementById("job-sort").value || "salary";
+      const sortBy = document.getElementById("job-sort").value || "relevance";
 
       if (!state.adzunaAppId || !state.adzunaAppKey) {
-        statusEl.innerHTML = `<span style="color:var(--amber);">Add your free Adzuna App ID & App Key in <strong>⚙️ Profile Keys & Persona</strong> first, or browse <strong>🎓 PhD, Ocean & Public Boards</strong>.</span>`;
+        statusEl.innerHTML = `<span style="color:var(--amber);">Add your free Adzuna App ID & App Key in <strong>⚙️ Profile Keys & Persona</strong> first, or browse <strong>🎓 PhD, Ocean & Public Boards</strong> / paste an advert directly in chat.</span>`;
         return;
       }
 
       const btn = document.getElementById("adzuna-search-btn");
       btn.disabled = true;
       const locLabel = where ? `${where}, ${meta.name}` : meta.name;
-      statusEl.textContent = `Searching ${locLabel} for "${query}"...`;
+      statusEl.textContent = `Scanning up to 50 live listings in ${locLabel} and filtering for 50%+ match...`;
       resultsEl.innerHTML = "";
+      footerEl.innerHTML = "";
 
       try {
-        let url = `https://api.adzuna.com/v1/api/jobs/${encodeURIComponent(countryCode)}/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=15&what_or=${encodeURIComponent(query)}&sort_by=${encodeURIComponent(sortBy)}&content-type=application/json`;
+        let url = `https://api.adzuna.com/v1/api/jobs/${encodeURIComponent(countryCode)}/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=50&what_or=${encodeURIComponent(query)}&sort_by=${encodeURIComponent(sortBy)}&content-type=application/json`;
         if (where) {
           url += `&where=${encodeURIComponent(where)}`;
         }
@@ -1121,39 +1417,31 @@ Rules:
         if (!res.ok) {
           throw new Error(data.display || data.exception || `Adzuna HTTP ${res.status}`);
         }
-        lastAdzunaJobs = data.results || [];
+        const rawJobs = data.results || [];
         lastAdzunaCountry = countryCode;
 
-        if (!lastAdzunaJobs.length) {
-          statusEl.textContent = `No live listings returned for "${query}" in ${locLabel}${minSalary ? ` above ${meta.currency}${Number(minSalary).toLocaleString()}` : ""}. Try clearing City or lowering Minimum Salary.`;
+        const qualifying = rawJobs
+          .map(job => {
+            const m = computeLocalJobMatch(job, query, countryCode);
+            return { job, ...m };
+          })
+          .filter(item => item.score >= MATCH_CUTOFF);
+
+        if (sortBy === "relevance") {
+          qualifying.sort((a, b) => b.score - a.score);
+        }
+
+        scoredQualifyingJobs = qualifying;
+        visibleBatchCount = BATCH_SIZE;
+
+        if (!scoredQualifyingJobs.length) {
+          statusEl.textContent = `Scanned ${rawJobs.length} listings in ${locLabel}, but none cleared the ${MATCH_CUTOFF}% match floor. Try broader keywords, clear City, or lower Minimum Salary.`;
           return;
         }
-        statusEl.textContent = `Found ${data.count || lastAdzunaJobs.length} listings in ${locLabel} (showing top ${lastAdzunaJobs.length}).`;
-        resultsEl.innerHTML = lastAdzunaJobs.map((job, idx) => {
-          const title = job.title || "Untitled Role";
-          const company = job.company?.display_name || `${meta.name} Employer`;
-          const loc = job.location?.display_name || locLabel;
-          const salary = (job.salary_min || job.salary_max)
-            ? `${meta.currency}${Math.round(job.salary_min || job.salary_max).toLocaleString()}${job.salary_max && job.salary_min ? " - " + meta.currency + Math.round(job.salary_max).toLocaleString() : ""}`
-            : "Salary not listed";
-          const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-          const shortDesc = desc.length > 260 ? desc.slice(0, 260) + "…" : desc;
-          const linkHtml = job.redirect_url
-            ? `<a href="${escapeHtml(job.redirect_url)}" target="_blank" rel="noopener" style="font-size:0.8rem; color:var(--accent-hover); text-decoration:none; padding:6px 8px;">Open Full Advert ↗</a>`
-            : "";
-          return `
-            <div class="job-card">
-              <div class="job-card-title">${escapeHtml(title)}</div>
-              <div class="job-card-meta">${escapeHtml(company)} • ${escapeHtml(loc)} • <span class="salary-pill">${escapeHtml(salary)}</span></div>
-              <div class="job-card-snippet">${escapeHtml(shortDesc)}</div>
-              <div class="job-card-actions">
-                <button class="primary" onclick="evaluateAdzunaJob(${idx}, 'fit')">🎯 Score Fit, Pay & Visa</button>
-                <button onclick="evaluateAdzunaJob(${idx}, 'tailor')">✨ Tailor CV & Cover Letter</button>
-                ${linkHtml}
-              </div>
-            </div>
-          `;
-        }).join("");
+
+        const filteredOut = Math.max(0, rawJobs.length - scoredQualifyingJobs.length);
+        statusEl.textContent = `Found ${scoredQualifyingJobs.length} options at ${MATCH_CUTOFF}%+ match in ${locLabel} (${filteredOut} low-fit listings filtered out). Showing Top ${Math.min(BATCH_SIZE, scoredQualifyingJobs.length)}.`;
+        renderScoredJobsBatch();
       } catch (err) {
         statusEl.innerHTML = `<span style="color:var(--red);">Search error: ${escapeHtml(err.message)}</span>`;
       } finally {
@@ -1161,22 +1449,97 @@ Rules:
       }
     }
 
-    async function evaluateAdzunaJob(index, mode) {
-      const job = lastAdzunaJobs[index];
-      if (!job) return;
+    function shortlistScoredJob(index) {
+      const item = scoredQualifyingJobs[index];
+      if (!item) return;
+      const meta = COUNTRY_META[lastAdzunaCountry] || COUNTRY_META.gb;
+      const entry = {
+        id: "sl_" + Date.now() + "_" + index,
+        title: item.job.title || "Untitled Role",
+        company: item.job.company?.display_name || `${meta.name} Employer`,
+        location: item.job.location?.display_name || meta.name,
+        countryName: meta.name,
+        salary: formatJobSalary(item.job, meta),
+        score: item.score,
+        visaTag: item.visaTag,
+        snippet: (item.job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500),
+        url: item.job.redirect_url || ""
+      };
+      state.shortlist = [entry, ...(state.shortlist || []).filter(x => !(x.title === entry.title && x.company === entry.company))].slice(0, 30);
+      localStorage.setItem(pKey("shortlist"), JSON.stringify(state.shortlist));
+      renderShortlist();
+      document.getElementById("adzuna-status").textContent = `⭐ Shortlisted "${entry.title}" (${entry.score}% match).`;
+    }
+
+    function removeShortlistItem(id) {
+      state.shortlist = (state.shortlist || []).filter(x => x.id !== id);
+      localStorage.setItem(pKey("shortlist"), JSON.stringify(state.shortlist));
+      renderShortlist();
+    }
+
+    function renderShortlist() {
+      const list = state.shortlist || [];
+      const countEl = document.getElementById("shortlist-count");
+      const box = document.getElementById("shortlist-results");
+      if (countEl) countEl.textContent = list.length;
+      if (!box) return;
+
+      if (!list.length) {
+        box.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); padding:8px;">No shortlisted roles yet. Click <strong>⭐ Shortlist</strong> on any job or PhD match to save it here.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((item, idx) => `
+        <div class="job-card">
+          <div class="job-card-top">
+            <div class="job-card-title">${escapeHtml(item.title)}</div>
+            <span class="match-pill ${item.score >= 75 ? "match-high" : "match-mid"}">${escapeHtml(String(item.score))}% Match</span>
+          </div>
+          <div class="job-card-meta">
+            <span>${escapeHtml(item.company)} • ${escapeHtml(item.location)}</span>
+            <span class="salary-pill">${escapeHtml(item.salary)}</span>
+            <span class="visa-tag">${escapeHtml(item.visaTag)}</span>
+          </div>
+          <div class="job-card-actions">
+            <button class="primary" onclick="runShortlistAction(${idx}, 'tailor')">✨ Prepare My Application</button>
+            <button onclick="runShortlistAction(${idx}, 'household')">💷 Household & Stipend Check</button>
+            <button onclick="removeShortlistItem('${escapeHtml(item.id)}')">Remove</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function runShortlistAction(index, mode) {
+      const item = (state.shortlist || [])[index];
+      if (!item) return;
+      closeJobFinder();
+      const promptText = mode === "household"
+        ? `Check how this opportunity affects our household budget, net pay/stipend, relocation, and UK/global visa/settlement rules for ${state.name} (and our dual-income / marine & higher-study goals):\n\nCountry: ${item.countryName}\nRole: ${item.title}\nEmployer: ${item.company}\nLocation: ${item.location}\nPay/Stipend: ${item.salary}\nNotes: ${item.snippet}`
+        : `Prepare a tailored application pack (CV highlights, cover letter / statement framing my transferable experience naturally, and a quick pre-submit checklist) for this shortlisted role:\n\nCountry: ${item.countryName}\nRole: ${item.title}\nEmployer: ${item.company}\nLocation: ${item.location}\nPay/Stipend: ${item.salary}\nDetails:\n${item.snippet}`;
+      document.getElementById("prompt").value = promptText;
+      await sendMessage();
+    }
+
+    async function evaluateScoredJob(index, mode) {
+      const item = scoredQualifyingJobs[index];
+      if (!item) return;
+      const { job, score, visaTag } = item;
       const meta = COUNTRY_META[lastAdzunaCountry] || COUNTRY_META.gb;
       const title = job.title || "Role";
       const company = job.company?.display_name || `${meta.name} Employer`;
       const loc = job.location?.display_name || meta.name;
-      const salary = (job.salary_min || job.salary_max)
-        ? `${meta.currency}${Math.round(job.salary_min || job.salary_max).toLocaleString()}${job.salary_max && job.salary_min ? " - " + meta.currency + Math.round(job.salary_max).toLocaleString() : ""}`
-        : "Not listed";
+      const salary = formatJobSalary(job, meta);
       const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       closeJobFinder();
 
-      const promptText = mode === "tailor"
-        ? `Tailor my CV highlights and write a strong, natural Cover Letter / Supporting Statement for this vacancy in ${meta.name}, grounded strictly in my profile memory:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nDetails:\n${desc}`
-        : `Evaluate my eligibility, salary/funding value, visa/sponsorship pathway, and profile fit (score out of 10 with strengths and gaps) for this vacancy in ${meta.name} based on my profile memory:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nDetails:\n${desc}`;
+      let promptText = "";
+      if (mode === "tailor") {
+        promptText = `Prepare a tailored application pack for this ${score}% match role in ${meta.name}, weaving in my real experience and transferable skills naturally based on my memory:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nInitial Visa/Pay Tag: ${visaTag}\nDetails:\n${desc}`;
+      } else if (mode === "interview") {
+        promptText = `Help me prepare for an interview or supervisor discussion for this role in ${meta.name}. Give me the top 5 likely questions (including bridging my background into this role), strong STAR/evidence-based talking points from my memory, and 2 smart questions to ask:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nDetails:\n${desc}`;
+      } else {
+        promptText = `Give a clear, friendly fit, salary/stipend, household impact, and visa/sponsorship reality check for this role in ${meta.name} (initial estimate: ${score}% match | ${visaTag}) using my profile memory:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nDetails:\n${desc}`;
+      }
 
       document.getElementById("prompt").value = promptText;
       await sendMessage();
@@ -1195,11 +1558,11 @@ Rules:
       const headerLine = [title ? `Role/Project Title: ${title}` : "", org ? `Employer/University/Country: ${org}` : ""].filter(Boolean).join("\n");
       let promptText = "";
       if (mode === "proposal") {
-        promptText = `Based on my academic background in my profile memory and this PhD/research opportunity, draft:\n1. A structured PhD Research Proposal outline (Title, Research Questions, Methodology, Expected Contribution)\n2. A concise, compelling first-contact email to the prospective supervisor.\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
+        promptText = `Based on my academic and support-work background in my profile memory and this PhD/research opportunity, draft:\n1. A clear PhD Research Proposal outline (Title, Research Questions, Methodology, Expected Contribution)\n2. A warm, concise ~150-word supervisor outreach email.\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
       } else if (mode === "tailor") {
-        promptText = `Tailor my CV bullet points and draft a strong, natural Cover Letter / Personal Statement for this application, matching my background and essential criteria:\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
+        promptText = `Prepare a tailored application pack (CV bullet highlights, natural cover letter / personal statement bridging my experience, and key deadline/eligibility items to log) for this opportunity:\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
       } else {
-        promptText = `Check my eligibility, salary/stipend value, PhD funding rules (home vs international), visa/sponsorship requirements, and essential vs. desirable criteria match using my profile memory:\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
+        promptText = `Score my fit (50%+ threshold check), salary/stipend and household impact, PhD funding rules (home vs international), visa/settlement rules, and essential vs. desirable criteria match using my profile memory:\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
       }
 
       document.getElementById("prompt").value = promptText;
@@ -1464,14 +1827,21 @@ Rules:
       currentProfile = profileId;
       const def = PROFILE_DEFAULTS[profileId];
       const savedAuto = localStorage.getItem(pKey("autosave"));
+      const savedBackup = localStorage.getItem(pKey("chat_backup"));
       const savedCooldown = Number(localStorage.getItem(pKey("gemini_cooldown_until")) || "0");
       const savedTheme = localStorage.getItem(pKey("theme_mode")) || localStorage.getItem("hm_global_theme_mode") || "dark";
 
       let savedSessions = [];
+      let savedShortlist = [];
       try {
         savedSessions = JSON.parse(localStorage.getItem(pKey("sessions")) || "[]");
       } catch (e) {
         savedSessions = [];
+      }
+      try {
+        savedShortlist = JSON.parse(localStorage.getItem(pKey("shortlist")) || "[]");
+      } catch (e) {
+        savedShortlist = [];
       }
 
       const rawMem = localStorage.getItem(pKey("memory")) || def.starterMemory;
@@ -1493,9 +1863,12 @@ Rules:
         persona: localStorage.getItem(pKey("persona")) || def.persona,
         memory: cleanMemory,
         autoSave: savedAuto === null ? true : savedAuto === "true",
+        chatBackup: savedBackup === "true",
         geminiCooldownUntil: Number.isFinite(savedCooldown) ? savedCooldown : 0,
         memorySha: null,
+        chatBackupSha: null,
         sessions: savedSessions,
+        shortlist: savedShortlist,
         currentSessionId: null,
         history: []
       };
@@ -1503,8 +1876,8 @@ Rules:
       applyThemeMode(state.themeMode);
     }
 
-    function persistSessions() {
-      const compactSessions = state.sessions.slice(0, 40).map(s => ({
+    function getCompactSessions() {
+      return state.sessions.slice(0, 40).map(s => ({
         ...s,
         history: s.history.map(m => ({
           role: m.role,
@@ -1516,6 +1889,10 @@ Rules:
           }))
         }))
       }));
+    }
+
+    function persistSessions() {
+      const compactSessions = getCompactSessions();
       try {
         localStorage.setItem(pKey("sessions"), JSON.stringify(compactSessions));
       } catch (e) {
@@ -1526,6 +1903,73 @@ Rules:
         localStorage.setItem(pKey("sessions"), JSON.stringify(slim));
       }
       renderChatList();
+      if (state.chatBackup && state.ghToken && state.ghUser && state.ghRepo) {
+        backupChatsToGitHub(compactSessions).catch(() => {});
+      }
+    }
+
+    function getChatBackupPath() {
+      return `chats-${currentProfile}.json`;
+    }
+
+    async function backupChatsToGitHub(compactSessions = null) {
+      if (!state.ghToken || !state.ghUser || !state.ghRepo) return;
+      const payload = compactSessions || getCompactSessions();
+      const path = getChatBackupPath();
+      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${path}`;
+      const body = {
+        message: `Backup ${path}`,
+        content: encodeB64(JSON.stringify(payload, null, 2))
+      };
+      if (state.chatBackupSha) body.sha = state.chatBackupSha;
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${state.ghToken}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        state.chatBackupSha = data.content?.sha || state.chatBackupSha;
+      }
+    }
+
+    async function restoreChatsFromGitHubIfEmpty() {
+      if (!state.ghToken || !state.ghUser || !state.ghRepo) return;
+      const path = getChatBackupPath();
+      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${path}`;
+      try {
+        const res = await fetch(url, {
+          headers: {
+            "Authorization": `Bearer ${state.ghToken}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        state.chatBackupSha = data.sha;
+        const parsed = JSON.parse(decodeB64(data.content));
+        if (Array.isArray(parsed) && parsed.length && !state.sessions.length) {
+          state.sessions = parsed;
+          localStorage.setItem(pKey("sessions"), JSON.stringify(parsed));
+          renderChatList();
+          loadSession(parsed[0].id);
+          setStatus("ok", `Restored chats from ${path}`);
+        }
+      } catch (e) {}
+    }
+
+    function toggleChatBackup() {
+      state.chatBackup = document.getElementById("chat-backup-toggle").checked;
+      localStorage.setItem(pKey("chat_backup"), String(state.chatBackup));
+      if (state.chatBackup) {
+        backupChatsToGitHub().then(() => setStatus("ok", "Chat backup enabled")).catch(() => {});
+      } else {
+        setStatus("ok", "30-day local chat retention active");
+      }
     }
 
     function formatRemaining(msLeft) {
@@ -1539,6 +1983,7 @@ Rules:
     function checkExpiringSessions() {
       const now = Date.now();
       expiryQueue = state.sessions.filter(s => {
+        if (s.pinned) return false;
         const msLeft = s.expiresAt - now;
         const alreadyWarned = s.warnedAt && (now - s.warnedAt) < 12 * 60 * 60 * 1000;
         return msLeft <= ONE_DAY_MS && !alreadyWarned;
@@ -1579,6 +2024,18 @@ Rules:
       showNextExpiryPrompt();
     }
 
+    function togglePinSessionById(id, e) {
+      if (e) e.stopPropagation();
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      s.pinned = !s.pinned;
+      if (!s.pinned) {
+        s.expiresAt = Date.now() + THIRTY_DAYS_MS;
+      }
+      persistSessions();
+      setStatus("ok", s.pinned ? `Pinned "${s.title}" forever` : `Unpinned "${s.title}" (30-day window)`);
+    }
+
     function keepSessionById(id, e) {
       if (e) e.stopPropagation();
       const s = state.sessions.find(x => x.id === id);
@@ -1594,8 +2051,8 @@ Rules:
       const s = state.sessions.find(x => x.id === id);
       if (!s) return;
       if (!skipConfirm) {
-        const msLeft = s.expiresAt - Date.now();
-        const ok = confirm(`"${s.title}" will delete in ${formatRemaining(msLeft)}.\n\nClick OK to delete now, or Cancel to keep it.`);
+        const ttlLabel = s.pinned ? "pinned forever" : `deleting in ${formatRemaining(s.expiresAt - Date.now())}`;
+        const ok = confirm(`"${s.title}" (${ttlLabel}).\n\nClick OK to delete now, or Cancel to keep it.`);
         if (!ok) return;
       }
       state.sessions = state.sessions.filter(x => x.id !== id);
@@ -1609,23 +2066,30 @@ Rules:
       const list = document.getElementById("chat-list");
       document.getElementById("chat-count").textContent = state.sessions.length;
       if (!state.sessions.length) {
-        list.innerHTML = `<div style="font-size:0.76rem; color:var(--muted); padding:6px;">No saved chats yet. Your chats stay here for 30 days.</div>`;
+        list.innerHTML = `<div style="font-size:0.76rem; color:var(--muted); padding:6px;">No saved chats yet. Chats stay 30 days (or pin forever).</div>`;
         return;
       }
       const now = Date.now();
       list.innerHTML = state.sessions.map(s => {
-        const msLeft = s.expiresAt - now;
-        const daysLeft = Math.max(0, Math.ceil(msLeft / ONE_DAY_MS));
-        const soon = msLeft <= ONE_DAY_MS * 2;
         const activeClass = s.id === state.currentSessionId ? " active" : "";
+        let ttlHtml = "";
+        if (s.pinned) {
+          ttlHtml = `<div class="chat-ttl pinned">📌 Pinned</div>`;
+        } else {
+          const msLeft = s.expiresAt - now;
+          const daysLeft = Math.max(0, Math.ceil(msLeft / ONE_DAY_MS));
+          const soon = msLeft <= ONE_DAY_MS * 2;
+          ttlHtml = `<div class="chat-ttl${soon ? " soon" : ""}">${daysLeft === 0 ? "Expiring today" : daysLeft + "d left"}</div>`;
+        }
         return `
           <div class="chat-item${activeClass}" onclick="loadSession('${s.id}')">
             <div class="chat-meta">
               <div class="chat-title" title="${escapeHtml(s.title)}">${escapeHtml(s.title)}</div>
-              <div class="chat-ttl${soon ? " soon" : ""}">${daysLeft === 0 ? "Expiring today" : daysLeft + "d left"}</div>
+              ${ttlHtml}
             </div>
             <div class="chat-actions">
-              <button class="mini-btn" title="Keep for 30 more days" onclick="keepSessionById('${s.id}', event)">📌</button>
+              <button class="mini-btn${s.pinned ? " active-pin" : ""}" title="${s.pinned ? "Unpin chat" : "Pin forever"}" onclick="togglePinSessionById('${s.id}', event)">📌</button>
+              <button class="mini-btn" title="Extend 30 days" onclick="keepSessionById('${s.id}', event)">↻</button>
               <button class="mini-btn del" title="Delete chat" onclick="deleteSessionById('${s.id}', false, event)">🗑️</button>
             </div>
           </div>
@@ -1653,12 +2117,13 @@ Rules:
           createdAt: now,
           updatedAt: now,
           expiresAt: now + THIRTY_DAYS_MS,
+          pinned: false,
           history: []
         };
         state.sessions.unshift(session);
       } else {
         session.updatedAt = now;
-        session.expiresAt = now + THIRTY_DAYS_MS;
+        if (!session.pinned) session.expiresAt = now + THIRTY_DAYS_MS;
         state.sessions = [session, ...state.sessions.filter(s => s.id !== session.id)];
       }
       session.history = [...state.history];
@@ -1691,14 +2156,18 @@ Rules:
       badge.className = "badge" + (profileId === "alee" ? " alee" : "");
       document.getElementById("mem-filename").textContent = state.ghFile;
       document.getElementById("autosave-toggle").checked = state.autoSave;
-      lastAdzunaJobs = [];
+      document.getElementById("chat-backup-toggle").checked = state.chatBackup;
+      scoredQualifyingJobs = [];
+      visibleBatchCount = BATCH_SIZE;
       document.getElementById("adzuna-results").innerHTML = "";
+      document.getElementById("funnel-footer").innerHTML = "";
       document.getElementById("adzuna-status").textContent = "";
 
       stagedAttachments = [];
       renderStagedFiles();
       renderMemory();
       renderChatList();
+      renderShortlist();
       document.getElementById("messages").innerHTML = "";
 
       if (state.sessions.length) {
@@ -1709,6 +2178,9 @@ Rules:
 
       if (state.ghToken && state.ghUser && state.ghRepo) {
         await syncMemoryFromGitHub();
+        if (!state.sessions.length) {
+          await restoreChatsFromGitHubIfEmpty();
+        }
       }
       checkExpiringSessions();
     }
@@ -2018,6 +2490,16 @@ Rules:
       }).join("");
     }
 
+    function stripMarkdownForCopy(md) {
+      return String(md || "")
+        .replace(/```[\s\S]*?```/g, m => m.replace(/```[^\n]*\n?|```/g, ""))
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/^#+\s*/gm, "")
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
+        .trim();
+    }
+
     function addBubble(role, text, attachments = []) {
       const box = document.getElementById("messages");
       const div = document.createElement("div");
@@ -2038,10 +2520,41 @@ Rules:
         ? marked.parse(text)
         : (text ? escapeHtml(text).replace(/\n/g, "<br>") : "");
 
-      div.innerHTML = attHtml + bodyHtml;
+      div.innerHTML = attHtml + `<div class="msg-body">${bodyHtml}</div>`;
+
+      if (role === "assistant") {
+        const tools = document.createElement("div");
+        tools.className = "msg-tools";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-clean-btn";
+        copyBtn.textContent = "📋 Copy Clean Text";
+        copyBtn.onclick = () => {
+          const clean = stripMarkdownForCopy(div.dataset.rawText || text);
+          navigator.clipboard?.writeText(clean).then(() => {
+            copyBtn.textContent = "✅ Copied";
+            setTimeout(() => { copyBtn.textContent = "📋 Copy Clean Text"; }, 1600);
+          }).catch(() => {});
+        };
+        tools.appendChild(copyBtn);
+        div.appendChild(tools);
+      }
+      div.dataset.rawText = text || "";
+
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       return div;
+    }
+
+    function updateAssistantBubble(bubbleDiv, markdownText) {
+      bubbleDiv.dataset.rawText = markdownText;
+      const bodyEl = bubbleDiv.querySelector(".msg-body");
+      if (bodyEl) {
+        bodyEl.innerHTML = marked.parse(markdownText);
+      } else {
+        bubbleDiv.innerHTML = `<div class="msg-body">${marked.parse(markdownText)}</div>`;
+      }
+      document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
     }
 
     function escapeHtml(s) {
@@ -2053,7 +2566,7 @@ Rules:
       state.history = [];
       document.getElementById("messages").innerHTML = "";
       renderChatList();
-      addBubble("assistant", `Welcome back, **${state.name}**.`);
+      addBubble("assistant", buildDailyBriefText());
     }
 
     function handleKey(e) {
@@ -2082,20 +2595,35 @@ Rules:
       return `Got it, **${state.name}**.`;
     }
 
+    function looksLikePastedAdvert(text) {
+      const t = (text || "").trim();
+      if (t.length < 180) return false;
+      const lower = t.toLowerCase();
+      const advertMarkers = [
+        "responsibilities", "duties", "requirements", "qualifications", "salary",
+        "stipend", "phd", "studentship", "closing date", "application", "essential criteria",
+        "desirable", "visa", "sponsorship", "marine", "ocean", "gis", "support worker"
+      ];
+      const hits = advertMarkers.filter(m => lower.includes(m)).length;
+      return hits >= 2;
+    }
+
     function shouldTriggerMemorySave(text, attachments) {
       if (attachments && attachments.length > 0) return true;
+      if (looksLikePastedAdvert(text)) return true;
       const lower = (text || "").toLowerCase();
       const triggers = [
         "keep in mind", "save this", "remember this", "remember that", "note this",
         "don't forget", "dont forget", "my visa", "visa status", "right to work",
         "my cv", "my resume", "personal statement", "eligibility", "applied for",
-        "job application", "phd", "research proposal", "cover letter", "advert text"
+        "job application", "phd", "research proposal", "cover letter", "advert text", "deadline"
       ];
       return triggers.some(t => lower.includes(t));
     }
 
     function needsDeepCrossCheck(text, attachments) {
       if (attachments && attachments.length > 0) return true;
+      if (looksLikePastedAdvert(text)) return true;
       const clean = (text || "").trim();
       if (clean.length > 260) return true;
       const lower = clean.toLowerCase();
@@ -2317,22 +2845,26 @@ Rules:
 
     async function sendMessage() {
       const input = document.getElementById("prompt");
-      const text = input.value.trim();
-      if (!text && !stagedAttachments.length) return;
+      const rawText = input.value.trim();
+      if (!rawText && !stagedAttachments.length) return;
 
       const attachmentsForMsg = [...stagedAttachments];
       stagedAttachments = [];
       renderStagedFiles();
       input.value = "";
 
-      addBubble("user", text, attachmentsForMsg);
-      state.history.push({ role: "user", content: text, attachments: attachmentsForMsg });
-      saveCurrentSessionToHistory(text, attachmentsForMsg);
+      const autoAdvertPrompt = looksLikePastedAdvert(rawText)
+        ? `${rawText}\n\n[Advisor Check: Evaluate fit against my profile & memory using a 50%+ match floor, check salary/stipend & visa/settlement/funding rules, highlight transferable strengths & gaps, and give clear step-by-step guidance on how to apply.]`
+        : rawText;
 
-      if (isCasualReply(text, attachmentsForMsg)) {
-        const autoReply = getAutoReplyForCasual(text);
+      addBubble("user", rawText, attachmentsForMsg);
+      state.history.push({ role: "user", content: autoAdvertPrompt, attachments: attachmentsForMsg });
+      saveCurrentSessionToHistory(rawText, attachmentsForMsg);
+
+      if (isCasualReply(rawText, attachmentsForMsg)) {
+        const autoReply = getAutoReplyForCasual(rawText);
         state.history.push({ role: "assistant", content: autoReply });
-        saveCurrentSessionToHistory(text, attachmentsForMsg);
+        saveCurrentSessionToHistory(rawText, attachmentsForMsg);
         addBubble("assistant", autoReply);
         return;
       }
@@ -2340,20 +2872,20 @@ Rules:
       const btn = document.getElementById("send-btn");
       btn.disabled = true;
       const hasLargeOrVideo = attachmentsForMsg.some(a => a.largeFile || a.kind === "video");
-      const isDeepTask = needsDeepCrossCheck(text, attachmentsForMsg);
+      const isDeepTask = needsDeepCrossCheck(autoAdvertPrompt, attachmentsForMsg);
       const thinking = addBubble("assistant", isDeepTask && !hasLargeOrVideo ? "_Cross-checking analysis..._" : "_Thinking..._");
 
       try {
         const reply = await callLLM(state.history, hasLargeOrVideo, isDeepTask);
         state.history.push({ role: "assistant", content: reply });
-        saveCurrentSessionToHistory(text, attachmentsForMsg);
-        thinking.innerHTML = marked.parse(reply);
+        saveCurrentSessionToHistory(rawText, attachmentsForMsg);
+        updateAssistantBubble(thinking, reply);
 
-        if (state.autoSave && shouldTriggerMemorySave(text, attachmentsForMsg)) {
+        if (state.autoSave && shouldTriggerMemorySave(rawText, attachmentsForMsg)) {
           distillMemory(true);
         }
       } catch (err) {
-        thinking.innerHTML = `<span style="color:var(--red);">Error: ${escapeHtml(err.message)}</span>`;
+        updateAssistantBubble(thinking, `<span style="color:var(--red);">Error: ${escapeHtml(err.message)}</span>`);
         setStatus("err", err.message);
       } finally {
         btn.disabled = false;
