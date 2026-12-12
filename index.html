@@ -273,6 +273,7 @@
       font-family: inherit;
     }
     select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent-hover); }
+    input:disabled { opacity: 0.45; cursor: not-allowed; }
     #messages {
       flex: 1;
       overflow-y: auto;
@@ -488,7 +489,7 @@
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="Switch between Normal (Light) and Dark mode">☀️ Normal</button>
-        <button onclick="openSwitchProfile()" title="Switch profile with code">🔀 Switch</button>
+        <button onclick="openSwitchProfile()" title="Switch profile">🔀 Switch</button>
         <button onclick="distillMemory(false)" title="Save & organize notes right now">🧠 Save Now</button>
         <button onclick="openSettings()">⚙️</button>
       </div>
@@ -507,11 +508,11 @@
     </div>
   </main>
 
-  <!-- Switch Profile With Two Separate Codes + Distinct Switch Behavior -->
+  <!-- Switch Profile Modal -->
   <div id="switch-backdrop" class="backdrop">
     <div id="switch-box" class="modal-box">
       <h3 style="font-size:1.05rem;">🔀 Switch Profile</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Both options require the target profile's number code.</p>
+      <p id="switch-hint" style="font-size:0.8rem; color:var(--muted);">Keep session unlocked switches directly without asking for a code.</p>
       <div class="field">
         <label>Target Profile</label>
         <select id="switch-target" onchange="syncSwitchPinLabels()">
@@ -521,17 +522,17 @@
       </div>
       <div class="field">
         <label id="switch-pin-1-label">Erik Number Code (Code 1)</label>
-        <input type="password" id="switch-pin-1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Erik 4+ digit code" onkeydown="handleSwitchKey(event)" />
+        <input type="password" id="switch-pin-1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Not needed when session unlocked" onkeydown="handleSwitchKey(event)" />
       </div>
       <div class="field">
-        <label id="switch-pin-2-label">Alee Number Code (Code 2 — when switching to Alee)</label>
-        <input type="password" id="switch-pin-2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Alee 4+ digit code" onkeydown="handleSwitchKey(event)" />
+        <label id="switch-pin-2-label">Alee Number Code (Code 2)</label>
+        <input type="password" id="switch-pin-2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Not needed when session unlocked" onkeydown="handleSwitchKey(event)" />
       </div>
       <div class="field">
         <label>Extra Switch Option (Below Second Code)</label>
-        <select id="switch-extra-mode">
-          <option value="standard">Keep session unlocked after switching</option>
-          <option value="strict_lock">Lock immediately after switching</option>
+        <select id="switch-extra-mode" onchange="syncSwitchPinLabels()">
+          <option value="unlocked">Keep session unlocked after switching</option>
+          <option value="require_code">Require opposite person's code to switch</option>
         </select>
       </div>
       <div id="switch-error" class="login-error"></div>
@@ -724,17 +725,37 @@ Rules:
 
     function syncSwitchPinLabels() {
       const target = document.getElementById("switch-target").value;
+      const mode = document.getElementById("switch-extra-mode").value;
+      const hint = document.getElementById("switch-hint");
       const p1 = document.getElementById("switch-pin-1");
       const p2 = document.getElementById("switch-pin-2");
+      document.getElementById("switch-error").textContent = "";
+
+      if (mode === "unlocked") {
+        hint.textContent = "Session unlocked: switch directly between Erik and Alee without entering a code.";
+        p1.disabled = true;
+        p2.disabled = true;
+        p1.value = "";
+        p2.value = "";
+        p1.placeholder = "No code needed (session unlocked)";
+        p2.placeholder = "No code needed (session unlocked)";
+        return;
+      }
+
+      hint.textContent = "Code required: enter the opposite person's number code to switch.";
       if (target === "erik") {
         p1.disabled = false;
         p2.disabled = true;
         p2.value = "";
+        p1.placeholder = "Enter Erik 4+ digit code";
+        p2.placeholder = "Disabled for Erik";
         p1.focus();
       } else {
         p1.disabled = true;
         p1.value = "";
         p2.disabled = false;
+        p1.placeholder = "Disabled for Alee";
+        p2.placeholder = "Enter Alee 4+ digit code";
         p2.focus();
       }
     }
@@ -743,9 +764,7 @@ Rules:
       const sel = document.getElementById("switch-target");
       sel.value = currentProfile === "erik" ? "alee" : "erik";
       const savedMode = localStorage.getItem("hm_switch_extra_mode");
-      if (savedMode === "standard" || savedMode === "strict_lock") {
-        document.getElementById("switch-extra-mode").value = savedMode;
-      }
+      document.getElementById("switch-extra-mode").value = (savedMode === "require_code") ? "require_code" : "unlocked";
       document.getElementById("switch-pin-1").value = "";
       document.getElementById("switch-pin-2").value = "";
       document.getElementById("switch-error").textContent = "";
@@ -771,42 +790,38 @@ Rules:
 
     async function confirmSwitchProfile() {
       const targetId = document.getElementById("switch-target").value;
-      const pin = targetId === "erik"
-        ? document.getElementById("switch-pin-1").value.trim()
-        : document.getElementById("switch-pin-2").value.trim();
+      const extraMode = document.getElementById("switch-extra-mode").value;
       const errEl = document.getElementById("switch-error");
       errEl.textContent = "";
+      localStorage.setItem("hm_switch_extra_mode", extraMode);
 
-      if (!/^\d{4,}$/.test(pin)) {
-        errEl.textContent = "Enter a 4+ digit number code for " + PROFILE_DEFAULTS[targetId].name + ".";
-        return;
-      }
+      if (extraMode === "require_code") {
+        const pin = targetId === "erik"
+          ? document.getElementById("switch-pin-1").value.trim()
+          : document.getElementById("switch-pin-2").value.trim();
 
-      const enteredHash = await hashPin(pin);
-      const storedHash = await getStoredPinHashForProfile(targetId);
-
-      if (!storedHash) {
-        if (!state.isAdmin && targetId !== "erik") {
-          errEl.textContent = "Code not set yet. Admin approval required.";
+        if (!/^\d{4,}$/.test(pin)) {
+          errEl.textContent = "Enter a 4+ digit number code for " + PROFILE_DEFAULTS[targetId].name + ".";
           return;
         }
-        localStorage.setItem(pKeyFor(targetId, "pin_hash"), enteredHash);
-      } else if (enteredHash !== storedHash) {
-        errEl.textContent = "Incorrect number code for " + PROFILE_DEFAULTS[targetId].name + ".";
-        return;
-      }
 
-      const extraMode = document.getElementById("switch-extra-mode").value;
-      localStorage.setItem("hm_switch_extra_mode", extraMode);
+        const enteredHash = await hashPin(pin);
+        const storedHash = await getStoredPinHashForProfile(targetId);
+
+        if (!storedHash) {
+          if (!state.isAdmin && targetId !== "erik") {
+            errEl.textContent = "Code not set yet. Admin approval required.";
+            return;
+          }
+          localStorage.setItem(pKeyFor(targetId, "pin_hash"), enteredHash);
+        } else if (enteredHash !== storedHash) {
+          errEl.textContent = "Incorrect number code for " + PROFILE_DEFAULTS[targetId].name + ".";
+          return;
+        }
+      }
 
       closeSwitchProfile();
       await selectProfile(targetId);
-
-      if (extraMode === "strict_lock") {
-        lockToLogin();
-        document.getElementById("login-user").value = targetId;
-        setLoginError(`Switched to ${PROFILE_DEFAULTS[targetId].name} (Strict Lock). Enter code to unlock.`);
-      }
     }
 
     function extractConfigFromMarkdown(mdText) {
