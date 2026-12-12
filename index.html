@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hail Mary</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0d1117;
@@ -776,13 +777,13 @@
               <option value="nz">🇳🇿 New Zealand (NZD $)</option>
               <option value="de">🇩🇪 Germany (EUR €)</option>
               <option value="nl">🇳🇱 Netherlands (EUR €)</option>
-              <option value="ch">🇨🇭 Switzerland (CHF)</option>
+              <option value="ch">🇨🇭 Switzerland (CHF )</option>
               <option value="fr">🇫🇷 France (EUR €)</option>
               <option value="at">🇦🇹 Austria (EUR €)</option>
               <option value="be">🇧🇪 Belgium (EUR €)</option>
               <option value="es">🇪🇸 Spain (EUR €)</option>
               <option value="it">🇮🇹 Italy (EUR €)</option>
-              <option value="pl">🇵🇱 Poland (PLN)</option>
+              <option value="pl">🇵🇱 Poland (PLN )</option>
               <option value="ca">🇨🇦 Canada (CAD $)</option>
               <option value="us">🇺🇸 United States (USD $)</option>
               <option value="sg">🇸🇬 Singapore (SGD $)</option>
@@ -1060,13 +1061,16 @@
       ]
     };
 
+    const STRICT_IDENTITY_RULE = `
+STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, or web biographies for Kishore Clement or Aleesha Albert. Never guess, invent, or pull biographical details from training data about other people with similar names. Use ONLY facts explicitly written in the PERSISTENT MEMORY section below or shared in this chat or attached files. If a detail is not recorded yet, say "Not recorded in your memory yet" and ask the user to provide it.`;
+
     const POLICY_AND_COACH_RULES = `
 Policy & Career Coaching Grounding (December 2026):
 - Kishore Clement and Aleesha Albert both work as support workers and pursue well-paid jobs alongside higher studies, PhDs, and ocean/marine-related work (including geography/GIS and international/maritime law). Keep each user's profile, CV, visa/funding status, shortlist, and applications strictly separate.
 - When evaluating UK work or settlement options around December 2026 / January 2027: the UK Home Office laid Statement of Changes HC 791 on 10 December 2026 introducing Earned Settlement from 27 January 2027 (shifting standard Skilled Worker settlement from 5 to 10 years unless qualifying via £50,271+ salary as a one-off window within 28 days of completing 5 years, eligible RQF Level 6+ public service roles, or qualifying pre-12 May 2025 transitional care/worker rows requiring £25,000+ plus going rate and 12-month actual pay), while the Immigration Salary List is abolished from 1 January 2027 and replaced by a 28-classification schedule with transitional protections.
 - When evaluating UKRI PhD stipends for 2026/27 (from 1 October 2026): minimum stipend is £21,805/year (£23,805 with London weighting where offered), with minimum fee level £5,238 (UKRI covers up to home fee rates; international applicants may face extra fee gaps unless waived/covered).
 - Never mention PhDs or personal study plans in top header labels or outside the unlocked user's own workspace.
-- Write naturally, clearly, and supportively like a trusted personal advisor—highlighting transferable strengths, honest gaps, visa/household reality, and concrete next steps.`;
+- Write naturally, clearly, and supportively like a trusted personal advisor—highlighting transferable strengths, honest gaps, visa/household reality, and concrete next steps.` + STRICT_IDENTITY_RULE;
 
     const PROFILE_DEFAULTS = {
       erik: {
@@ -1089,7 +1093,7 @@ Policy & Career Coaching Grounding (December 2026):
 
 Organize and maintain these clear Markdown sections:
 1. ## Visa, Funding & Right-to-Work Status (visa type, validity/dates, fee status, sponsorship/settlement notes, preferred countries)
-2. ## CV, Academic & Support Worker Background (degrees, ocean/GIS/law or subject specialties, support worker experience, certifications — preserve a comprehensive structured summary if a CV was uploaded)
+2. ## CV, Academic & Support Worker Background (degrees, ocean/GIS/law or subject specialties, support worker experience, certifications — preserve a comprehensive structured summary if a CV or LinkedIn PDF was uploaded)
 3. ## Active Applications, Shortlist & Deadlines (for each shortlisted or applied job, bridge role, or PhD: Title, Employer/University, Country, Salary/Stipend, Deadline/Status, Match/Eligibility Fit, and Key Notes)
 4. ## Coursework, Research & Notes (ongoing assignments, research interests, preferences, deadlines, or key instructions)
 
@@ -1178,7 +1182,7 @@ Rules:
 
       const lines = [
         `Hey **${state.name}**, good to see you.`,
-        visaOrFocus ? `• **Status & Focus:** ${visaOrFocus}` : `• **Status & Focus:** Add your visa/right-to-work details, target salary, or CV notes anytime so I can tailor your matches even sharper.`,
+        visaOrFocus ? `• **Status & Focus:** ${visaOrFocus}` : `• **Status & Focus:** Add your visa/right-to-work details, target salary, or CV/LinkedIn PDF anytime so I can tailor your matches even sharper.`,
         trackerNote ? `• **Applications & Shortlist (${shortlistCount} saved):** ${trackerNote}` : `• **Applications & Shortlist (${shortlistCount} saved):** No active deadlines logged yet—paste any job or PhD advert right here or open **💼 Jobs & PhDs** to run your **Top 10 (50%+ match)** batch.`
       ];
       return lines.join("\n\n");
@@ -1737,7 +1741,10 @@ Rules:
       if (typeof cfg.ghRepo === "string" && cfg.ghRepo.trim()) state.ghRepo = cfg.ghRepo.trim();
       if (typeof cfg.ghFile === "string" && cfg.ghFile.trim()) state.ghFile = cfg.ghFile.trim();
       if (typeof cfg.ghToken === "string" && cfg.ghToken.trim()) state.ghToken = cfg.ghToken.trim();
-      if (typeof cfg.persona === "string" && cfg.persona.trim()) state.persona = cfg.persona.trim();
+      if (typeof cfg.persona === "string" && cfg.persona.trim()) {
+        const p = cfg.persona.trim();
+        state.persona = p.includes("STRICT IDENTITY RULE:") ? p : (p + STRICT_IDENTITY_RULE);
+      }
 
       localStorage.setItem(pKey("name"), state.name);
       if (state.geminiKey) localStorage.setItem(pKey("gemini"), state.geminiKey);
@@ -1849,6 +1856,9 @@ Rules:
       const rawMem = localStorage.getItem(pKey("memory")) || def.starterMemory;
       const { cleanMemory, parsedCfg } = extractConfigFromMarkdown(rawMem);
 
+      const rawPersona = localStorage.getItem(pKey("persona")) || def.persona;
+      const enforcedPersona = rawPersona.includes("STRICT IDENTITY RULE:") ? rawPersona : (rawPersona + STRICT_IDENTITY_RULE);
+
       state = {
         name: localStorage.getItem(pKey("name")) || def.name,
         isAdmin: Boolean(def.isAdmin),
@@ -1862,7 +1872,7 @@ Rules:
         ghRepo: localStorage.getItem(pKey("gh_repo")) || "",
         ghFile: localStorage.getItem(pKey("gh_file")) || def.file,
         ghToken: localStorage.getItem(pKey("gh_token")) || "",
-        persona: localStorage.getItem(pKey("persona")) || def.persona,
+        persona: enforcedPersona,
         memory: cleanMemory,
         autoSave: savedAuto === null ? true : savedAuto === "true",
         chatBackup: savedBackup === "true",
@@ -1887,7 +1897,7 @@ Rules:
           attachments: (m.attachments || []).map(a => ({
             kind: a.kind,
             name: a.name,
-            text: a.kind === "text" ? (a.text || "").slice(0, 12000) : undefined
+            text: a.text ? a.text.slice(0, 120000) : undefined
           }))
         }))
       }));
@@ -2253,7 +2263,8 @@ Rules:
       state.ghRepo = document.getElementById("cfg-gh-repo").value.trim();
       state.ghFile = document.getElementById("cfg-gh-file").value.trim() || PROFILE_DEFAULTS[currentProfile].file;
       state.ghToken = document.getElementById("cfg-gh-token").value.trim();
-      state.persona = document.getElementById("cfg-persona").value.trim() || PROFILE_DEFAULTS[currentProfile].persona;
+      const rawPersonaInput = document.getElementById("cfg-persona").value.trim() || PROFILE_DEFAULTS[currentProfile].persona;
+      state.persona = rawPersonaInput.includes("STRICT IDENTITY RULE:") ? rawPersonaInput : (rawPersonaInput + STRICT_IDENTITY_RULE);
 
       if (state.geminiKey !== prevGeminiKey) {
         clearGeminiCooldown();
@@ -2389,6 +2400,24 @@ Rules:
       });
     }
 
+    async function extractPdfText(file) {
+      try {
+        if (!window.pdfjsLib) return "";
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const pages = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          pages.push(content.items.map(item => item.str).join(" "));
+        }
+        return pages.join("\n\n").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
     async function extractDocxText(file) {
       try {
         const buf = await file.arrayBuffer();
@@ -2422,12 +2451,14 @@ Rules:
           const dataUrl = await readFileAsDataUrl(file);
           const base64Data = dataUrl.split(",")[1] || "";
           const mimeType = isPdf ? "application/pdf" : (file.type || "image/png");
+          const extractedPdf = isPdf ? await extractPdfText(file) : "";
           stagedAttachments.push({
             kind: isImage ? "image" : "pdf",
             name: file.name || (isImage ? "pasted-image.png" : "document.pdf"),
             mimeType,
             base64: base64Data,
-            dataUrl
+            dataUrl,
+            text: extractedPdf ? extractedPdf.slice(0, 120000) : ""
           });
         } else if (isDocx) {
           const extracted = await extractDocxText(file);
@@ -2728,7 +2759,7 @@ Rules:
             if (att.text) {
               extra += `\n\n[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``;
             } else {
-              extra += `\n\n[Attached ${(att.kind || "file").toUpperCase()}: ${att.name}]`;
+              extra += `\n\n[Attached ${(att.kind || "file").toUpperCase()}: ${att.name} — no extractable text found in file; state clearly that the file content could not be read rather than guessing.]`;
             }
           }
         }
@@ -2831,7 +2862,7 @@ Rules:
       const synthesisPrompt = [
         {
           role: "user",
-          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, academic/career rigor, and depth. Produce ONE cohesive, natural response for ${state.name} grounded strictly in ${state.name}'s profile and memory. Never reference drafts or internal routing.`
+          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, academic/career rigor, and depth. Produce ONE cohesive, natural response for ${state.name} grounded strictly in ${state.name}'s profile, attached file text, and memory. Never guess or pull external people's profiles, and never reference drafts or internal routing.`
         }
       ];
 
