@@ -161,7 +161,7 @@
     /* 30-Day Chat History List */
     #chat-list {
       flex: 1.1;
-      min-height: 110px;
+      min-height: 100px;
       overflow-y: auto;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -229,7 +229,7 @@
 
     #memory-preview {
       flex: 0.9;
-      min-height: 90px;
+      min-height: 85px;
       overflow-y: auto;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -262,6 +262,7 @@
       justify-content: space-between;
       gap: 10px;
       background: var(--surface);
+      flex-wrap: wrap;
     }
     select, input, textarea {
       background: var(--bg);
@@ -402,7 +403,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -410,6 +411,8 @@
       max-height: 90dvh;
       overflow-y: auto;
     }
+    #jobs-backdrop { z-index: 75; }
+    #jobs-box { max-width: 680px; }
     #switch-backdrop { z-index: 80; }
     #switch-box { max-width: 390px; }
     #expiry-backdrop { z-index: 90; }
@@ -420,6 +423,61 @@
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; color: var(--muted); }
     .row { display: flex; gap: 10px; }
     .row > * { flex: 1; }
+
+    /* Hybrid UK Job Finder Tabs & Cards */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      flex: 1;
+      font-weight: 600;
+      background: var(--bg);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .job-results {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .job-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .job-card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .job-card-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .job-card-snippet {
+      font-size: 0.83rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .job-card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
     @media (max-width: 760px) {
       #sidebar { display: none; }
     }
@@ -454,6 +512,7 @@
       <button style="flex:1;" onclick="openSwitchProfile()">🔀 Switch</button>
       <button class="primary" style="flex:1.2;" onclick="newChat()">+ Chat</button>
     </div>
+    <button onclick="openJobFinder()">💼 Hybrid UK Job Finder</button>
     <button onclick="openSettings()">⚙️ Profile Keys & Persona</button>
     <div class="toggle-row" title="Saves when files are attached or when you say 'keep in mind' / 'save this'">
       <span>Smart Auto-Save</span>
@@ -487,7 +546,8 @@
         </select>
         <select id="model"></select>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button onclick="openJobFinder()" title="Live UK Job Search & Paste Job Ad">💼 UK Jobs</button>
         <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="Switch between Normal (Light) and Dark mode">☀️ Normal</button>
         <button onclick="openSwitchProfile()" title="Switch profile">🔀 Switch</button>
         <button onclick="distillMemory(false)" title="Save & organize notes right now">🧠 Save Now</button>
@@ -507,6 +567,69 @@
       </div>
     </div>
   </main>
+
+  <!-- Hybrid UK Job Finder Modal (Live Adzuna UK Search + Paste Any Job Ad) -->
+  <div id="jobs-backdrop" class="backdrop">
+    <div id="jobs-box" class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="font-size:1.08rem;">💼 Hybrid UK Job Finder (<span id="jobs-profile-label">Erik</span>)</h3>
+        <button onclick="closeJobFinder()" style="padding:4px 9px;">✕</button>
+      </div>
+
+      <div class="tab-bar">
+        <button id="tab-btn-search" class="tab-btn active" onclick="switchJobTab('search')">🔍 Live UK Job Search</button>
+        <button id="tab-btn-paste" class="tab-btn" onclick="switchJobTab('paste')">📋 Paste Any Job Ad</button>
+      </div>
+
+      <!-- Tab 1: Live Adzuna UK Search -->
+      <div id="job-tab-search" style="display:flex; flex-direction:column; gap:10px;">
+        <p style="font-size:0.8rem; color:var(--muted);">
+          Uses your free Adzuna UK API key (up to 250 free searches/day) to search live vacancies around Gateshead, Newcastle, or anywhere in the UK.
+        </p>
+        <div class="row">
+          <div class="field">
+            <label>Job Title / Keywords</label>
+            <input type="text" id="job-query" placeholder="e.g. Support Worker, Healthcare Assistant, GIS" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          </div>
+          <div class="field">
+            <label>Location (UK)</label>
+            <input type="text" id="job-where" value="Gateshead" placeholder="e.g. Gateshead, Newcastle, UK" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
+          <button onclick="openSettings(); closeJobFinder();" style="font-size:0.78rem;">🔑 Set Adzuna UK Keys</button>
+          <button class="primary" id="adzuna-search-btn" onclick="searchAdzunaJobs()">Search Live UK Jobs</button>
+        </div>
+        <div id="adzuna-status" style="font-size:0.8rem; color:var(--muted);"></div>
+        <div id="adzuna-results" class="job-results"></div>
+      </div>
+
+      <!-- Tab 2: Paste Any Job Ad -->
+      <div id="job-tab-paste" style="display:none; flex-direction:column; gap:10px;">
+        <p style="font-size:0.8rem; color:var(--muted);">
+          Spotted a role on <strong>NHS Jobs</strong>, <strong>Civil Service Jobs</strong>, <strong>LinkedIn</strong>, or a company website? Paste the full job ad below.
+        </p>
+        <div class="row">
+          <div class="field">
+            <label>Role Title (Optional)</label>
+            <input type="text" id="paste-job-title" placeholder="e.g. Senior Support Worker / Band 4 Coordinator" />
+          </div>
+          <div class="field">
+            <label>Employer / Site (Optional)</label>
+            <input type="text" id="paste-job-org" placeholder="e.g. NHS Jobs, Civil Service, Local Trust" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Full Job Description & Person Specification</label>
+          <textarea id="paste-job-text" rows="8" placeholder="Paste the full job advert, duties, essential criteria, and sponsorship/visa notes here..."></textarea>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          <button onclick="runPastedJobAction('eligibility')">✅ Check Eligibility & Visa Fit</button>
+          <button class="primary" onclick="runPastedJobAction('tailor')">✨ Tailor CV & Cover Letter</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Switch Profile Modal -->
   <div id="switch-backdrop" class="backdrop">
@@ -563,6 +686,16 @@
       <div class="field">
         <label>OpenRouter API Key</label>
         <input type="password" id="cfg-openrouter" autocomplete="off" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Adzuna UK App ID (Free 250/day)</label>
+          <input type="text" id="cfg-adzuna-id" autocomplete="off" placeholder="Adzuna App ID" />
+        </div>
+        <div class="field">
+          <label>Adzuna UK App Key</label>
+          <input type="password" id="cfg-adzuna-key" autocomplete="off" placeholder="Adzuna App Key" />
+        </div>
       </div>
       <div class="row">
         <div class="field">
@@ -670,6 +803,7 @@ Rules:
     let isDistilling = false;
     let expiryQueue = [];
     let activeExpirySession = null;
+    let lastAdzunaJobs = [];
 
     function applyThemeMode(mode) {
       const normalized = mode === "normal" ? "normal" : "dark";
@@ -723,6 +857,122 @@ Rules:
       }
     }
 
+    /* Hybrid UK Job Finder */
+    function openJobFinder() {
+      document.getElementById("jobs-profile-label").textContent = state.name || "User";
+      document.getElementById("jobs-backdrop").style.display = "flex";
+    }
+
+    function closeJobFinder() {
+      document.getElementById("jobs-backdrop").style.display = "none";
+    }
+
+    function switchJobTab(tab) {
+      const isSearch = tab === "search";
+      document.getElementById("job-tab-search").style.display = isSearch ? "flex" : "none";
+      document.getElementById("job-tab-paste").style.display = isSearch ? "none" : "flex";
+      document.getElementById("tab-btn-search").classList.toggle("active", isSearch);
+      document.getElementById("tab-btn-paste").classList.toggle("active", !isSearch);
+    }
+
+    async function searchAdzunaJobs() {
+      const statusEl = document.getElementById("adzuna-status");
+      const resultsEl = document.getElementById("adzuna-results");
+      const query = document.getElementById("job-query").value.trim() || "Support Worker";
+      const where = document.getElementById("job-where").value.trim() || "Gateshead";
+
+      if (!state.adzunaAppId || !state.adzunaAppKey) {
+        statusEl.innerHTML = `<span style="color:var(--amber);">Add your free Adzuna UK App ID & App Key in <strong>⚙️ Profile Keys & Persona</strong> first, or use the <strong>Paste Any Job Ad</strong> tab.</span>`;
+        return;
+      }
+
+      const btn = document.getElementById("adzuna-search-btn");
+      btn.disabled = true;
+      statusEl.textContent = `Searching UK vacancies for "${query}" in ${where}...`;
+      resultsEl.innerHTML = "";
+
+      try {
+        const url = `https://api.adzuna.com/v1/api/jobs/gb/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=10&what=${encodeURIComponent(query)}&where=${encodeURIComponent(where)}&content-type=application/json`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.display || data.exception || `Adzuna HTTP ${res.status}`);
+        }
+        lastAdzunaJobs = data.results || [];
+        if (!lastAdzunaJobs.length) {
+          statusEl.textContent = `No live listings returned for "${query}" in ${where}. Try broader keywords or paste a job ad directly.`;
+          return;
+        }
+        statusEl.textContent = `Found ${data.count || lastAdzunaJobs.length} UK listings (showing top ${lastAdzunaJobs.length}).`;
+        resultsEl.innerHTML = lastAdzunaJobs.map((job, idx) => {
+          const title = job.title || "Untitled Role";
+          const company = job.company?.display_name || "UK Employer";
+          const loc = job.location?.display_name || where;
+          const salary = (job.salary_min || job.salary_max)
+            ? `£${Math.round(job.salary_min || job.salary_max).toLocaleString()}${job.salary_max && job.salary_min ? " - £" + Math.round(job.salary_max).toLocaleString() : ""}`
+            : "Salary not listed";
+          const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+          const shortDesc = desc.length > 260 ? desc.slice(0, 260) + "…" : desc;
+          const linkHtml = job.redirect_url
+            ? `<a href="${escapeHtml(job.redirect_url)}" target="_blank" rel="noopener" style="font-size:0.8rem; color:var(--accent-hover); text-decoration:none; padding:6px 8px;">Open Ad ↗</a>`
+            : "";
+          return `
+            <div class="job-card">
+              <div class="job-card-title">${escapeHtml(title)}</div>
+              <div class="job-card-meta">${escapeHtml(company)} • ${escapeHtml(loc)} • ${escapeHtml(salary)}</div>
+              <div class="job-card-snippet">${escapeHtml(shortDesc)}</div>
+              <div class="job-card-actions">
+                <button class="primary" onclick="evaluateAdzunaJob(${idx}, 'fit')">🎯 Score Fit & Eligibility</button>
+                <button onclick="evaluateAdzunaJob(${idx}, 'tailor')">✨ Tailor CV & Cover Letter</button>
+                ${linkHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        statusEl.innerHTML = `<span style="color:var(--red);">Search error: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function evaluateAdzunaJob(index, mode) {
+      const job = lastAdzunaJobs[index];
+      if (!job) return;
+      const title = job.title || "UK Role";
+      const company = job.company?.display_name || "UK Employer";
+      const loc = job.location?.display_name || "UK";
+      const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      closeJobFinder();
+
+      const promptText = mode === "tailor"
+        ? `Tailor my CV summary/key bullet points and write a focused UK cover letter for this live vacancy, grounded strictly in my profile memory:\n\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nJob Details:\n${desc}`
+        : `Evaluate my eligibility, visa/right-to-work fit, and career transition match (score out of 10 with strengths and gaps) for this live UK vacancy based on my profile memory:\n\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nJob Details:\n${desc}`;
+
+      document.getElementById("prompt").value = promptText;
+      await sendMessage();
+    }
+
+    async function runPastedJobAction(mode) {
+      const title = document.getElementById("paste-job-title").value.trim();
+      const org = document.getElementById("paste-job-org").value.trim();
+      const rawAd = document.getElementById("paste-job-text").value.trim();
+      if (!rawAd) {
+        alert("Paste the job description text first.");
+        return;
+      }
+      closeJobFinder();
+
+      const headerLine = [title ? `Role: ${title}` : "", org ? `Employer/Source: ${org}` : ""].filter(Boolean).join("\n");
+      const promptText = mode === "tailor"
+        ? `Tailor my CV key points and draft a strong, natural UK Cover Letter / Supporting Statement for this pasted job ad, matching my profile background and essential criteria:\n\n${headerLine ? headerLine + "\n\n" : ""}Job Ad Text:\n${rawAd}`
+        : `Check my eligibility, visa/right-to-work requirements, and essential vs. desirable criteria match for this pasted job ad using my profile memory:\n\n${headerLine ? headerLine + "\n\n" : ""}Job Ad Text:\n${rawAd}`;
+
+      document.getElementById("prompt").value = promptText;
+      await sendMessage();
+    }
+
+    /* Switch Profile */
     function syncSwitchPinLabels() {
       const target = document.getElementById("switch-target").value;
       const mode = document.getElementById("switch-extra-mode").value;
@@ -858,6 +1108,8 @@ Rules:
         themeMode: state.themeMode || "dark",
         geminiKey: state.geminiKey,
         openrouterKey: state.openrouterKey,
+        adzunaAppId: state.adzunaAppId || "",
+        adzunaAppKey: state.adzunaAppKey || "",
         ghUser: state.ghUser,
         ghRepo: state.ghRepo,
         ghFile: state.ghFile,
@@ -880,6 +1132,8 @@ Rules:
       }
       if (typeof cfg.geminiKey === "string" && cfg.geminiKey.trim()) state.geminiKey = cfg.geminiKey.trim();
       if (typeof cfg.openrouterKey === "string" && cfg.openrouterKey.trim()) state.openrouterKey = cfg.openrouterKey.trim();
+      if (typeof cfg.adzunaAppId === "string" && cfg.adzunaAppId.trim()) state.adzunaAppId = cfg.adzunaAppId.trim();
+      if (typeof cfg.adzunaAppKey === "string" && cfg.adzunaAppKey.trim()) state.adzunaAppKey = cfg.adzunaAppKey.trim();
       if (typeof cfg.ghUser === "string" && cfg.ghUser.trim()) state.ghUser = cfg.ghUser.trim();
       if (typeof cfg.ghRepo === "string" && cfg.ghRepo.trim()) state.ghRepo = cfg.ghRepo.trim();
       if (typeof cfg.ghFile === "string" && cfg.ghFile.trim()) state.ghFile = cfg.ghFile.trim();
@@ -889,6 +1143,8 @@ Rules:
       localStorage.setItem(pKey("name"), state.name);
       if (state.geminiKey) localStorage.setItem(pKey("gemini"), state.geminiKey);
       if (state.openrouterKey) localStorage.setItem(pKey("openrouter"), state.openrouterKey);
+      if (state.adzunaAppId) localStorage.setItem(pKey("adzuna_id"), state.adzunaAppId);
+      if (state.adzunaAppKey) localStorage.setItem(pKey("adzuna_key"), state.adzunaAppKey);
       if (state.ghUser) localStorage.setItem(pKey("gh_user"), state.ghUser);
       if (state.ghRepo) localStorage.setItem(pKey("gh_repo"), state.ghRepo);
       if (state.ghFile) localStorage.setItem(pKey("gh_file"), state.ghFile);
@@ -946,6 +1202,7 @@ Rules:
     function lockToLogin() {
       closeSettings();
       closeSwitchProfile();
+      closeJobFinder();
       stagedAttachments = [];
       renderStagedFiles();
       document.getElementById("prompt").value = "";
@@ -993,6 +1250,8 @@ Rules:
         themeMode: savedTheme === "normal" ? "normal" : "dark",
         geminiKey: localStorage.getItem(pKey("gemini")) || "",
         openrouterKey: localStorage.getItem(pKey("openrouter")) || "",
+        adzunaAppId: localStorage.getItem(pKey("adzuna_id")) || "",
+        adzunaAppKey: localStorage.getItem(pKey("adzuna_key")) || "",
         ghUser: localStorage.getItem(pKey("gh_user")) || "",
         ghRepo: localStorage.getItem(pKey("gh_repo")) || "",
         ghFile: localStorage.getItem(pKey("gh_file")) || def.file,
@@ -1198,6 +1457,9 @@ Rules:
       badge.className = "badge" + (profileId === "alee" ? " alee" : "");
       document.getElementById("mem-filename").textContent = state.ghFile;
       document.getElementById("autosave-toggle").checked = state.autoSave;
+      lastAdzunaJobs = [];
+      document.getElementById("adzuna-results").innerHTML = "";
+      document.getElementById("adzuna-status").textContent = "";
 
       stagedAttachments = [];
       renderStagedFiles();
@@ -1243,6 +1505,8 @@ Rules:
 
       document.getElementById("cfg-gemini").value = state.geminiKey;
       document.getElementById("cfg-openrouter").value = state.openrouterKey;
+      document.getElementById("cfg-adzuna-id").value = state.adzunaAppId;
+      document.getElementById("cfg-adzuna-key").value = state.adzunaAppKey;
       document.getElementById("cfg-gh-user").value = state.ghUser;
       document.getElementById("cfg-gh-repo").value = state.ghRepo;
       document.getElementById("cfg-gh-file").value = state.ghFile;
@@ -1275,6 +1539,8 @@ Rules:
       state.name = document.getElementById("cfg-name").value.trim() || PROFILE_DEFAULTS[currentProfile].name;
       state.geminiKey = document.getElementById("cfg-gemini").value.trim();
       state.openrouterKey = document.getElementById("cfg-openrouter").value.trim();
+      state.adzunaAppId = document.getElementById("cfg-adzuna-id").value.trim();
+      state.adzunaAppKey = document.getElementById("cfg-adzuna-key").value.trim();
       state.ghUser = document.getElementById("cfg-gh-user").value.trim();
       state.ghRepo = document.getElementById("cfg-gh-repo").value.trim();
       state.ghFile = document.getElementById("cfg-gh-file").value.trim() || PROFILE_DEFAULTS[currentProfile].file;
@@ -1288,6 +1554,8 @@ Rules:
       localStorage.setItem(pKey("name"), state.name);
       localStorage.setItem(pKey("gemini"), state.geminiKey);
       localStorage.setItem(pKey("openrouter"), state.openrouterKey);
+      localStorage.setItem(pKey("adzuna_id"), state.adzunaAppId);
+      localStorage.setItem(pKey("adzuna_key"), state.adzunaAppKey);
       localStorage.setItem(pKey("gh_user"), state.ghUser);
       localStorage.setItem(pKey("gh_repo"), state.ghRepo);
       localStorage.setItem(pKey("gh_file"), state.ghFile);
@@ -1587,7 +1855,7 @@ Rules:
         "keep in mind", "save this", "remember this", "remember that", "note this",
         "don't forget", "dont forget", "my visa", "visa status", "right to work",
         "my cv", "my resume", "personal statement", "eligibility", "applied for",
-        "job application", "interview"
+        "job application", "interview", "cover letter", "job ad text"
       ];
       return triggers.some(t => lower.includes(t));
     }
@@ -1601,7 +1869,7 @@ Rules:
         "analyse", "analyze", "analysis", "cross check", "cross-check", "crosscheck",
         "compare", "evaluate", "research", "coursework", "assignment", "essay",
         "personal statement", "eligibility", "cv", "resume", "visa", "right to work",
-        "safeguarding", "care plan", "policy", "review", "draft", "why ", "how "
+        "safeguarding", "care plan", "policy", "review", "draft", "cover letter", "why ", "how "
       ];
       return deepKeywords.some(k => lower.includes(k));
     }
