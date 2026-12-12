@@ -412,7 +412,7 @@
       overflow-y: auto;
     }
     #jobs-backdrop { z-index: 75; }
-    #jobs-box { max-width: 680px; }
+    #jobs-box { max-width: 760px; }
     #switch-backdrop { z-index: 80; }
     #switch-box { max-width: 390px; }
     #expiry-backdrop { z-index: 90; }
@@ -421,18 +421,20 @@
       border-color: var(--amber);
     }
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; color: var(--muted); }
-    .row { display: flex; gap: 10px; }
-    .row > * { flex: 1; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 145px; }
 
-    /* Hybrid UK Job Finder Tabs & Cards */
+    /* Dual-Track Jobs & PhD Hub */
     .tab-bar {
       display: flex;
       gap: 8px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
+      flex-wrap: wrap;
     }
     .tab-btn {
       flex: 1;
+      min-width: 145px;
       font-weight: 600;
       background: var(--bg);
     }
@@ -441,11 +443,38 @@
       border-color: var(--accent);
       color: #fff;
     }
+    .track-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .track-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .preset-btn {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+    }
     .job-results {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 360px;
+      max-height: 320px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -467,6 +496,15 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
+    .salary-pill {
+      display: inline-block;
+      background: rgba(63,185,80,0.14);
+      color: var(--green);
+      border: 1px solid rgba(63,185,80,0.35);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
     .job-card-snippet {
       font-size: 0.83rem;
       color: var(--text);
@@ -477,6 +515,35 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 4px;
+    }
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 8px;
+    }
+    .portal-link {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-decoration: none;
+      color: var(--text);
+      transition: 0.15s;
+    }
+    .portal-link:hover {
+      border-color: var(--accent-hover);
+    }
+    .portal-link strong {
+      font-size: 0.84rem;
+      color: var(--accent-hover);
+    }
+    .portal-link span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.35;
     }
     @media (max-width: 760px) {
       #sidebar { display: none; }
@@ -512,7 +579,7 @@
       <button style="flex:1;" onclick="openSwitchProfile()">🔀 Switch</button>
       <button class="primary" style="flex:1.2;" onclick="newChat()">+ Chat</button>
     </div>
-    <button onclick="openJobFinder()">💼 Hybrid UK Job Finder</button>
+    <button onclick="openJobFinder()">💼 Jobs, Ocean & PhD Hub</button>
     <button onclick="openSettings()">⚙️ Profile Keys & Persona</button>
     <div class="toggle-row" title="Saves when files are attached or when you say 'keep in mind' / 'save this'">
       <span>Smart Auto-Save</span>
@@ -547,7 +614,7 @@
         <select id="model"></select>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button onclick="openJobFinder()" title="Live UK Job Search & Paste Job Ad">💼 UK Jobs</button>
+        <button onclick="openJobFinder()" title="Good-Salary Jobs + Ocean, GIS, International Law & PhD Applications">💼 Jobs & PhDs</button>
         <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="Switch between Normal (Light) and Dark mode">☀️ Normal</button>
         <button onclick="openSwitchProfile()" title="Switch profile">🔀 Switch</button>
         <button onclick="distillMemory(false)" title="Save & organize notes right now">🧠 Save Now</button>
@@ -568,64 +635,160 @@
     </div>
   </main>
 
-  <!-- Hybrid UK Job Finder Modal (Live Adzuna UK Search + Paste Any Job Ad) -->
+  <!-- Dual-Track Jobs, Ocean & PhD Hub Modal -->
   <div id="jobs-backdrop" class="backdrop">
     <div id="jobs-box" class="modal-box">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3 style="font-size:1.08rem;">💼 Hybrid UK Job Finder (<span id="jobs-profile-label">Erik</span>)</h3>
+        <h3 style="font-size:1.08rem;">💼 Jobs, Ocean & PhD Hub (<span id="jobs-profile-label">Erik</span>)</h3>
         <button onclick="closeJobFinder()" style="padding:4px 9px;">✕</button>
       </div>
 
       <div class="tab-bar">
-        <button id="tab-btn-search" class="tab-btn active" onclick="switchJobTab('search')">🔍 Live UK Job Search</button>
-        <button id="tab-btn-paste" class="tab-btn" onclick="switchJobTab('paste')">📋 Paste Any Job Ad</button>
+        <button id="tab-btn-search" class="tab-btn active" onclick="switchJobTab('search')">🔍 Live Job Search (UK & Global)</button>
+        <button id="tab-btn-portals" class="tab-btn" onclick="switchJobTab('portals')">🎓 PhD, Ocean & Public Boards</button>
+        <button id="tab-btn-paste" class="tab-btn" onclick="switchJobTab('paste')">📝 Apply / Proposal Support</button>
       </div>
 
-      <!-- Tab 1: Live Adzuna UK Search -->
+      <!-- Tab 1: Live Adzuna Search (Both Immediate Good-Salary Jobs + Ocean/Research) -->
       <div id="job-tab-search" style="display:flex; flex-direction:column; gap:10px;">
-        <p style="font-size:0.8rem; color:var(--muted);">
-          Uses your free Adzuna UK API key (up to 250 free searches/day) to search live vacancies around Gateshead, Newcastle, or anywhere in the UK.
-        </p>
         <div class="row">
-          <div class="field">
-            <label>Job Title / Keywords</label>
-            <input type="text" id="job-query" placeholder="e.g. Support Worker, Healthcare Assistant, GIS" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          <div class="track-group">
+            <div class="track-title">Track 1: Good-Salary Immediate Jobs</div>
+            <div class="preset-row">
+              <button class="preset-btn" onclick="applySearchPreset('support_high')">💷 Senior / Complex Support</button>
+              <button class="preset-btn" onclick="applySearchPreset('healthcare_nhs')">🏥 Healthcare / NHS / Care Lead</button>
+              <button class="preset-btn" onclick="applySearchPreset('marine_ops')">⚓ Marine / Port / Environmental Ops</button>
+            </div>
           </div>
-          <div class="field">
-            <label>Location (UK)</label>
-            <input type="text" id="job-where" value="Gateshead" placeholder="e.g. Gateshead, Newcastle, UK" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          <div class="track-group">
+            <div class="track-title">Track 2: Ocean, GIS, Law & PhDs</div>
+            <div class="preset-row">
+              <button class="preset-btn" onclick="applySearchPreset('oceanography')">🌊 Oceanography & Marine</button>
+              <button class="preset-btn" onclick="applySearchPreset('gis')">🗺️ Geography & GIS</button>
+              <button class="preset-btn" onclick="applySearchPreset('law')">⚖️ International / Maritime Law</button>
+              <button class="preset-btn" onclick="applySearchPreset('phd')">🎓 PhD / Research Fellow</button>
+            </div>
           </div>
         </div>
-        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
-          <button onclick="openSettings(); closeJobFinder();" style="font-size:0.78rem;">🔑 Set Adzuna UK Keys</button>
-          <button class="primary" id="adzuna-search-btn" onclick="searchAdzunaJobs()">Search Live UK Jobs</button>
+
+        <div class="row">
+          <div class="field">
+            <label>Country</label>
+            <select id="job-country" onchange="onJobCountryChange()">
+              <option value="gb" selected>🇬🇧 United Kingdom (GBP £)</option>
+              <option value="au">🇦🇺 Australia (AUD $)</option>
+              <option value="nz">🇳🇿 New Zealand (NZD $)</option>
+              <option value="de">🇩🇪 Germany (EUR €)</option>
+              <option value="nl">🇳🇱 Netherlands (EUR €)</option>
+              <option value="ch">🇨🇭 Switzerland (CHF)</option>
+              <option value="fr">🇫🇷 France (EUR €)</option>
+              <option value="at">🇦🇹 Austria (EUR €)</option>
+              <option value="be">🇧🇪 Belgium (EUR €)</option>
+              <option value="es">🇪🇸 Spain (EUR €)</option>
+              <option value="it">🇮🇹 Italy (EUR €)</option>
+              <option value="pl">🇵🇱 Poland (PLN)</option>
+              <option value="ca">🇨🇦 Canada (CAD $)</option>
+              <option value="us">🇺🇸 United States (USD $)</option>
+              <option value="sg">🇸🇬 Singapore (SGD $)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Keywords (matches any word)</label>
+            <input type="text" id="job-query" value="Support Worker" placeholder="e.g. Support Worker, oceanography, GIS, marine" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          </div>
+          <div class="field">
+            <label>City / Region (Blank = All)</label>
+            <input type="text" id="job-where" value="Gateshead" placeholder="e.g. Gateshead or leave blank" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Minimum Annual Salary (Optional)</label>
+            <input type="number" id="job-min-salary" placeholder="e.g. 28000" min="0" step="1000" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          </div>
+          <div class="field">
+            <label>Sort Results By</label>
+            <select id="job-sort">
+              <option value="salary" selected>Highest Salary First</option>
+              <option value="relevance">Best Keyword Match</option>
+              <option value="date">Most Recent First</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+          <button onclick="openSettings(); closeJobFinder();" style="font-size:0.78rem;">🔑 Set Adzuna API Keys</button>
+          <button class="primary" id="adzuna-search-btn" onclick="searchAdzunaJobs()">Search Live Jobs</button>
         </div>
         <div id="adzuna-status" style="font-size:0.8rem; color:var(--muted);"></div>
         <div id="adzuna-results" class="job-results"></div>
       </div>
 
-      <!-- Tab 2: Paste Any Job Ad -->
+      <!-- Tab 2: Specialist Academic, PhD, Marine & Public Sector Boards -->
+      <div id="job-tab-portals" style="display:none; flex-direction:column; gap:10px;">
+        <p style="font-size:0.8rem; color:var(--muted);">
+          Use these portals alongside Adzuna for <strong>funded PhDs, university ocean/marine/GIS posts, and direct UK NHS / Civil Service roles</strong>. Copy any listing and paste it into <strong>📝 Apply / Proposal Support</strong>.
+        </p>
+        <div class="portal-grid">
+          <a class="portal-link" href="https://www.findaphd.com/phds/?Keywords=marine+ocean+gis+law" target="_blank" rel="noopener">
+            <strong>FindAPhD (UK, EU, AU, NZ) ↗</strong>
+            <span>Funded NERC/UKRI PhDs, oceanography, marine spatial planning, BBNJ & ocean governance.</span>
+          </a>
+          <a class="portal-link" href="https://www.jobs.ac.uk/search/?keywords=oceanography+marine+gis+international+law" target="_blank" rel="noopener">
+            <strong>Jobs.ac.uk (Academic & PhD) ↗</strong>
+            <span>University research associates, funded PhD studentships, marine science & law school roles.</span>
+          </a>
+          <a class="portal-link" href="https://euraxess.ec.europa.eu/jobs/search?keywords=marine+oceanography+international+law" target="_blank" rel="noopener">
+            <strong>EURAXESS (Europe) ↗</strong>
+            <span>Funded European PhDs, Marie Skłodowska-Curie (MSCA) fellowships, ocean & international law.</span>
+          </a>
+          <a class="portal-link" href="https://www.eurosciencejobs.com/jobs/oceanography_and_hydrology" target="_blank" rel="noopener">
+            <strong>EuroScienceJobs (Oceanography) ↗</strong>
+            <span>GEOMAR, Utrecht, British Antarctic Survey, Mercator Ocean & marine hydrology roles.</span>
+          </a>
+          <a class="portal-link" href="https://www.egu.eu/jobs/" target="_blank" rel="noopener">
+            <strong>EGU Jobs (Geosciences & Ocean) ↗</strong>
+            <span>Physical oceanography, climate, GIS, and Earth Sciences NZ / European research projects.</span>
+          </a>
+          <a class="portal-link" href="http://www.earthworks-jobs.com/oceanogr.htm" target="_blank" rel="noopener">
+            <strong>Earthworks-Jobs (Oceanography) ↗</strong>
+            <span>Global marine, coastal, hydrographic, GIS, and polar research positions.</span>
+          </a>
+          <a class="portal-link" href="https://www.jobs.nhs.uk/" target="_blank" rel="noopener">
+            <strong>NHS Jobs (Direct UK Healthcare) ↗</strong>
+            <span>Direct NHS Band 3–6 healthcare, support, and clinical research assistant roles.</span>
+          </a>
+          <a class="portal-link" href="https://www.seek.com.au/marine-oceanography-gis-jobs" target="_blank" rel="noopener">
+            <strong>Seek Australia & NZ ↗</strong>
+            <span>CSIRO, AIMS, NIWA / Earth Sciences NZ, marine, GIS, and healthcare roles in AU & NZ.</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Tab 3: Paste Any Job, Research Role, or PhD Advert for Full Application Support -->
       <div id="job-tab-paste" style="display:none; flex-direction:column; gap:10px;">
         <p style="font-size:0.8rem; color:var(--muted);">
-          Spotted a role on <strong>NHS Jobs</strong>, <strong>Civil Service Jobs</strong>, <strong>LinkedIn</strong>, or a company website? Paste the full job ad below.
+          Paste any <strong>high-salary job advert, ocean/GIS/law research role, or PhD studentship</strong> below for eligibility/visa checks, tailored CVs & cover letters, or PhD research proposals.
         </p>
         <div class="row">
           <div class="field">
-            <label>Role Title (Optional)</label>
-            <input type="text" id="paste-job-title" placeholder="e.g. Senior Support Worker / Band 4 Coordinator" />
+            <label>Job / PhD Project Title</label>
+            <input type="text" id="paste-job-title" placeholder="e.g. Senior Support Worker / Marine GIS Analyst / PhD Ocean Governance" />
           </div>
           <div class="field">
-            <label>Employer / Site (Optional)</label>
-            <input type="text" id="paste-job-org" placeholder="e.g. NHS Jobs, Civil Service, Local Trust" />
+            <label>Employer / University / Country</label>
+            <input type="text" id="paste-job-org" placeholder="e.g. NHS Gateshead / University of Southampton / CSIRO" />
           </div>
         </div>
         <div class="field">
-          <label>Full Job Description & Person Specification</label>
-          <textarea id="paste-job-text" rows="8" placeholder="Paste the full job advert, duties, essential criteria, and sponsorship/visa notes here..."></textarea>
+          <label>Full Advert Description, Salary/Funding & Entry Requirements</label>
+          <textarea id="paste-job-text" rows="7" placeholder="Paste the full job or PhD advert, duties, essential criteria, salary/stipend, and visa/sponsorship notes..."></textarea>
         </div>
         <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-          <button onclick="runPastedJobAction('eligibility')">✅ Check Eligibility & Visa Fit</button>
-          <button class="primary" onclick="runPastedJobAction('tailor')">✨ Tailor CV & Cover Letter</button>
+          <button onclick="runPastedJobAction('eligibility')">✅ Check Eligibility, Salary/Funding & Visa</button>
+          <button onclick="runPastedJobAction('proposal')">🔬 Draft PhD Proposal / Supervisor Email</button>
+          <button class="primary" onclick="runPastedJobAction('tailor')">✨ Tailor CV & Cover Letter / Statement</button>
         </div>
       </div>
     </div>
@@ -689,11 +852,11 @@
       </div>
       <div class="row">
         <div class="field">
-          <label>Adzuna UK App ID (Free 250/day)</label>
+          <label>Adzuna App ID (UK, EU, AU, NZ & Global)</label>
           <input type="text" id="cfg-adzuna-id" autocomplete="off" placeholder="Adzuna App ID" />
         </div>
         <div class="field">
-          <label>Adzuna UK App Key</label>
+          <label>Adzuna App Key</label>
           <input type="password" id="cfg-adzuna-key" autocomplete="off" placeholder="Adzuna App Key" />
         </div>
       </div>
@@ -716,7 +879,7 @@
         <input type="password" id="cfg-gh-token" autocomplete="off" />
       </div>
       <div class="field">
-        <label>Support Worker Scope & Core Persona / Preferences</label>
+        <label>Core Persona, Career & Research Goals</label>
         <textarea id="cfg-persona" rows="3"></textarea>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
@@ -746,6 +909,34 @@
     const CONFIG_START = "<!-- HAIL_MARY_CONFIG_START -->";
     const CONFIG_END = "<!-- HAIL_MARY_CONFIG_END -->";
 
+    const COUNTRY_META = {
+      gb: { name: "United Kingdom", currency: "£" },
+      au: { name: "Australia", currency: "AUD $" },
+      nz: { name: "New Zealand", currency: "NZD $" },
+      de: { name: "Germany", currency: "€" },
+      nl: { name: "Netherlands", currency: "€" },
+      ch: { name: "Switzerland", currency: "CHF " },
+      fr: { name: "France", currency: "€" },
+      at: { name: "Austria", currency: "€" },
+      be: { name: "Belgium", currency: "€" },
+      es: { name: "Spain", currency: "€" },
+      it: { name: "Italy", currency: "€" },
+      pl: { name: "Poland", currency: "PLN " },
+      ca: { name: "Canada", currency: "CAD $" },
+      us: { name: "United States", currency: "USD $" },
+      sg: { name: "Singapore", currency: "SGD $" }
+    };
+
+    const SEARCH_PRESETS = {
+      support_high: { query: "Senior Support Worker Complex Care Team Leader", clearWhere: false },
+      healthcare_nhs: { query: "Healthcare Assistant Clinical Support NHS Coordinator", clearWhere: false },
+      marine_ops: { query: "Marine Coastal Environmental Port Hydrographic", clearWhere: true },
+      oceanography: { query: "oceanography marine coastal hydrographic ocean", clearWhere: true },
+      gis: { query: "GIS spatial geography remote sensing geospatial", clearWhere: true },
+      law: { query: "international law maritime ocean governance environmental law", clearWhere: true },
+      phd: { query: "PhD studentship doctoral research fellow marine ocean GIS", clearWhere: true }
+    };
+
     const MODELS = {
       smart: [
         { id: "smart-default", name: "Auto: Single Chat / Cross-Check Deep Analysis" }
@@ -762,9 +953,9 @@
     };
 
     const WRITING_QUALITY_RULES = `
-Professional & Support-Work Standards:
-- Both Erik and Alee work as support workers. Identify each user strictly from their active profile and their own chat/memory—never ask generic role-guessing questions or mix records between profiles.
-- Write at a clear, grounded, professional standard suitable for support-worker practice, coursework, CVs, personal statements, and job eligibility evaluations.
+Academic, Research & Career Standards:
+- Both Erik and Alee work as support workers and both pursue higher studies and ocean/marine-related work alongside strong, well-paid jobs. Identify each user strictly from their active profile and their own chat/memory—never mix records between profiles.
+- Write at an academic, clear, grounded, professional standard suitable for well-paid job applications, doctoral proposals, oceanography/GIS/international-law roles, coursework, personal statements, and CVs.
 - Use natural, varied, original phrasing to reduce plagiarism risk and AI-detection patterns.`;
 
     const PROFILE_DEFAULTS = {
@@ -772,25 +963,25 @@ Professional & Support-Work Standards:
         name: "Erik",
         isAdmin: true,
         file: "memory-erik.md",
-        persona: "You are Hail Mary, a dedicated AI workspace for Erik (support worker). Keep Erik's support work experience, CV, visa/right-to-work status, coursework, personal statements, and job eligibility records strictly separate from Alee." + WRITING_QUALITY_RULES,
-        starterMemory: "# Erik's Memory\n\n## Visa & Right-to-Work Status\n- Not recorded yet.\n\n## CV & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, a dedicated AI workspace for Erik (support worker seeking well-paid employment as well as higher studies, PhD options, and ocean/geography/GIS/international-law research roles). Keep Erik's records strictly separate from Alee." + WRITING_QUALITY_RULES,
+        starterMemory: "# Erik's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, PhDs & Research Proposals\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       },
       alee: {
         name: "Alee",
         isAdmin: false,
         file: "memory-alee.md",
-        persona: "You are Hail Mary, a dedicated AI workspace for Alee (support worker). Keep Alee's support work experience, CV, visa/right-to-work status, coursework, personal statements, and job eligibility records strictly separate from Erik." + WRITING_QUALITY_RULES,
-        starterMemory: "# Alee's Memory\n\n## Visa & Right-to-Work Status\n- Not recorded yet.\n\n## CV & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, Personal Statements & Eligibility\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
+        persona: "You are Hail Mary, a dedicated AI workspace for Alee (support worker seeking well-paid employment as well as higher studies and ocean/marine-related research or career opportunities). Keep Alee's background, goals, CV, visa status, and applications strictly separate from Erik." + WRITING_QUALITY_RULES,
+        starterMemory: "# Alee's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Not recorded yet.\n\n## Job Applications, Higher Studies & Ocean/Research Roles\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Workspace initialized.\n"
       }
     };
 
-    const MEMORY_DISTILL_INSTRUCTIONS = `You are updating this specific support worker's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
+    const MEMORY_DISTILL_INSTRUCTIONS = `You are updating this specific user's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
 
 Organize and maintain these clear Markdown sections:
-1. ## Visa & Right-to-Work Status (visa type, validity/dates, work permissions, sponsorship requirements, location)
-2. ## CV & Support Worker Background (support worker experience, client/service settings, training/certifications, education, skills — preserve a comprehensive structured summary if a CV was uploaded or discussed)
-3. ## Job Applications, Personal Statements & Eligibility (for each role discussed or applied to: Role Title, Employer/Organisation, Date/Deadline, Eligibility Criteria Met vs. Gaps, and Personal Statement or tailored points)
-4. ## Coursework, Research & Notes (ongoing assignments, preferences, deadlines, or key instructions)
+1. ## Visa, Funding & Right-to-Work Status (visa type, validity/dates, fee status, sponsorship requirements, preferred countries)
+2. ## CV, Academic & Support Worker Background (degrees, ocean/GIS/law or subject specialties, support worker experience, certifications — preserve a comprehensive structured summary if a CV was uploaded)
+3. ## Job Applications, PhDs & Research Proposals (for each job, research role, or PhD discussed/applied to: Title, Employer/University, Country, Salary/Funding, Deadline, Eligibility Fit, and Proposal/Statement points)
+4. ## Coursework, Research & Notes (ongoing assignments, research interests, preferences, deadlines, or key instructions)
 
 Rules:
 - Keep existing records intact unless superseded by newer corrections.
@@ -804,6 +995,7 @@ Rules:
     let expiryQueue = [];
     let activeExpirySession = null;
     let lastAdzunaJobs = [];
+    let lastAdzunaCountry = "gb";
 
     function applyThemeMode(mode) {
       const normalized = mode === "normal" ? "normal" : "dark";
@@ -857,7 +1049,7 @@ Rules:
       }
     }
 
-    /* Hybrid UK Job Finder */
+    /* Dual-Track Jobs, Ocean & PhD Hub */
     function openJobFinder() {
       document.getElementById("jobs-profile-label").textContent = state.name || "User";
       document.getElementById("jobs-backdrop").style.display = "flex";
@@ -868,61 +1060,94 @@ Rules:
     }
 
     function switchJobTab(tab) {
-      const isSearch = tab === "search";
-      document.getElementById("job-tab-search").style.display = isSearch ? "flex" : "none";
-      document.getElementById("job-tab-paste").style.display = isSearch ? "none" : "flex";
-      document.getElementById("tab-btn-search").classList.toggle("active", isSearch);
-      document.getElementById("tab-btn-paste").classList.toggle("active", !isSearch);
+      document.getElementById("job-tab-search").style.display = tab === "search" ? "flex" : "none";
+      document.getElementById("job-tab-portals").style.display = tab === "portals" ? "flex" : "none";
+      document.getElementById("job-tab-paste").style.display = tab === "paste" ? "flex" : "none";
+      document.getElementById("tab-btn-search").classList.toggle("active", tab === "search");
+      document.getElementById("tab-btn-portals").classList.toggle("active", tab === "portals");
+      document.getElementById("tab-btn-paste").classList.toggle("active", tab === "paste");
+    }
+
+    function applySearchPreset(key) {
+      const preset = SEARCH_PRESETS[key];
+      if (!preset) return;
+      document.getElementById("job-query").value = preset.query;
+      const whereInput = document.getElementById("job-where");
+      if (preset.clearWhere) {
+        whereInput.value = "";
+      } else if (document.getElementById("job-country").value === "gb" && !whereInput.value.trim()) {
+        whereInput.value = "Gateshead";
+      }
+      searchAdzunaJobs();
+    }
+
+    function onJobCountryChange() {
+      const code = document.getElementById("job-country").value;
+      const meta = COUNTRY_META[code] || COUNTRY_META.gb;
+      document.getElementById("job-where").placeholder = `City or leave blank for all of ${meta.name}`;
     }
 
     async function searchAdzunaJobs() {
       const statusEl = document.getElementById("adzuna-status");
       const resultsEl = document.getElementById("adzuna-results");
+      const countryCode = document.getElementById("job-country").value || "gb";
+      const meta = COUNTRY_META[countryCode] || COUNTRY_META.gb;
       const query = document.getElementById("job-query").value.trim() || "Support Worker";
-      const where = document.getElementById("job-where").value.trim() || "Gateshead";
+      const where = document.getElementById("job-where").value.trim();
+      const minSalary = document.getElementById("job-min-salary").value.trim();
+      const sortBy = document.getElementById("job-sort").value || "salary";
 
       if (!state.adzunaAppId || !state.adzunaAppKey) {
-        statusEl.innerHTML = `<span style="color:var(--amber);">Add your free Adzuna UK App ID & App Key in <strong>⚙️ Profile Keys & Persona</strong> first, or use the <strong>Paste Any Job Ad</strong> tab.</span>`;
+        statusEl.innerHTML = `<span style="color:var(--amber);">Add your free Adzuna App ID & App Key in <strong>⚙️ Profile Keys & Persona</strong> first, or browse <strong>🎓 PhD, Ocean & Public Boards</strong>.</span>`;
         return;
       }
 
       const btn = document.getElementById("adzuna-search-btn");
       btn.disabled = true;
-      statusEl.textContent = `Searching UK vacancies for "${query}" in ${where}...`;
+      const locLabel = where ? `${where}, ${meta.name}` : meta.name;
+      statusEl.textContent = `Searching ${locLabel} for "${query}"...`;
       resultsEl.innerHTML = "";
 
       try {
-        const url = `https://api.adzuna.com/v1/api/jobs/gb/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=10&what=${encodeURIComponent(query)}&where=${encodeURIComponent(where)}&content-type=application/json`;
+        let url = `https://api.adzuna.com/v1/api/jobs/${encodeURIComponent(countryCode)}/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=15&what_or=${encodeURIComponent(query)}&sort_by=${encodeURIComponent(sortBy)}&content-type=application/json`;
+        if (where) {
+          url += `&where=${encodeURIComponent(where)}`;
+        }
+        if (minSalary && Number(minSalary) > 0) {
+          url += `&salary_min=${encodeURIComponent(minSalary)}`;
+        }
         const res = await fetch(url);
         const data = await res.json();
         if (!res.ok) {
           throw new Error(data.display || data.exception || `Adzuna HTTP ${res.status}`);
         }
         lastAdzunaJobs = data.results || [];
+        lastAdzunaCountry = countryCode;
+
         if (!lastAdzunaJobs.length) {
-          statusEl.textContent = `No live listings returned for "${query}" in ${where}. Try broader keywords or paste a job ad directly.`;
+          statusEl.textContent = `No live listings returned for "${query}" in ${locLabel}${minSalary ? ` above ${meta.currency}${Number(minSalary).toLocaleString()}` : ""}. Try clearing City or lowering Minimum Salary.`;
           return;
         }
-        statusEl.textContent = `Found ${data.count || lastAdzunaJobs.length} UK listings (showing top ${lastAdzunaJobs.length}).`;
+        statusEl.textContent = `Found ${data.count || lastAdzunaJobs.length} listings in ${locLabel} (showing top ${lastAdzunaJobs.length}).`;
         resultsEl.innerHTML = lastAdzunaJobs.map((job, idx) => {
           const title = job.title || "Untitled Role";
-          const company = job.company?.display_name || "UK Employer";
-          const loc = job.location?.display_name || where;
+          const company = job.company?.display_name || `${meta.name} Employer`;
+          const loc = job.location?.display_name || locLabel;
           const salary = (job.salary_min || job.salary_max)
-            ? `£${Math.round(job.salary_min || job.salary_max).toLocaleString()}${job.salary_max && job.salary_min ? " - £" + Math.round(job.salary_max).toLocaleString() : ""}`
+            ? `${meta.currency}${Math.round(job.salary_min || job.salary_max).toLocaleString()}${job.salary_max && job.salary_min ? " - " + meta.currency + Math.round(job.salary_max).toLocaleString() : ""}`
             : "Salary not listed";
           const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
           const shortDesc = desc.length > 260 ? desc.slice(0, 260) + "…" : desc;
           const linkHtml = job.redirect_url
-            ? `<a href="${escapeHtml(job.redirect_url)}" target="_blank" rel="noopener" style="font-size:0.8rem; color:var(--accent-hover); text-decoration:none; padding:6px 8px;">Open Ad ↗</a>`
+            ? `<a href="${escapeHtml(job.redirect_url)}" target="_blank" rel="noopener" style="font-size:0.8rem; color:var(--accent-hover); text-decoration:none; padding:6px 8px;">Open Full Advert ↗</a>`
             : "";
           return `
             <div class="job-card">
               <div class="job-card-title">${escapeHtml(title)}</div>
-              <div class="job-card-meta">${escapeHtml(company)} • ${escapeHtml(loc)} • ${escapeHtml(salary)}</div>
+              <div class="job-card-meta">${escapeHtml(company)} • ${escapeHtml(loc)} • <span class="salary-pill">${escapeHtml(salary)}</span></div>
               <div class="job-card-snippet">${escapeHtml(shortDesc)}</div>
               <div class="job-card-actions">
-                <button class="primary" onclick="evaluateAdzunaJob(${idx}, 'fit')">🎯 Score Fit & Eligibility</button>
+                <button class="primary" onclick="evaluateAdzunaJob(${idx}, 'fit')">🎯 Score Fit, Pay & Visa</button>
                 <button onclick="evaluateAdzunaJob(${idx}, 'tailor')">✨ Tailor CV & Cover Letter</button>
                 ${linkHtml}
               </div>
@@ -939,15 +1164,19 @@ Rules:
     async function evaluateAdzunaJob(index, mode) {
       const job = lastAdzunaJobs[index];
       if (!job) return;
-      const title = job.title || "UK Role";
-      const company = job.company?.display_name || "UK Employer";
-      const loc = job.location?.display_name || "UK";
+      const meta = COUNTRY_META[lastAdzunaCountry] || COUNTRY_META.gb;
+      const title = job.title || "Role";
+      const company = job.company?.display_name || `${meta.name} Employer`;
+      const loc = job.location?.display_name || meta.name;
+      const salary = (job.salary_min || job.salary_max)
+        ? `${meta.currency}${Math.round(job.salary_min || job.salary_max).toLocaleString()}${job.salary_max && job.salary_min ? " - " + meta.currency + Math.round(job.salary_max).toLocaleString() : ""}`
+        : "Not listed";
       const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       closeJobFinder();
 
       const promptText = mode === "tailor"
-        ? `Tailor my CV summary/key bullet points and write a focused UK cover letter for this live vacancy, grounded strictly in my profile memory:\n\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nJob Details:\n${desc}`
-        : `Evaluate my eligibility, visa/right-to-work fit, and career transition match (score out of 10 with strengths and gaps) for this live UK vacancy based on my profile memory:\n\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nJob Details:\n${desc}`;
+        ? `Tailor my CV highlights and write a strong, natural Cover Letter / Supporting Statement for this vacancy in ${meta.name}, grounded strictly in my profile memory:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nDetails:\n${desc}`
+        : `Evaluate my eligibility, salary/funding value, visa/sponsorship pathway, and profile fit (score out of 10 with strengths and gaps) for this vacancy in ${meta.name} based on my profile memory:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nDetails:\n${desc}`;
 
       document.getElementById("prompt").value = promptText;
       await sendMessage();
@@ -958,15 +1187,20 @@ Rules:
       const org = document.getElementById("paste-job-org").value.trim();
       const rawAd = document.getElementById("paste-job-text").value.trim();
       if (!rawAd) {
-        alert("Paste the job description text first.");
+        alert("Paste the job, research role, or PhD advert text first.");
         return;
       }
       closeJobFinder();
 
-      const headerLine = [title ? `Role: ${title}` : "", org ? `Employer/Source: ${org}` : ""].filter(Boolean).join("\n");
-      const promptText = mode === "tailor"
-        ? `Tailor my CV key points and draft a strong, natural UK Cover Letter / Supporting Statement for this pasted job ad, matching my profile background and essential criteria:\n\n${headerLine ? headerLine + "\n\n" : ""}Job Ad Text:\n${rawAd}`
-        : `Check my eligibility, visa/right-to-work requirements, and essential vs. desirable criteria match for this pasted job ad using my profile memory:\n\n${headerLine ? headerLine + "\n\n" : ""}Job Ad Text:\n${rawAd}`;
+      const headerLine = [title ? `Role/Project Title: ${title}` : "", org ? `Employer/University/Country: ${org}` : ""].filter(Boolean).join("\n");
+      let promptText = "";
+      if (mode === "proposal") {
+        promptText = `Based on my academic background in my profile memory and this PhD/research opportunity, draft:\n1. A structured PhD Research Proposal outline (Title, Research Questions, Methodology, Expected Contribution)\n2. A concise, compelling first-contact email to the prospective supervisor.\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
+      } else if (mode === "tailor") {
+        promptText = `Tailor my CV bullet points and draft a strong, natural Cover Letter / Personal Statement for this application, matching my background and essential criteria:\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
+      } else {
+        promptText = `Check my eligibility, salary/stipend value, PhD funding rules (home vs international), visa/sponsorship requirements, and essential vs. desirable criteria match using my profile memory:\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
+      }
 
       document.getElementById("prompt").value = promptText;
       await sendMessage();
@@ -1708,7 +1942,7 @@ Rules:
             name: file.name,
             sizeMb,
             largeFile: true,
-            text: `[Large/Media File Attached: ${file.name} (${sizeMb} MB, type: ${file.type || "unknown"}). Provide transcript, support-work or coursework context, or key timestamps if specific audio/visual segments require analysis.]`
+            text: `[Large/Media File Attached: ${file.name} (${sizeMb} MB, type: ${file.type || "unknown"}). Provide transcript, research context, or key timestamps if specific audio/visual segments require analysis.]`
           });
         } else if (isImage || isPdf) {
           const dataUrl = await readFileAsDataUrl(file);
@@ -1855,7 +2089,7 @@ Rules:
         "keep in mind", "save this", "remember this", "remember that", "note this",
         "don't forget", "dont forget", "my visa", "visa status", "right to work",
         "my cv", "my resume", "personal statement", "eligibility", "applied for",
-        "job application", "interview", "cover letter", "job ad text"
+        "job application", "phd", "research proposal", "cover letter", "advert text"
       ];
       return triggers.some(t => lower.includes(t));
     }
@@ -1869,13 +2103,13 @@ Rules:
         "analyse", "analyze", "analysis", "cross check", "cross-check", "crosscheck",
         "compare", "evaluate", "research", "coursework", "assignment", "essay",
         "personal statement", "eligibility", "cv", "resume", "visa", "right to work",
-        "safeguarding", "care plan", "policy", "review", "draft", "cover letter", "why ", "how "
+        "proposal", "phd", "oceanography", "gis", "international law", "review", "draft", "cover letter", "why ", "how "
       ];
       return deepKeywords.some(k => lower.includes(k));
     }
 
     function buildSystemPrompt() {
-      return `${state.persona}\n\nActive Support Worker Profile: ${state.name}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
+      return `${state.persona}\n\nActive User Profile: ${state.name}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
     }
 
     function buildGeminiContents(messagesArray) {
@@ -2067,7 +2301,7 @@ Rules:
       const synthesisPrompt = [
         {
           role: "user",
-          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, support-worker relevance, and depth. Produce ONE cohesive, natural response for ${state.name} grounded strictly in ${state.name}'s profile and memory. Never reference drafts or internal routing.`
+          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, academic/career rigor, and depth. Produce ONE cohesive, natural response for ${state.name} grounded strictly in ${state.name}'s profile and memory. Never reference drafts or internal routing.`
         }
       ];
 
