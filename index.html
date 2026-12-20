@@ -700,9 +700,9 @@
     <header>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <select id="provider" onchange="updateModelList()">
-          <option value="smart">Smart Mode (1 API Chat, Cross-Check Deep Analysis)</option>
-          <option value="openrouter">OpenRouter Only (Fast & Free Models)</option>
-          <option value="groq">Groq Only (Ultra-Fast Free Models)</option>
+          <option value="smart">Smart Mode (Small→Groq, PDF/Img→Gemini, Large→OpenRouter)</option>
+          <option value="openrouter">OpenRouter Only (1M Context Free Models)</option>
+          <option value="groq">Groq Only (Ultra-Fast Free, Short Chats)</option>
           <option value="gemini">Google AI Studio Only (Gemini)</option>
         </select>
         <select id="model"></select>
@@ -1017,6 +1017,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const GEMINI_COOLDOWN_MS = 10 * 60 * 1000;
     const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
+    const GROQ_SAFE_CHAR_LIMIT = 14000; // ~3,500 tokens max, well under Groq's 8,000 TPM free limit
     const MATCH_CUTOFF = 50;
     const BATCH_SIZE = 10;
     const CONFIG_START = "<!-- HAIL_MARY_CONFIG_START -->";
@@ -1053,12 +1054,12 @@
 
     const MODELS = {
       smart: [
-        { id: "smart-default", name: "Auto: Single Chat / Cross-Check Deep Analysis" }
+        { id: "smart-default", name: "Auto: Small→Groq, PDF/Img→Gemini, Large→OpenRouter" }
       ],
       openrouter: [
-        { id: "openrouter/free", name: "OpenRouter Free Router (Auto)" },
-        { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (Free)" },
-        { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (Free)" }
+        { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (1M Free)" },
+        { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (262K Free)" },
+        { id: "openrouter/free", name: "OpenRouter Free Router (Auto)" }
       ],
       groq: [
         { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Free Fast Flagship)" },
@@ -2692,6 +2693,30 @@ Rules:
       return `${state.persona}\n\nActive User Profile: ${state.name}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
     }
 
+    function buildCompactSystemPromptForGroq() {
+      const shortMem = (state.memory || "").slice(0, 3500);
+      return `You are Hail Mary, a helpful personal career and academic advisor for ${state.name}. ${STRICT_IDENTITY_RULE}\n\n--- MEMORY SUMMARY (${state.name}) ---\n${shortMem}`;
+    }
+
+    function estimateTotalChars(messagesArray) {
+      let total = 0;
+      for (const m of messagesArray) {
+        total += (m.content || "").length;
+        if (m.attachments && m.attachments.length) {
+          for (const a of m.attachments) {
+            total += (a.text || "").length;
+          }
+        }
+      }
+      return total;
+    }
+
+    function hasBinaryAttachment(messagesArray) {
+      const last = messagesArray[messagesArray.length - 1];
+      if (!last || !last.attachments) return false;
+      return last.attachments.some(a => (a.kind === "image" || a.kind === "pdf") && a.base64);
+    }
+
     function buildGeminiContents(messagesArray) {
       const mapped = messagesArray.map(m => {
         const parts = [];
@@ -2768,26 +2793,30 @@ Rules:
       }
     }
 
-    function formatOpenAiMessages(messagesArray) {
+    function formatOpenAiMessages(messagesArray, maxPerMessageChars = 120000) {
       return messagesArray.map(m => {
         let extra = "";
         if (m.attachments && m.attachments.length) {
           for (const att of m.attachments) {
             if (att.text) {
-              extra += `\n\n[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``;
+              const snippet = att.text.length > maxPerMessageChars
+                ? att.text.slice(0, maxPerMessageChars) + "\n...[truncated]..."
+                : att.text;
+              extra += `\n\n[Attached File: ${att.name}]\n\`\`\`\n${snippet}\n\`\`\``;
             } else {
               extra += `\n\n[Attached ${(att.kind || "file").toUpperCase()}: ${att.name} — no extractable text found in file; state clearly that the file content could not be read rather than guessing.]`;
             }
           }
         }
+        const rawContent = (m.content || "") + extra;
         return {
           role: m.role,
-          content: (m.content || "") + extra
+          content: rawContent.length > maxPerMessageChars ? rawContent.slice(0, maxPerMessageChars) + "\n...[truncated]..." : rawContent
         };
       });
     }
 
-    async function callOpenRouterSingle(messagesArray, modelId = "openrouter/free", customSystemOverride = null) {
+    async function callOpenRouterSingle(messagesArray, modelId = "nvidia/nemotron-3-ultra-550b-a55b:free", customSystemOverride = null) {
       if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key.");
       const systemPrompt = customSystemOverride || buildSystemPrompt();
       const formatted = formatOpenAiMessages(messagesArray);
@@ -2811,8 +2840,10 @@ Rules:
 
     async function callGroqSingle(messagesArray, modelId = "openai/gpt-oss-120b", customSystemOverride = null) {
       if (!state.groqKey) throw new Error("Missing Groq API Key.");
-      const systemPrompt = customSystemOverride || buildSystemPrompt();
-      const formatted = formatOpenAiMessages(messagesArray);
+      const systemPrompt = customSystemOverride || buildCompactSystemPromptForGroq();
+      // Keep only last 4 turns and cap characters so Groq never exceeds its 8,000 TPM free limit
+      const trimmedTurns = messagesArray.slice(-4);
+      const formatted = formatOpenAiMessages(trimmedTurns, 5000);
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -2831,52 +2862,58 @@ Rules:
 
     async function runSingleCall(messagesArray, preferredProvider = "openrouter", preferredModel = "openrouter/free") {
       const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
+      const totalChars = estimateTotalChars(messagesArray);
 
       if (preferredProvider === "groq" && state.groqKey) {
+        if (totalChars > GROQ_SAFE_CHAR_LIMIT) {
+          if (state.openrouterKey) {
+            setStatus("warn", "Large message → Auto-routed to OpenRouter (1M free)");
+            return await callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free");
+          }
+          if (geminiAvailable) {
+            setStatus("warn", "Large message → Auto-routed to Gemini");
+            return await callGeminiSingle(messagesArray, "gemini-3.5-flash-lite");
+          }
+        }
         const gqModel = preferredModel || "openai/gpt-oss-120b";
-        setStatus("ok", `Single call: Groq (${gqModel})`);
+        setStatus("ok", `Small chat → Groq (${gqModel})`);
         return await callGroqSingle(messagesArray, gqModel);
       }
 
       if (preferredProvider === "gemini" && geminiAvailable) {
         try {
           const out = await callGeminiSingle(messagesArray, preferredModel);
-          setStatus("ok", `Single call: Gemini (${preferredModel})`);
+          setStatus("ok", `Gemini (${preferredModel})`);
           return out;
         } catch (err) {
-          if (state.groqKey) {
-            setStatus("warn", "Gemini cooldown → Single call: Groq");
-            return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
-          }
           if (state.openrouterKey) {
-            setStatus("warn", "Gemini cooldown → Single call: OpenRouter");
-            return await callOpenRouterSingle(messagesArray, "openrouter/free");
+            setStatus("warn", "Gemini cooldown → OpenRouter (1M free)");
+            return await callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free");
+          }
+          if (state.groqKey && totalChars <= GROQ_SAFE_CHAR_LIMIT) {
+            setStatus("warn", "Gemini cooldown → Groq");
+            return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
           }
           throw err;
         }
       }
 
-      if (state.groqKey && preferredProvider !== "openrouter") {
-        setStatus("ok", "Single call: Groq (Fast)");
-        return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
-      }
-
       if (state.openrouterKey) {
-        const orModel = preferredProvider === "openrouter" ? preferredModel : "openrouter/free";
-        setStatus("ok", "Single call: OpenRouter");
+        const orModel = preferredProvider === "openrouter" ? preferredModel : "nvidia/nemotron-3-ultra-550b-a55b:free";
+        setStatus("ok", `OpenRouter (${orModel})`);
         return await callOpenRouterSingle(messagesArray, orModel);
-      }
-
-      if (state.groqKey) {
-        setStatus("ok", "Single call: Groq (Fast)");
-        return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
       }
 
       if (geminiAvailable) {
         const gModel = preferredProvider === "gemini" ? preferredModel : "gemini-3.5-flash-lite";
         const out = await callGeminiSingle(messagesArray, gModel);
-        setStatus("ok", `Single call: Gemini (${gModel})`);
+        setStatus("ok", `Gemini (${gModel})`);
         return out;
+      }
+
+      if (state.groqKey) {
+        setStatus("ok", "Groq (trimmed)");
+        return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
       }
 
       throw new Error("No available API key or active provider.");
@@ -2886,67 +2923,51 @@ Rules:
       const provider = document.getElementById("provider").value;
       const model = document.getElementById("model").value;
       const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
+      const totalChars = estimateTotalChars(messagesArray);
+      const hasMedia = hasBinaryAttachment(messagesArray);
 
+      // Manual overrides
       if (provider === "groq") {
         return await runSingleCall(messagesArray, "groq", model);
       }
-
-      if (hasLargeOrVideo || provider === "openrouter" || !isDeepTask) {
-        const targetProvider = provider === "gemini" ? "gemini" : (provider === "smart" && state.groqKey ? "groq" : "openrouter");
-        const targetModel = provider === "smart" ? (state.groqKey ? "openai/gpt-oss-120b" : "openrouter/free") : model;
-        return await runSingleCall(messagesArray, targetProvider, targetModel);
+      if (provider === "openrouter") {
+        return await runSingleCall(messagesArray, "openrouter", model);
       }
-
       if (provider === "gemini") {
         return await runSingleCall(messagesArray, "gemini", model);
       }
 
-      if (!geminiAvailable && !state.openrouterKey && state.groqKey) {
+      // SMART MODE: Small → Groq | PDF/Image/General → Gemini | Large text/adverts/backup → OpenRouter
+      if (hasMedia && geminiAvailable) {
+        return await runSingleCall(messagesArray, "gemini", "gemini-3.5-flash-lite");
+      }
+
+      if (hasLargeOrVideo || totalChars > GROQ_SAFE_CHAR_LIMIT) {
+        if (state.openrouterKey) {
+          return await runSingleCall(messagesArray, "openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free");
+        }
+        if (geminiAvailable) {
+          return await runSingleCall(messagesArray, "gemini", "gemini-3.5-flash-lite");
+        }
+      }
+
+      if (!isDeepTask && totalChars <= GROQ_SAFE_CHAR_LIMIT && state.groqKey) {
         return await runSingleCall(messagesArray, "groq", "openai/gpt-oss-120b");
       }
 
-      if (!geminiAvailable || !state.openrouterKey) {
-        return await runSingleCall(messagesArray, geminiAvailable ? "gemini" : (state.groqKey ? "groq" : "openrouter"), "openrouter/free");
+      if (geminiAvailable) {
+        return await runSingleCall(messagesArray, "gemini", "gemini-3.5-flash-lite");
       }
 
-      const [gRes, oRes] = await Promise.allSettled([
-        callGeminiSingle(messagesArray, "gemini-3.5-flash-lite"),
-        state.groqKey
-          ? callGroqSingle(messagesArray, "openai/gpt-oss-120b")
-          : callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free")
-      ]);
-
-      const gText = gRes.status === "fulfilled" ? gRes.value : null;
-      const oText = oRes.status === "fulfilled" ? oRes.value : null;
-
-      if (gText && !oText) {
-        setStatus("ok", "Deep analysis: Gemini");
-        return gText;
-      }
-      if (oText && !gText) {
-        setStatus("warn", isGeminiInCooldown() ? "Gemini cooldown → Backup" : (state.groqKey ? "Deep analysis: Groq" : "Deep analysis: OpenRouter"));
-        return oText;
-      }
-      if (!gText && !oText) {
-        throw new Error(oRes.reason?.message || gRes.reason?.message || "Both providers failed.");
+      if (state.openrouterKey) {
+        return await runSingleCall(messagesArray, "openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free");
       }
 
-      const latestUserQ = messagesArray[messagesArray.length - 1]?.content || "(See attached files)";
-      const synthesisPrompt = [
-        {
-          role: "user",
-          content: `User Prompt:\n${latestUserQ}\n\n--- Candidate A ---\n${gText}\n\n--- Candidate B ---\n${oText}\n\nCross-check both candidates for accuracy, academic/career rigor, and depth. Produce ONE cohesive, natural response for ${state.name} grounded strictly in ${state.name}'s profile, attached file text, and memory. Never guess or pull external people's profiles, and never reference drafts or internal routing.`
-        }
-      ];
-
-      try {
-        const synthesized = await callOpenRouterSingle(synthesisPrompt, "openrouter/free");
-        setStatus("ok", state.groqKey ? "Cross-checked: Gemini + Groq" : "Cross-checked: Gemini + OpenRouter");
-        return synthesized;
-      } catch (e) {
-        setStatus("ok", "Deep analysis: Gemini");
-        return gText;
+      if (state.groqKey) {
+        return await runSingleCall(messagesArray, "groq", "openai/gpt-oss-120b");
       }
+
+      throw new Error("No available API key or active provider.");
     }
 
     async function sendMessage() {
@@ -2979,7 +3000,7 @@ Rules:
       btn.disabled = true;
       const hasLargeOrVideo = attachmentsForMsg.some(a => a.largeFile || a.kind === "video");
       const isDeepTask = needsDeepCrossCheck(autoAdvertPrompt, attachmentsForMsg);
-      const thinking = addBubble("assistant", isDeepTask && !hasLargeOrVideo ? "_Cross-checking analysis..._" : "_Thinking..._");
+      const thinking = addBubble("assistant", "_Thinking..._");
 
       try {
         const reply = await callLLM(state.history, hasLargeOrVideo, isDeepTask);
@@ -3018,14 +3039,14 @@ Rules:
         ];
 
         let updated = "";
-        if (state.groqKey) {
+        if (state.openrouterKey) {
           try {
-            updated = await callGroqSingle(distillPrompt, "openai/gpt-oss-120b");
+            updated = await callOpenRouterSingle(distillPrompt, "nvidia/nemotron-3-ultra-550b-a55b:free");
           } catch (e) {
             if (state.geminiKey && !isGeminiInCooldown()) {
               updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite");
-            } else if (state.openrouterKey) {
-              updated = await callOpenRouterSingle(distillPrompt, "openrouter/free");
+            } else if (state.groqKey) {
+              updated = await callGroqSingle(distillPrompt, "openai/gpt-oss-120b");
             } else {
               throw e;
             }
@@ -3034,14 +3055,14 @@ Rules:
           try {
             updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite");
           } catch (e) {
-            if (state.openrouterKey) {
-              updated = await callOpenRouterSingle(distillPrompt, "openrouter/free");
+            if (state.groqKey) {
+              updated = await callGroqSingle(distillPrompt, "openai/gpt-oss-120b");
             } else {
               throw e;
             }
           }
-        } else if (state.openrouterKey) {
-          updated = await callOpenRouterSingle(distillPrompt, "openrouter/free");
+        } else if (state.groqKey) {
+          updated = await callGroqSingle(distillPrompt, "openai/gpt-oss-120b");
         } else {
           throw new Error("No active model key available for memory synthesis.");
         }
