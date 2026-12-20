@@ -22,6 +22,7 @@
       --red: #f85149;
       --user-bubble-bg: #1f3a60;
       --user-bubble-border: #2f5891;
+      --selected-bg: rgba(47, 129, 247, 0.16);
     }
     body.normal-mode {
       --bg: #f6f8fa;
@@ -38,6 +39,7 @@
       --red: #cf222e;
       --user-bubble-bg: #ddf4ff;
       --user-bubble-border: #54aeff;
+      --selected-bg: rgba(9, 105, 218, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -74,26 +76,13 @@
       gap: 12px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.25);
     }
-    #login-card h1 {
-      font-size: 1.45rem;
-      text-align: center;
-      letter-spacing: -0.4px;
-    }
-    #login-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-align: center;
-    }
-    .login-error {
-      font-size: 0.8rem;
-      color: var(--red);
-      min-height: 18px;
-      text-align: center;
-    }
+    #login-card h1 { font-size: 1.45rem; text-align: center; letter-spacing: -0.4px; }
+    #login-sub { font-size: 0.8rem; color: var(--muted); text-align: center; }
+    .login-error { font-size: 0.8rem; color: var(--red); min-height: 18px; text-align: center; }
 
     /* Sidebar */
     #sidebar {
-      width: 305px;
+      width: 310px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
@@ -102,14 +91,7 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 1.05rem;
-      gap: 8px;
-    }
+    .brand { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 1.05rem; gap: 8px; }
     .badge {
       font-size: 0.72rem;
       background: rgba(47,129,247,0.15);
@@ -136,13 +118,9 @@
     }
     button:hover { border-color: var(--accent-hover); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
     button.primary:hover { background: var(--accent-hover); }
+    button.danger { color: var(--red); border-color: rgba(248,81,73,0.45); }
     .toggle-row {
       display: flex;
       align-items: center;
@@ -162,7 +140,7 @@
       margin-top: 2px;
     }
 
-    /* 30-Day Chat History List */
+    /* Chat History List */
     #chat-list {
       flex: 1.1;
       min-height: 100px;
@@ -184,56 +162,18 @@
       border-radius: 6px;
       cursor: pointer;
       border: 1px solid transparent;
-      background: transparent;
-      transition: 0.12s;
     }
     .chat-item:hover { background: var(--surface-2); }
-    .chat-item.active {
-      background: rgba(47,129,247,0.14);
-      border-color: rgba(47,129,247,0.45);
-    }
-    .chat-meta {
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .chat-title {
-      font-size: 0.82rem;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .chat-ttl {
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
+    .chat-item.active { background: rgba(47,129,247,0.14); border-color: rgba(47,129,247,0.45); }
+    .chat-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .chat-title { font-size: 0.82rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-ttl { font-size: 0.7rem; color: var(--muted); }
     .chat-ttl.soon { color: var(--amber); font-weight: 600; }
     .chat-ttl.pinned { color: var(--accent-hover); font-weight: 600; }
-    .chat-actions {
-      display: flex;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-    .mini-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 2px 5px;
-      font-size: 0.74rem;
-      border-radius: 4px;
-    }
-    .mini-btn:hover {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
-    }
-    .mini-btn.active-pin {
-      color: var(--accent-hover);
-      border-color: rgba(88,166,255,0.4);
-    }
+    .chat-actions { display: flex; gap: 3px; flex-shrink: 0; }
+    .mini-btn { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 2px 5px; font-size: 0.74rem; border-radius: 4px; }
+    .mini-btn:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .mini-btn.active-pin { color: var(--accent-hover); border-color: rgba(88,166,255,0.4); }
     .mini-btn.del:hover { color: var(--red); }
 
     #memory-preview {
@@ -249,13 +189,7 @@
       white-space: pre-wrap;
       line-height: 1.4;
     }
-    .status {
-      font-size: 0.76rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .status { font-size: 0.76rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
     .dot.ok { background: var(--green); }
     .dot.warn { background: var(--amber); }
@@ -273,6 +207,22 @@
       background: var(--surface);
       flex-wrap: wrap;
     }
+
+    /* WhatsApp-style Top Selection Action Bar */
+    #selection-bar {
+      display: none;
+      padding: 10px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--accent);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #selection-bar.active { display: flex; }
+    .selection-left { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem; }
+    .selection-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     select, input, textarea {
       background: var(--bg);
       color: var(--text);
@@ -284,70 +234,72 @@
     }
     select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent-hover); }
     input:disabled { opacity: 0.45; cursor: not-allowed; }
-    #messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+
+    #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
     .msg {
+      position: relative;
       max-width: 840px;
-      padding: 14px 16px;
+      padding: 14px 16px 14px 42px;
       border-radius: 12px;
       line-height: 1.6;
       font-size: 0.95rem;
+      transition: background 0.12s, border-color 0.12s;
     }
-    .msg.user {
-      align-self: flex-end;
-      background: var(--user-bubble-bg);
-      border: 1px solid var(--user-bubble-border);
+    .msg.user { align-self: flex-end; background: var(--user-bubble-bg); border: 1px solid var(--user-bubble-border); }
+    .msg.assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
+    .msg.selected {
+      background: var(--selected-bg);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
     }
-    .msg.assistant {
-      align-self: flex-start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-    .msg-tools {
-      display: flex;
-      justify-content: flex-end;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(139,148,158,0.18);
-    }
-    .copy-clean-btn {
-      font-size: 0.74rem;
-      padding: 3px 8px;
+
+    /* Top-left WhatsApp-style tick checkbox */
+    .msg-tick {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 22px;
+      height: 22px;
       border-radius: 6px;
+      border: 1.5px solid var(--muted);
       background: var(--bg);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.65;
+    }
+    .msg:hover .msg-tick,
+    .msg.selected .msg-tick,
+    body.selecting .msg-tick {
+      opacity: 1;
+    }
+    .msg.selected .msg-tick {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .reply-quote {
+      font-size: 0.78rem;
       color: var(--muted);
+      background: rgba(139, 148, 158, 0.14);
+      border-left: 3px solid var(--accent);
+      padding: 5px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .copy-clean-btn:hover { color: var(--text); }
-    .msg pre {
-      background: var(--bg);
-      padding: 10px;
-      border-radius: 8px;
-      overflow-x: auto;
-      margin: 8px 0;
-      border: 1px solid var(--border);
-    }
+    .msg pre { background: var(--bg); padding: 10px; border-radius: 8px; overflow-x: auto; margin: 8px 0; border: 1px solid var(--border); }
     .msg code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
     .msg p + p { margin-top: 8px; }
     .msg ul, .msg ol { margin: 8px 0 8px 20px; }
-    .msg-attachments {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .msg-attachments img {
-      max-width: 240px;
-      max-height: 180px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
+    .msg-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .msg-attachments img { max-width: 240px; max-height: 180px; border-radius: 8px; border: 1px solid var(--border); }
     .file-pill {
       display: inline-flex;
       align-items: center;
@@ -360,19 +312,28 @@
       color: var(--text);
     }
 
-    /* Composer & Attachment Staging */
-    #composer-wrap {
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-    }
-    #staged-files {
+    /* Composer, Reply Bar & Attachment Staging */
+    #composer-wrap { border-top: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }
+    #reply-bar {
       display: none;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 18px 0;
+      padding: 8px 18px 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
     }
+    #reply-preview {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    #staged-files { display: none; flex-wrap: wrap; gap: 8px; padding: 10px 18px 0; }
     .staged-chip {
       display: inline-flex;
       align-items: center;
@@ -383,33 +344,11 @@
       padding: 5px 10px;
       font-size: 0.8rem;
     }
-    .staged-chip img {
-      width: 28px;
-      height: 28px;
-      object-fit: cover;
-      border-radius: 4px;
-    }
-    .remove-chip {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 0 2px;
-      font-size: 0.9rem;
-      line-height: 1;
-    }
+    .remove-chip { background: transparent; border: none; color: var(--muted); padding: 0 2px; font-size: 0.9rem; line-height: 1; }
     .remove-chip:hover { color: var(--red); }
 
-    #composer {
-      padding: 12px 18px;
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-    }
-    #attach-btn {
-      padding: 10px 12px;
-      font-size: 1rem;
-      line-height: 1;
-    }
+    #composer { padding: 12px 18px; display: flex; gap: 10px; align-items: flex-end; }
+    #attach-btn { padding: 10px 12px; font-size: 1rem; line-height: 1; }
     #prompt { flex: 1; resize: none; min-height: 46px; max-height: 180px; }
 
     /* Modals */
@@ -441,218 +380,22 @@
     #switch-backdrop { z-index: 80; }
     #switch-box { max-width: 390px; }
     #expiry-backdrop { z-index: 90; }
-    #expiry-box {
-      max-width: 440px;
-      border-color: var(--amber);
-    }
+    #expiry-box { max-width: 440px; border-color: var(--amber); }
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; color: var(--muted); }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 145px; }
-
-    /* Dual-Track Jobs & PhD Hub */
-    .hub-greeting {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-      line-height: 1.45;
-      color: var(--text);
-    }
-    .tab-bar {
-      display: flex;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      flex: 1;
-      min-width: 140px;
-      font-weight: 600;
-      background: var(--bg);
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .track-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .track-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-    }
-    .preset-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .preset-btn {
-      font-size: 0.76rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: var(--surface);
-    }
-    .job-results {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 330px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .job-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .job-card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .job-card-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--text);
-    }
-    .match-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .match-high {
-      background: rgba(63,185,80,0.16);
-      color: var(--green);
-      border: 1px solid rgba(63,185,80,0.4);
-    }
-    .match-mid {
-      background: rgba(210,153,34,0.16);
-      color: var(--amber);
-      border: 1px solid rgba(210,153,34,0.4);
-    }
-    .job-card-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .salary-pill {
-      display: inline-block;
-      background: rgba(63,185,80,0.14);
-      color: var(--green);
-      border: 1px solid rgba(63,185,80,0.35);
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .visa-tag {
-      display: inline-block;
-      background: rgba(47,129,247,0.12);
-      color: var(--accent-hover);
-      border: 1px solid rgba(47,129,247,0.3);
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-    }
-    .job-fit-note {
-      font-size: 0.82rem;
-      color: var(--text);
-      background: var(--surface);
-      border-left: 3px solid var(--accent);
-      padding: 6px 9px;
-      border-radius: 6px;
-      line-height: 1.4;
-    }
-    .job-card-snippet {
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-    .job-card-actions {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-      align-items: center;
-    }
-    .funnel-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 4px;
-    }
-    .portal-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 8px;
-    }
-    .portal-link {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      text-decoration: none;
-      color: var(--text);
-      transition: 0.15s;
-    }
-    .portal-link:hover {
-      border-color: var(--accent-hover);
-    }
-    .portal-link strong {
-      font-size: 0.84rem;
-      color: var(--accent-hover);
-    }
-    .portal-link span {
-      font-size: 0.75rem;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-    @media (max-width: 760px) {
-      #sidebar { display: none; }
-    }
+    .job-results { display: flex; flex-direction: column; gap: 10px; max-height: 330px; overflow-y: auto; }
+    .job-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    @media (max-width: 760px) { #sidebar { display: none; } }
   </style>
 </head>
 <body>
-  <!-- Main Login Gate (Username + Numeric PIN only; no public self-reset) -->
   <div id="login-screen">
     <div id="login-card">
       <h1>Hail Mary</h1>
       <p id="login-sub">Sign in with username and number code</p>
-      <div class="field">
-        <label>Username</label>
-        <input type="text" id="login-user" autocomplete="username" placeholder="erik or alee" onkeydown="handleLoginKey(event)" />
-      </div>
-      <div class="field">
-        <label>Number Code</label>
-        <input type="password" id="login-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="4+ digits" onkeydown="handleLoginKey(event)" />
-      </div>
+      <div class="field"><label>Username</label><input type="text" id="login-user" autocomplete="username" placeholder="erik or alee" onkeydown="handleLoginKey(event)" /></div>
+      <div class="field"><label>Number Code</label><input type="password" id="login-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="4+ digits" onkeydown="handleLoginKey(event)" /></div>
       <div id="login-error" class="login-error"></div>
       <button class="primary" onclick="submitLogin()">Unlock</button>
     </div>
@@ -668,32 +411,18 @@
       <button style="flex:1;" onclick="openSwitchProfile()">🔀 Switch</button>
       <button class="primary" style="flex:1.2;" onclick="newChat()">+ Chat</button>
     </div>
-    <button onclick="openJobFinder()">💼 Jobs, Ocean & PhD Hub</button>
+    <div style="display:flex; gap:6px;">
+      <button style="flex:1.4;" onclick="openJobFinder()">💼 Jobs, Ocean & PhD</button>
+      <button style="flex:1;" onclick="purgeLargeChats()">🧹 Trim Large</button>
+    </div>
     <button onclick="openSettings()">⚙️ Profile Keys & Persona</button>
-    <div class="toggle-row" title="Saves when files are attached or when you say 'keep in mind' / 'save this'">
-      <span>Smart Auto-Save</span>
-      <input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" />
-    </div>
-    <div class="toggle-row" title="Keeps 30-day default retention while optionally backing up chats to your private GitHub repo">
-      <span>GitHub Chat Backup</span>
-      <input type="checkbox" id="chat-backup-toggle" onchange="toggleChatBackup()" />
-    </div>
-
-    <div class="section-label">
-      <span>Recent Chats (30d / Pin)</span>
-      <span id="chat-count">0</span>
-    </div>
+    <div class="toggle-row"><span>Smart Auto-Save</span><input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" /></div>
+    <div class="toggle-row"><span>GitHub Chat Backup</span><input type="checkbox" id="chat-backup-toggle" onchange="toggleChatBackup()" /></div>
+    <div class="section-label"><span>Recent Chats (30d / Pin)</span><span id="chat-count">0</span></div>
     <div id="chat-list"></div>
-
-    <div class="section-label">
-      <span>Memory (<span id="mem-filename">memory-erik.md</span>)</span>
-    </div>
+    <div class="section-label"><span>Memory (<span id="mem-filename">memory-erik.md</span>)</span></div>
     <div id="memory-preview">No memory loaded yet.</div>
-
-    <div class="status">
-      <span id="sync-dot" class="dot"></span>
-      <span id="sync-text">Not connected</span>
-    </div>
+    <div class="status"><span id="sync-dot" class="dot"></span><span id="sync-text">Not connected</span></div>
   </aside>
 
   <main id="main">
@@ -708,228 +437,69 @@
         <select id="model"></select>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button onclick="openJobFinder()" title="Good-Salary Jobs + Ocean, GIS, International Law & PhD Applications">💼 Jobs & PhDs</button>
-        <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="Switch between Normal (Light) and Dark mode">☀️ Normal</button>
-        <button onclick="openSwitchProfile()" title="Switch profile">🔀 Switch</button>
-        <button onclick="distillMemory(false)" title="Save & organize notes right now">🧠 Save Now</button>
+        <button onclick="openJobFinder()">💼 Jobs & PhDs</button>
+        <button id="theme-toggle-btn" onclick="toggleThemeMode()">☀️ Normal</button>
+        <button onclick="openSwitchProfile()">🔀 Switch</button>
+        <button onclick="distillMemory(false)">🧠 Save Now</button>
         <button onclick="openSettings()">⚙️</button>
       </div>
     </header>
 
+    <!-- WhatsApp-style Top Selection Bar -->
+    <div id="selection-bar">
+      <div class="selection-left">
+        <button type="button" onclick="clearSelection()" title="Cancel selection">✕</button>
+        <span id="selection-count">0 selected</span>
+      </div>
+      <div class="selection-actions">
+        <button type="button" id="sel-reply-btn" onclick="replyToSelected()">↩ Reply</button>
+        <button type="button" onclick="copySelected()">📋 Copy</button>
+        <button type="button" class="danger" onclick="deleteSelected()">🗑️ Delete</button>
+      </div>
+    </div>
+
     <div id="messages"></div>
 
     <div id="composer-wrap">
+      <div id="reply-bar">
+        <div id="reply-preview"></div>
+        <button type="button" onclick="clearReplyTarget()" style="padding:3px 8px;">✕</button>
+      </div>
       <div id="staged-files"></div>
       <div id="composer">
         <input type="file" id="file-input" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.md,.csv,.json,.py,.r,.tex,.html,.xml,.log,.yaml,.yml" style="display:none;" onchange="handleFileSelect(event)" />
-        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()" title="Attach CV, PDF, Word doc, video, screenshot, or text file">📎</button>
-        <textarea id="prompt" rows="2" placeholder="Ask anything, paste a job/PhD advert to check fit, attach CV/PDF/video/images, or say 'keep in mind...' to save..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
+        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()">📎</button>
+        <textarea id="prompt" rows="2" placeholder="Ask anything, tick messages above to reply/copy/delete, or attach files..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
         <button class="primary" id="send-btn" onclick="sendMessage()">Send</button>
       </div>
     </div>
   </main>
 
-  <!-- Dual-Track Jobs, Ocean & PhD Hub Modal -->
+  <!-- Jobs Hub Modal -->
   <div id="jobs-backdrop" class="backdrop">
     <div id="jobs-box" class="modal-box">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3 style="font-size:1.08rem;">💼 Jobs, Ocean & PhD Hub (<span id="jobs-profile-label">Kishore Clement</span>)</h3>
-        <button onclick="closeJobFinder()" style="padding:4px 9px;">✕</button>
+        <h3>💼 Jobs, Ocean & PhD Hub (<span id="jobs-profile-label">Kishore Clement</span>)</h3>
+        <button onclick="closeJobFinder()">✕</button>
       </div>
-
-      <div id="hub-greeting" class="hub-greeting"></div>
-
-      <div class="tab-bar">
-        <button id="tab-btn-search" class="tab-btn active" onclick="switchJobTab('search')">🔍 Smart Match (50%+ Top 10s)</button>
-        <button id="tab-btn-shortlist" class="tab-btn" onclick="switchJobTab('shortlist')">⭐ Shortlist (<span id="shortlist-count">0</span>)</button>
-        <button id="tab-btn-portals" class="tab-btn" onclick="switchJobTab('portals')">🎓 PhD, Ocean & Public Boards</button>
-        <button id="tab-btn-paste" class="tab-btn" onclick="switchJobTab('paste')">📝 Apply / Proposal Support</button>
+      <div class="row">
+        <div class="field"><label>Country</label><select id="job-country"><option value="gb" selected>🇬🇧 UK</option><option value="au">🇦🇺 Australia</option><option value="nz">🇳🇿 NZ</option><option value="de">🇩🇪 Germany</option></select></div>
+        <div class="field"><label>Keywords</label><input type="text" id="job-query" value="Support Worker" /></div>
+        <div class="field"><label>City</label><input type="text" id="job-where" value="Bradford" /></div>
       </div>
-
-      <!-- Tab 1: Smart Match Search (Top 10 -> Next 10 -> Next 10, 50%+ cutoff) -->
-      <div id="job-tab-search" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="row">
-          <div class="track-group">
-            <div class="track-title">Track 1: Good-Salary Jobs & Bridge Roles</div>
-            <div class="preset-row">
-              <button class="preset-btn" onclick="applySearchPreset('support_high')">💷 Senior / Complex Support</button>
-              <button class="preset-btn" onclick="applySearchPreset('healthcare_nhs')">🏥 Healthcare / NHS / Care Lead</button>
-              <button class="preset-btn" onclick="applySearchPreset('bridge_role')">🌉 Stepping-Stone Bridge</button>
-              <button class="preset-btn" onclick="applySearchPreset('marine_ops')">⚓ Marine / Port / Env Ops</button>
-            </div>
-          </div>
-          <div class="track-group">
-            <div class="track-title">Track 2: Ocean, GIS, Law & PhDs</div>
-            <div class="preset-row">
-              <button class="preset-btn" onclick="applySearchPreset('oceanography')">🌊 Oceanography & Marine</button>
-              <button class="preset-btn" onclick="applySearchPreset('gis')">🗺️ Geography & GIS</button>
-              <button class="preset-btn" onclick="applySearchPreset('law')">⚖️ International / Maritime Law</button>
-              <button class="preset-btn" onclick="applySearchPreset('phd')">🎓 PhD / Research Fellow</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label>Country</label>
-            <select id="job-country" onchange="onJobCountryChange()">
-              <option value="gb" selected>🇬🇧 United Kingdom (GBP £)</option>
-              <option value="au">🇦🇺 Australia (AUD $)</option>
-              <option value="nz">🇳🇿 New Zealand (NZD $)</option>
-              <option value="de">🇩🇪 Germany (EUR €)</option>
-              <option value="nl">🇳🇱 Netherlands (EUR €)</option>
-              <option value="ch">🇨🇭 Switzerland (CHF )</option>
-              <option value="fr">🇫🇷 France (EUR €)</option>
-              <option value="at">🇦🇹 Austria (EUR €)</option>
-              <option value="be">🇧🇪 Belgium (EUR €)</option>
-              <option value="es">🇪🇸 Spain (EUR €)</option>
-              <option value="it">🇮🇹 Italy (EUR €)</option>
-              <option value="pl">🇵🇱 Poland (PLN )</option>
-              <option value="ca">🇨🇦 Canada (CAD $)</option>
-              <option value="us">🇺🇸 United States (USD $)</option>
-              <option value="sg">🇸🇬 Singapore (SGD $)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Keywords (matches any word)</label>
-            <input type="text" id="job-query" value="Support Worker" placeholder="e.g. Support Worker, oceanography, GIS, marine" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
-          </div>
-          <div class="field">
-            <label>City / Region (Blank = All)</label>
-            <input type="text" id="job-where" value="Gateshead" placeholder="e.g. Gateshead or leave blank" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label>Minimum Annual Salary (Optional)</label>
-            <input type="number" id="job-min-salary" placeholder="e.g. 28000" min="0" step="1000" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
-          </div>
-          <div class="field">
-            <label>Primary Ranking Priority</label>
-            <select id="job-sort">
-              <option value="relevance" selected>Best Profile Match First</option>
-              <option value="salary">Highest Salary First</option>
-              <option value="date">Most Recent First</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-          <button onclick="openSettings(); closeJobFinder();" style="font-size:0.78rem;">🔑 Set Adzuna API Keys</button>
-          <button class="primary" id="adzuna-search-btn" onclick="searchAdzunaJobs()">Find Top 10 Matches (50%+)</button>
-        </div>
-        <div id="adzuna-status" style="font-size:0.8rem; color:var(--muted);"></div>
-        <div id="adzuna-results" class="job-results"></div>
-        <div id="funnel-footer" class="funnel-footer"></div>
-      </div>
-
-      <!-- Tab 2: Saved Shortlist -->
-      <div id="job-tab-shortlist" style="display:none; flex-direction:column; gap:10px;">
-        <p style="font-size:0.8rem; color:var(--muted);">
-          Saved options stay in your profile memory so you and Aleesha Albert can compare roles, check household/stipend math, and prepare applications without losing track.
-        </p>
-        <div id="shortlist-results" class="job-results"></div>
-      </div>
-
-      <!-- Tab 3: Specialist Academic, PhD, Marine & Public Sector Boards -->
-      <div id="job-tab-portals" style="display:none; flex-direction:column; gap:10px;">
-        <p style="font-size:0.8rem; color:var(--muted);">
-          Browse <strong>funded PhDs, university ocean/marine/GIS posts, and direct UK NHS / Civil Service roles</strong>. Copy any listing and paste it straight into your normal chat box or <strong>📝 Apply / Proposal Support</strong>.
-        </p>
-        <div class="portal-grid">
-          <a class="portal-link" href="https://www.findaphd.com/phds/?Keywords=marine+ocean+gis+law" target="_blank" rel="noopener">
-            <strong>FindAPhD (UK, EU, AU, NZ) ↗</strong>
-            <span>Funded NERC/UKRI PhDs, oceanography, marine spatial planning, BBNJ & ocean governance.</span>
-          </a>
-          <a class="portal-link" href="https://www.jobs.ac.uk/search/?keywords=oceanography+marine+gis+international+law" target="_blank" rel="noopener">
-            <strong>Jobs.ac.uk (Academic & PhD) ↗</strong>
-            <span>University research associates, funded PhD studentships, marine science & law school roles.</span>
-          </a>
-          <a class="portal-link" href="https://euraxess.ec.europa.eu/jobs/search?keywords=marine+oceanography+international+law" target="_blank" rel="noopener">
-            <strong>EURAXESS (Europe) ↗</strong>
-            <span>Funded European PhDs, Marie Skłodowska-Curie (MSCA) fellowships, ocean & international law.</span>
-          </a>
-          <a class="portal-link" href="https://www.eurosciencejobs.com/jobs/oceanography_and_hydrology" target="_blank" rel="noopener">
-            <strong>EuroScienceJobs (Oceanography) ↗</strong>
-            <span>GEOMAR, Utrecht, British Antarctic Survey, Mercator Ocean & marine hydrology roles.</span>
-          </a>
-          <a class="portal-link" href="https://www.egu.eu/jobs/" target="_blank" rel="noopener">
-            <strong>EGU Jobs (Geosciences & Ocean) ↗</strong>
-            <span>Physical oceanography, climate, GIS, and Earth Sciences NZ / European research projects.</span>
-          </a>
-          <a class="portal-link" href="http://www.earthworks-jobs.com/oceanogr.htm" target="_blank" rel="noopener">
-            <strong>Earthworks-Jobs (Oceanography) ↗</strong>
-            <span>Global marine, coastal, hydrographic, GIS, and polar research positions.</span>
-          </a>
-          <a class="portal-link" href="https://www.jobs.nhs.uk/" target="_blank" rel="noopener">
-            <strong>NHS Jobs (Direct UK Healthcare) ↗</strong>
-            <span>Direct NHS Band 3–6 healthcare, support, and clinical research assistant roles.</span>
-          </a>
-          <a class="portal-link" href="https://www.seek.com.au/marine-oceanography-gis-jobs" target="_blank" rel="noopener">
-            <strong>Seek Australia & NZ ↗</strong>
-            <span>CSIRO, AIMS, NIWA / Earth Sciences NZ, marine, GIS, and healthcare roles in AU & NZ.</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Tab 4: Paste Any Job, Research Role, or PhD Advert for Full Application Support -->
-      <div id="job-tab-paste" style="display:none; flex-direction:column; gap:10px;">
-        <p style="font-size:0.8rem; color:var(--muted);">
-          Paste any <strong>high-salary job advert, ocean/GIS/law research role, or PhD studentship</strong> below—or paste it straight into your normal chat box—for eligibility/visa checks, tailored CVs & cover letters, or PhD proposals & supervisor outreach.
-        </p>
-        <div class="row">
-          <div class="field">
-            <label>Job / PhD Project Title</label>
-            <input type="text" id="paste-job-title" placeholder="e.g. Senior Support Worker / Marine GIS Analyst / PhD Ocean Governance" />
-          </div>
-          <div class="field">
-            <label>Employer / University / Country</label>
-            <input type="text" id="paste-job-org" placeholder="e.g. NHS Gateshead / University of Southampton / CSIRO" />
-          </div>
-        </div>
-        <div class="field">
-          <label>Full Advert Description, Salary/Funding & Entry Requirements</label>
-          <textarea id="paste-job-text" rows="7" placeholder="Paste the full job or PhD advert, duties, essential criteria, salary/stipend, and visa/sponsorship notes..."></textarea>
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-          <button onclick="runPastedJobAction('eligibility')">✅ Check Fit, Pay & Visa</button>
-          <button onclick="runPastedJobAction('proposal')">🔬 PhD Proposal & Supervisor Email</button>
-          <button class="primary" onclick="runPastedJobAction('tailor')">✨ Prepare My Application</button>
-        </div>
-      </div>
+      <button class="primary" onclick="searchAdzunaJobs()">Search (50%+ Match)</button>
+      <div id="adzuna-status" style="font-size:0.8rem; color:var(--muted);"></div>
+      <div id="adzuna-results" class="job-results"></div>
     </div>
   </div>
 
   <!-- Switch Profile Modal -->
   <div id="switch-backdrop" class="backdrop">
     <div id="switch-box" class="modal-box">
-      <h3 style="font-size:1.05rem;">🔀 Switch Profile</h3>
-      <p id="switch-hint" style="font-size:0.8rem; color:var(--muted);">Keep session unlocked switches directly without asking for a code.</p>
-      <div class="field">
-        <label>Target Profile</label>
-        <select id="switch-target" onchange="syncSwitchPinLabels()">
-          <option value="erik">Kishore Clement (Code 1)</option>
-          <option value="alee">Aleesha Albert (Code 2)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label id="switch-pin-1-label">Kishore Clement Number Code (Code 1)</label>
-        <input type="password" id="switch-pin-1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Not needed when session unlocked" onkeydown="handleSwitchKey(event)" />
-      </div>
-      <div class="field">
-        <label id="switch-pin-2-label">Aleesha Albert Number Code (Code 2)</label>
-        <input type="password" id="switch-pin-2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Not needed when session unlocked" onkeydown="handleSwitchKey(event)" />
-      </div>
-      <div class="field">
-        <label>Extra Switch Option (Below Second Code)</label>
-        <select id="switch-extra-mode" onchange="syncSwitchPinLabels()">
-          <option value="unlocked">Keep session unlocked after switching</option>
-          <option value="require_code">Require opposite person's code to switch</option>
-        </select>
-      </div>
+      <h3>🔀 Switch Profile</h3>
+      <div class="field"><label>Target</label><select id="switch-target"><option value="erik">Kishore Clement</option><option value="alee">Aleesha Albert</option></select></div>
       <div id="switch-error" class="login-error"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button onclick="closeSwitchProfile()">Cancel</button>
         <button class="primary" onclick="confirmSwitchProfile()">Switch Now</button>
       </div>
@@ -939,75 +509,26 @@
   <!-- Settings Modal -->
   <div id="modal-backdrop" class="backdrop">
     <div id="modal" class="modal-box">
-      <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Stored inside your private memory file and synced on change. PIN changes require admin approval.</p>
-      <div class="field">
-        <label>Display Name</label>
-        <input type="text" id="cfg-name" autocomplete="off" />
-      </div>
-      <div class="field">
-        <label>Admin Approval & New Number Code (Admin only — leave blank to keep fixed)</label>
-        <input type="password" id="cfg-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="Admin: enter 4+ digit code" />
-      </div>
-      <div class="field">
-        <label>Google AI Studio API Key</label>
-        <input type="password" id="cfg-gemini" autocomplete="off" />
-      </div>
-      <div class="field">
-        <label>OpenRouter API Key</label>
-        <input type="password" id="cfg-openrouter" autocomplete="off" />
-      </div>
-      <div class="field">
-        <label>Groq API Key (Free Ultra-Fast)</label>
-        <input type="password" id="cfg-groq" autocomplete="off" placeholder="gsk_..." />
+      <h3 id="modal-title">Profile Configuration</h3>
+      <div class="field"><label>Display Name</label><input type="text" id="cfg-name" /></div>
+      <div class="field"><label>Admin New PIN</label><input type="password" id="cfg-pin" inputmode="numeric" /></div>
+      <div class="field"><label>Gemini API Key</label><input type="password" id="cfg-gemini" /></div>
+      <div class="field"><label>OpenRouter API Key</label><input type="password" id="cfg-openrouter" /></div>
+      <div class="field"><label>Groq API Key</label><input type="password" id="cfg-groq" /></div>
+      <div class="row">
+        <div class="field"><label>Adzuna App ID</label><input type="text" id="cfg-adzuna-id" /></div>
+        <div class="field"><label>Adzuna App Key</label><input type="password" id="cfg-adzuna-key" /></div>
       </div>
       <div class="row">
-        <div class="field">
-          <label>Adzuna App ID (UK, EU, AU, NZ & Global)</label>
-          <input type="text" id="cfg-adzuna-id" autocomplete="off" placeholder="Adzuna App ID" />
-        </div>
-        <div class="field">
-          <label>Adzuna App Key</label>
-          <input type="password" id="cfg-adzuna-key" autocomplete="off" placeholder="Adzuna App Key" />
-        </div>
+        <div class="field"><label>GitHub User</label><input type="text" id="cfg-gh-user" /></div>
+        <div class="field"><label>GitHub Repo</label><input type="text" id="cfg-gh-repo" /></div>
       </div>
-      <div class="row">
-        <div class="field">
-          <label>GitHub Username</label>
-          <input type="text" id="cfg-gh-user" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label>Private Memory Repo</label>
-          <input type="text" id="cfg-gh-repo" autocomplete="off" />
-        </div>
-      </div>
-      <div class="field">
-        <label>Memory File Path in Repo</label>
-        <input type="text" id="cfg-gh-file" autocomplete="off" />
-      </div>
-      <div class="field">
-        <label>GitHub Fine-Grained Token</label>
-        <input type="password" id="cfg-gh-token" autocomplete="off" />
-      </div>
-      <div class="field">
-        <label>Core Persona, Career & Research Goals</label>
-        <textarea id="cfg-persona" rows="3"></textarea>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+      <div class="field"><label>Memory File</label><input type="text" id="cfg-gh-file" /></div>
+      <div class="field"><label>GitHub Token</label><input type="password" id="cfg-gh-token" /></div>
+      <div class="field"><label>Persona</label><textarea id="cfg-persona" rows="3"></textarea></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button onclick="closeSettings()">Cancel</button>
         <button class="primary" onclick="saveSettings()">Save & Sync</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 30-Day Expiration Pop-Up Warning -->
-  <div id="expiry-backdrop" class="backdrop">
-    <div id="expiry-box" class="modal-box">
-      <h3 style="font-size:1.05rem; color:var(--amber);">⏳ Chat Expiration Notice</h3>
-      <p id="expiry-message" style="font-size:0.92rem; line-height:1.5; color:var(--text);"></p>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
-        <button style="color:var(--red); border-color:rgba(248,81,73,0.4);" onclick="confirmDeleteExpiring()">Delete Now</button>
-        <button class="primary" onclick="keepExpiringChat()">Keep It (Extend 30 Days)</button>
       </div>
     </div>
   </div>
@@ -1015,56 +536,22 @@
   <script>
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-    const GEMINI_COOLDOWN_MS = 10 * 60 * 1000;
+    const GROQ_SAFE_CHAR_LIMIT = 14000;
+    const LARGE_CHAT_THRESHOLD = 25000;
     const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
-    const GROQ_SAFE_CHAR_LIMIT = 14000; // ~3,500 tokens max, well under Groq's 8,000 TPM free limit
-    const MATCH_CUTOFF = 50;
-    const BATCH_SIZE = 10;
     const CONFIG_START = "<!-- HAIL_MARY_CONFIG_START -->";
     const CONFIG_END = "<!-- HAIL_MARY_CONFIG_END -->";
 
-    const COUNTRY_META = {
-      gb: { name: "United Kingdom", currency: "£" },
-      au: { name: "Australia", currency: "AUD $" },
-      nz: { name: "New Zealand", currency: "NZD $" },
-      de: { name: "Germany", currency: "€" },
-      nl: { name: "Netherlands", currency: "€" },
-      ch: { name: "Switzerland", currency: "CHF " },
-      fr: { name: "France", currency: "€" },
-      at: { name: "Austria", currency: "€" },
-      be: { name: "Belgium", currency: "€" },
-      es: { name: "Spain", currency: "€" },
-      it: { name: "Italy", currency: "€" },
-      pl: { name: "Poland", currency: "PLN " },
-      ca: { name: "Canada", currency: "CAD $" },
-      us: { name: "United States", currency: "USD $" },
-      sg: { name: "Singapore", currency: "SGD $" }
-    };
-
-    const SEARCH_PRESETS = {
-      support_high: { query: "Senior Support Worker Complex Care Team Leader", clearWhere: false },
-      healthcare_nhs: { query: "Healthcare Assistant Clinical Support NHS Coordinator", clearWhere: false },
-      bridge_role: { query: "Research Assistant Marine Technician GIS Officer Project Coordinator", clearWhere: true },
-      marine_ops: { query: "Marine Coastal Environmental Port Hydrographic", clearWhere: true },
-      oceanography: { query: "oceanography marine coastal hydrographic ocean", clearWhere: true },
-      gis: { query: "GIS spatial geography remote sensing geospatial", clearWhere: true },
-      law: { query: "international law maritime ocean governance environmental law", clearWhere: true },
-      phd: { query: "PhD studentship doctoral research fellow marine ocean GIS", clearWhere: true }
-    };
-
     const MODELS = {
-      smart: [
-        { id: "smart-default", name: "Auto: Small→Groq, PDF/Img→Gemini, Large→OpenRouter" }
-      ],
+      smart: [{ id: "smart-default", name: "Auto: Small→Groq, PDF/Img→Gemini, Large→OpenRouter" }],
       openrouter: [
         { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (1M Free)" },
         { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (262K Free)" },
-        { id: "openrouter/free", name: "OpenRouter Free Router (Auto)" }
+        { id: "openrouter/free", name: "OpenRouter Free Router" }
       ],
       groq: [
-        { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Free Fast Flagship)" },
-        { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (Ultra-Fast Free)" },
-        { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B (Free)" }
+        { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Free Fast)" },
+        { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (Ultra-Fast Free)" }
       ],
       gemini: [
         { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
@@ -1072,813 +559,80 @@
       ]
     };
 
-    const STRICT_IDENTITY_RULE = `
-STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, or web biographies for Kishore Clement or Aleesha Albert. Never guess, invent, or pull biographical details from training data about other people with similar names. Use ONLY facts explicitly written in the PERSISTENT MEMORY section below or shared in this chat or attached files. If a detail is not recorded yet, say "Not recorded in your memory yet" and ask the user to provide it.`;
-
-    const POLICY_AND_COACH_RULES = `
-Policy & Career Coaching Grounding (December 2026):
-- Kishore Clement and Aleesha Albert both work as support workers and pursue well-paid jobs (including beginner/entry-level healthcare data & informatics roles like Health Informatics Support Worker, Clinical Systems Support Officer, Data Quality/Admin Officer, Accredited Clinical Coder, and Junior Data Analyst) alongside higher studies, PhDs, and ocean/marine-related work (including geography/GIS and international/maritime law). Keep each user's profile, CV, visa/funding status, shortlist, and applications strictly separate.
-- When evaluating UK work or settlement options around December 2026 / January 2027: the UK Home Office laid Statement of Changes HC 791 on 10 December 2026 introducing Earned Settlement from 27 January 2027 (shifting standard Skilled Worker settlement from 5 to 10 years unless qualifying via £50,271+ salary as a one-off window within 28 days of completing 5 years, eligible RQF Level 6+ public service roles, or qualifying pre-12 May 2025 transitional care/worker rows requiring £25,000+ plus going rate and 12-month actual pay), while the Immigration Salary List is abolished from 1 January 2027 and replaced by a 28-classification schedule with transitional protections.
-- When evaluating UKRI PhD stipends for 2026/27 (from 1 October 2026): minimum stipend is £21,805/year (£23,805 with London weighting where offered), with minimum fee level £5,238 (UKRI covers up to home fee rates; international applicants may face extra fee gaps unless waived/covered).
-- Never mention PhDs or personal study plans in top header labels or outside the unlocked user's own workspace.
-- Write naturally, clearly, and supportively like a trusted personal advisor—highlighting transferable strengths, honest gaps, visa/household reality, and concrete next steps.` + STRICT_IDENTITY_RULE;
-
+    const STRICT_IDENTITY_RULE = "\nSTRICT IDENTITY RULE: Use ONLY facts in persistent memory, this chat, or attached files.";
     const PROFILE_DEFAULTS = {
-      erik: {
-        name: "Kishore Clement",
-        isAdmin: true,
-        file: "memory-erik.md",
-        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Kishore Clement (support worker seeking well-paid employment, beginner/entry-level healthcare data & informatics roles, stepping-stone roles, higher studies, PhD options, and ocean/geography/GIS/international-law opportunities). Keep Kishore Clement's records strictly separate from Aleesha Albert." + POLICY_AND_COACH_RULES,
-        starterMemory: "# Kishore Clement's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Fresh start: add your current CV, support worker experience, and ocean/GIS/law/PhD goals.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Fresh memory initialized for Kishore Clement.\n"
-      },
-      alee: {
-        name: "Aleesha Albert",
-        isAdmin: false,
-        file: "memory-alee.md",
-        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Aleesha Albert (support worker seeking well-paid employment, beginner/entry-level healthcare data & informatics roles, stepping-stone roles, higher studies, and ocean/marine-related research or career options). Keep Aleesha Albert's background, goals, CV, visa status, shortlist, and applications strictly separate from Kishore Clement." + POLICY_AND_COACH_RULES,
-        starterMemory: "# Aleesha Albert's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Fresh start: add your current CV, support worker experience, and career/higher-study/ocean goals.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Fresh memory initialized for Aleesha Albert.\n"
-      }
+      erik: { name: "Kishore Clement", isAdmin: true, file: "memory-erik.md", persona: "You are Hail Mary for Kishore Clement." + STRICT_IDENTITY_RULE, starterMemory: "# Kishore Clement's Memory\n" },
+      alee: { name: "Aleesha Albert", isAdmin: false, file: "memory-alee.md", persona: "You are Hail Mary for Aleesha Albert." + STRICT_IDENTITY_RULE, starterMemory: "# Aleesha Albert's Memory\n" }
     };
-
-    const MEMORY_DISTILL_INSTRUCTIONS = `You are updating this specific user's Persistent Memory Markdown document. Merge any new or updated facts from the conversation into the existing memory document without losing prior important records.
-
-Organize and maintain these clear Markdown sections:
-1. ## Visa, Funding & Right-to-Work Status (visa type, validity/dates, fee status, sponsorship/settlement notes, preferred countries)
-2. ## CV, Academic & Support Worker Background (degrees, ocean/GIS/law or subject specialties, support worker experience, certifications — preserve a comprehensive structured summary if a CV or LinkedIn PDF was uploaded)
-3. ## Active Applications, Shortlist & Deadlines (for each shortlisted or applied job, bridge role, beginner health data role, or PhD: Title, Employer/University, Country, Salary/Stipend, Deadline/Status, Match/Eligibility Fit, and Key Notes)
-4. ## Coursework, Research & Notes (ongoing assignments, research interests, preferences, deadlines, or key instructions)
-
-Rules:
-- Keep existing records intact unless superseded by newer corrections.
-- Never invent details or mix profiles.
-- Return ONLY the clean, updated Markdown document.`;
 
     let currentProfile = null;
     let state = {};
     let stagedAttachments = [];
-    let isDistilling = false;
-    let expiryQueue = [];
-    let activeExpirySession = null;
-    let scoredQualifyingJobs = [];
-    let visibleBatchCount = BATCH_SIZE;
-    let lastAdzunaCountry = "gb";
+    let selectedIndices = new Set();
+    let activeReply = null;
+
+    function pKeyFor(pid, k) { return `hm_${pid}_${k}`; }
+    function pKey(k) { return `hm_${currentProfile}_${k}`; }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function encodeB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+    function decodeB64(b64) { return decodeURIComponent(escape(atob(b64.replace(/\n/g, "")))); }
 
     function applyThemeMode(mode) {
-      const normalized = mode === "normal" ? "normal" : "dark";
-      document.body.classList.toggle("normal-mode", normalized === "normal");
-      const btn = document.getElementById("theme-toggle-btn");
-      if (btn) {
-        btn.textContent = normalized === "normal" ? "🌙 Dark" : "☀️ Normal";
-      }
-      if (currentProfile) {
-        state.themeMode = normalized;
-        localStorage.setItem(pKey("theme_mode"), normalized);
-      } else {
-        localStorage.setItem("hm_global_theme_mode", normalized);
-      }
+      const n = mode === "normal" ? "normal" : "dark";
+      document.body.classList.toggle("normal-mode", n === "normal");
+      document.getElementById("theme-toggle-btn").textContent = n === "normal" ? "🌙 Dark" : "☀️ Normal";
+      if (currentProfile) { state.themeMode = n; localStorage.setItem(pKey("theme_mode"), n); }
+      else localStorage.setItem("hm_global_theme_mode", n);
+    }
+    function toggleThemeMode() { applyThemeMode(document.body.classList.contains("normal-mode") ? "dark" : "normal"); }
+    function updateModelList() {
+      const p = document.getElementById("provider").value;
+      document.getElementById("model").innerHTML = MODELS[p].map(m => `<option value="${m.id}">${m.name}</option>`).join("");
     }
 
-    function toggleThemeMode() {
-      const isNormal = document.body.classList.contains("normal-mode");
-      applyThemeMode(isNormal ? "dark" : "normal");
-    }
-
-    function pKeyFor(profileId, k) {
-      return `hm_${profileId}_${k}`;
-    }
-
-    function pKey(k) {
-      return `hm_${currentProfile}_${k}`;
-    }
-
-    function resolveProfileId(rawUser) {
-      const u = (rawUser || "").trim().toLowerCase();
-      if (u === "erik" || u === "kishore" || u === "kishore clement") return "erik";
-      if (u === "alee" || u === "aleesha" || u === "aleesha albert") return "alee";
+    function resolveProfileId(raw) {
+      const u = (raw || "").trim().toLowerCase();
+      if (["erik", "kishore", "kishore clement"].includes(u)) return "erik";
+      if (["alee", "aleesha", "aleesha albert"].includes(u)) return "alee";
       return null;
     }
-
     async function hashPin(pin) {
-      const data = new TextEncoder().encode(pin);
-      const buf = await crypto.subtle.digest("SHA-256", data);
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
-
-    function setLoginError(msg) {
-      document.getElementById("login-error").textContent = msg || "";
-    }
-
-    function handleLoginKey(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        submitLogin();
-      }
-    }
-
-    /* Friendly Daily Brief in Chat */
-    function buildDailyBriefText() {
-      const mem = state.memory || "";
-      const focusMatch = mem.match(/## Visa, Funding & Right-to-Work Status\s*\n([\s\S]*?)(\n## |$)/);
-      const deadlineMatch = mem.match(/## Active Applications, Shortlist & Deadlines\s*\n([\s\S]*?)(\n## |$)/);
-
-      const firstBullet = (block) => {
-        if (!block) return "";
-        const line = block.split("\n").map(l => l.replace(/^[-*]\s*/, "").trim()).find(l => l && !l.toLowerCase().includes("not recorded yet"));
-        return line || "";
-      };
-
-      const visaOrFocus = firstBullet(focusMatch ? focusMatch[1] : "");
-      const trackerNote = firstBullet(deadlineMatch ? deadlineMatch[1] : "");
-      const shortlistCount = (state.shortlist || []).length;
-
-      const lines = [
-        `Hey **${state.name}**, good to see you.`,
-        visaOrFocus ? `• **Status & Focus:** ${visaOrFocus}` : `• **Status & Focus:** Add your visa/right-to-work details, target salary, or CV/LinkedIn PDF anytime so I can tailor your matches even sharper.`,
-        trackerNote ? `• **Applications & Shortlist (${shortlistCount} saved):** ${trackerNote}` : `• **Applications & Shortlist (${shortlistCount} saved):** No active deadlines logged yet—paste any job or PhD advert right here or open **💼 Jobs & PhDs** to run your **Top 10 (50%+ match)** batch.`
-      ];
-      return lines.join("\n\n");
-    }
-
-    /* Local Heuristic Scoring (50%+ Match Cutoff + Visa/Household Tag) */
-    function computeLocalJobMatch(job, queryText, countryCode) {
-      const meta = COUNTRY_META[countryCode] || COUNTRY_META.gb;
-      const title = (job.title || "").toLowerCase();
-      const desc = (job.description || "").replace(/<[^>]+>/g, " ").toLowerCase();
-      const combined = `${title} ${desc}`;
-      const memLower = (state.memory || "").toLowerCase();
-
-      const words = (queryText || "")
-        .toLowerCase()
-        .split(/\s+/)
-        .map(w => w.replace(/[^a-z0-9+#-]/g, ""))
-        .filter(w => w.length >= 3);
-
-      let score = 52;
-      const matchedTerms = [];
-      for (const w of words) {
-        if (title.includes(w)) {
-          score += 11;
-          matchedTerms.push(w);
-        } else if (desc.includes(w)) {
-          score += 5;
-          matchedTerms.push(w);
-        }
-      }
-
-      const domainBoosts = [
-        "support", "care", "health", "nhs", "informatics", "clinical", "coder", "data",
-        "marine", "ocean", "oceanography", "gis", "spatial", "geography", "environment",
-        "coastal", "hydrographic", "maritime", "international law", "phd", "research",
-        "coordinator", "analyst"
-      ];
-      for (const term of domainBoosts) {
-        if (combined.includes(term) && (memLower.includes(term) || queryText.toLowerCase().includes(term))) {
-          score += 4;
-        }
-      }
-
-      const salVal = Number(job.salary_min || job.salary_max || 0);
-      if (salVal > 0) score += 3;
-      if (countryCode === "gb" && salVal >= 30000) score += 4;
-      if (countryCode === "gb" && salVal >= 50271) score += 3;
-
-      score = Math.min(96, Math.max(32, Math.round(score)));
-
-      const isPhd = /\b(phd|doctoral|studentship|fellowship)\b/i.test(job.title || "");
-      let visaTag = `${meta.name} Listing`;
-      if (countryCode === "gb") {
-        if (isPhd) {
-          visaTag = "🎓 UKRI 26/27 Ref: £21,805+ stipend; check home/intl fees";
-        } else if (salVal >= 50271) {
-          visaTag = "💷 Clears £50,271 5-yr settlement threshold (check basic pay)";
-        } else if (salVal >= 25000 && /\b(care|support|health|nhs|nurse)\b/i.test(combined)) {
-          visaTag = "🏥 Check £25k+ health/care rules & sponsorship";
-        } else {
-          visaTag = "🛂 Check sponsor licence & 2027 settlement rules";
-        }
-      } else if (isPhd) {
-        visaTag = `🎓 ${meta.name} PhD / Stipend — verify living & fee terms`;
-      } else if (salVal > 0) {
-        visaTag = `💷 ${meta.currency}${Math.round(salVal).toLocaleString()} listed (${meta.name})`;
-      }
-
-      const whyFit = matchedTerms.length
-        ? `Matches keywords (${matchedTerms.slice(0, 4).join(", ")}) and fits your ${state.name} profile direction—review essential criteria and bridge any single niche skill with your transferable background.`
-        : `Relevant ${meta.name} listing in your search area—check role duties, pay, and visa/funding terms to see how your transferable experience bridges in.`;
-
-      return { score, visaTag, whyFit };
-    }
-
-    /* Dual-Track Jobs, Ocean & PhD Hub */
-    function openJobFinder() {
-      document.getElementById("jobs-profile-label").textContent = state.name || "User";
-      const mem = state.memory || "";
-      const hasCv = /## CV, Academic & Support Worker Background\s*\n(?!- Fresh start:)/i.test(mem);
-      document.getElementById("hub-greeting").innerHTML =
-        `Hi <strong>${escapeHtml(state.name)}</strong> — showing roles and PhD options that clear your <strong>50%+ match floor</strong> in batches of <strong>10</strong> (Top 10 → Next 10 → Next 10). ${
-          hasCv
-            ? "Using your saved CV & profile notes to rank fit and flag visa/pay details."
-            : "Tip: upload or paste your CV and visa/right-to-work status in chat anytime for even sharper match scores."
-        }`;
-      renderShortlist();
-      document.getElementById("jobs-backdrop").style.display = "flex";
-    }
-
-    function closeJobFinder() {
-      document.getElementById("jobs-backdrop").style.display = "none";
-    }
-
-    function switchJobTab(tab) {
-      document.getElementById("job-tab-search").style.display = tab === "search" ? "flex" : "none";
-      document.getElementById("job-tab-shortlist").style.display = tab === "shortlist" ? "flex" : "none";
-      document.getElementById("job-tab-portals").style.display = tab === "portals" ? "flex" : "none";
-      document.getElementById("job-tab-paste").style.display = tab === "paste" ? "flex" : "none";
-
-      document.getElementById("tab-btn-search").classList.toggle("active", tab === "search");
-      document.getElementById("tab-btn-shortlist").classList.toggle("active", tab === "shortlist");
-      document.getElementById("tab-btn-portals").classList.toggle("active", tab === "portals");
-      document.getElementById("tab-btn-paste").classList.toggle("active", tab === "paste");
-
-      if (tab === "shortlist") renderShortlist();
-    }
-
-    function applySearchPreset(key) {
-      const preset = SEARCH_PRESETS[key];
-      if (!preset) return;
-      document.getElementById("job-query").value = preset.query;
-      const whereInput = document.getElementById("job-where");
-      if (preset.clearWhere) {
-        whereInput.value = "";
-      } else if (document.getElementById("job-country").value === "gb" && !whereInput.value.trim()) {
-        whereInput.value = "Gateshead";
-      }
-      searchAdzunaJobs();
-    }
-
-    function onJobCountryChange() {
-      const code = document.getElementById("job-country").value;
-      const meta = COUNTRY_META[code] || COUNTRY_META.gb;
-      document.getElementById("job-where").placeholder = `City or leave blank for all of ${meta.name}`;
-    }
-
-    function formatJobSalary(job, meta) {
-      if (job.salary_min || job.salary_max) {
-        const minS = job.salary_min ? `${meta.currency}${Math.round(job.salary_min).toLocaleString()}` : "";
-        const maxS = job.salary_max ? `${meta.currency}${Math.round(job.salary_max).toLocaleString()}` : "";
-        return (minS && maxS && minS !== maxS) ? `${minS} - ${maxS}` : (minS || maxS);
-      }
-      return "Salary not listed";
-    }
-
-    function renderScoredJobsBatch() {
-      const resultsEl = document.getElementById("adzuna-results");
-      const footerEl = document.getElementById("funnel-footer");
-      const meta = COUNTRY_META[lastAdzunaCountry] || COUNTRY_META.gb;
-
-      if (!scoredQualifyingJobs.length) {
-        resultsEl.innerHTML = "";
-        footerEl.innerHTML = "";
-        return;
-      }
-
-      const slice = scoredQualifyingJobs.slice(0, visibleBatchCount);
-      resultsEl.innerHTML = slice.map((item, idx) => {
-        const { job, score, visaTag, whyFit } = item;
-        const title = job.title || "Untitled Role";
-        const company = job.company?.display_name || `${meta.name} Employer`;
-        const loc = job.location?.display_name || meta.name;
-        const salary = formatJobSalary(job, meta);
-        const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-        const shortDesc = desc.length > 220 ? desc.slice(0, 220) + "…" : desc;
-        const badgeClass = score >= 75 ? "match-high" : "match-mid";
-        const fitLabel = score >= 75 ? `${score}% Strong Fit` : `${score}% Transferable Fit`;
-        const linkHtml = job.redirect_url
-          ? `<a href="${escapeHtml(job.redirect_url)}" target="_blank" rel="noopener" style="font-size:0.78rem; color:var(--accent-hover); text-decoration:none; padding:5px 6px;">Advert ↗</a>`
-          : "";
-
-        return `
-          <div class="job-card">
-            <div class="job-card-top">
-              <div class="job-card-title">#${idx + 1} · ${escapeHtml(title)}</div>
-              <span class="match-pill ${badgeClass}">${escapeHtml(fitLabel)}</span>
-            </div>
-            <div class="job-card-meta">
-              <span>${escapeHtml(company)} • ${escapeHtml(loc)}</span>
-              <span class="salary-pill">${escapeHtml(salary)}</span>
-              <span class="visa-tag">${escapeHtml(visaTag)}</span>
-            </div>
-            <div class="job-fit-note"><strong>Why it fits:</strong> ${escapeHtml(whyFit)}</div>
-            <div class="job-card-snippet">${escapeHtml(shortDesc)}</div>
-            <div class="job-card-actions">
-              <button class="primary" onclick="evaluateScoredJob(${idx}, 'tailor')">✨ Prepare My Application</button>
-              <button onclick="evaluateScoredJob(${idx}, 'fit')">🎯 Fit, Pay & Visa</button>
-              <button onclick="evaluateScoredJob(${idx}, 'interview')">🎙️ Interview / Supervisor Prep</button>
-              <button onclick="shortlistScoredJob(${idx})">⭐ Shortlist</button>
-              ${linkHtml}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      const remaining = scoredQualifyingJobs.length - slice.length;
-      if (remaining > 0) {
-        const nextCount = Math.min(BATCH_SIZE, remaining);
-        footerEl.innerHTML = `
-          <span style="font-size:0.78rem; color:var(--muted);">Showing <strong>${slice.length}</strong> of <strong>${scoredQualifyingJobs.length}</strong> qualifying (50%+ match) options.</span>
-          <button class="primary" onclick="showNextTenMatches()">Show Next ${nextCount} Similar Options (50%+)</button>
-        `;
-      } else {
-        footerEl.innerHTML = `
-          <span style="font-size:0.78rem; color:var(--muted);">Showing all <strong>${slice.length}</strong> options that cleared your <strong>50%+ match</strong> floor (items below 50% filtered out).</span>
-        `;
-      }
-    }
-
-    function showNextTenMatches() {
-      visibleBatchCount += BATCH_SIZE;
-      renderScoredJobsBatch();
-    }
-
-    async function searchAdzunaJobs() {
-      const statusEl = document.getElementById("adzuna-status");
-      const resultsEl = document.getElementById("adzuna-results");
-      const footerEl = document.getElementById("funnel-footer");
-      const countryCode = document.getElementById("job-country").value || "gb";
-      const meta = COUNTRY_META[countryCode] || COUNTRY_META.gb;
-      const query = document.getElementById("job-query").value.trim() || "Support Worker";
-      const where = document.getElementById("job-where").value.trim();
-      const minSalary = document.getElementById("job-min-salary").value.trim();
-      const sortBy = document.getElementById("job-sort").value || "relevance";
-
-      if (!state.adzunaAppId || !state.adzunaAppKey) {
-        statusEl.innerHTML = `<span style="color:var(--amber);">Add your free Adzuna App ID & App Key in <strong>⚙️ Profile Keys & Persona</strong> first, or browse <strong>🎓 PhD, Ocean & Public Boards</strong> / paste an advert directly in chat.</span>`;
-        return;
-      }
-
-      const btn = document.getElementById("adzuna-search-btn");
-      btn.disabled = true;
-      const locLabel = where ? `${where}, ${meta.name}` : meta.name;
-      statusEl.textContent = `Scanning up to 50 live listings in ${locLabel} and filtering for 50%+ match...`;
-      resultsEl.innerHTML = "";
-      footerEl.innerHTML = "";
-
-      try {
-        let url = `https://api.adzuna.com/v1/api/jobs/${encodeURIComponent(countryCode)}/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=50&what_or=${encodeURIComponent(query)}&sort_by=${encodeURIComponent(sortBy)}&content-type=application/json`;
-        if (where) {
-          url += `&where=${encodeURIComponent(where)}`;
-        }
-        if (minSalary && Number(minSalary) > 0) {
-          url += `&salary_min=${encodeURIComponent(minSalary)}`;
-        }
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.display || data.exception || `Adzuna HTTP ${res.status}`);
-        }
-        const rawJobs = data.results || [];
-        lastAdzunaCountry = countryCode;
-
-        const qualifying = rawJobs
-          .map(job => {
-            const m = computeLocalJobMatch(job, query, countryCode);
-            return { job, ...m };
-          })
-          .filter(item => item.score >= MATCH_CUTOFF);
-
-        if (sortBy === "relevance") {
-          qualifying.sort((a, b) => b.score - a.score);
-        }
-
-        scoredQualifyingJobs = qualifying;
-        visibleBatchCount = BATCH_SIZE;
-
-        if (!scoredQualifyingJobs.length) {
-          statusEl.textContent = `Scanned ${rawJobs.length} listings in ${locLabel}, but none cleared the ${MATCH_CUTOFF}% match floor. Try broader keywords, clear City, or lower Minimum Salary.`;
-          return;
-        }
-
-        const filteredOut = Math.max(0, rawJobs.length - scoredQualifyingJobs.length);
-        statusEl.textContent = `Found ${scoredQualifyingJobs.length} options at ${MATCH_CUTOFF}%+ match in ${locLabel} (${filteredOut} low-fit listings filtered out). Showing Top ${Math.min(BATCH_SIZE, scoredQualifyingJobs.length)}.`;
-        renderScoredJobsBatch();
-      } catch (err) {
-        statusEl.innerHTML = `<span style="color:var(--red);">Search error: ${escapeHtml(err.message)}</span>`;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function shortlistScoredJob(index) {
-      const item = scoredQualifyingJobs[index];
-      if (!item) return;
-      const meta = COUNTRY_META[lastAdzunaCountry] || COUNTRY_META.gb;
-      const entry = {
-        id: "sl_" + Date.now() + "_" + index,
-        title: item.job.title || "Untitled Role",
-        company: item.job.company?.display_name || `${meta.name} Employer`,
-        location: item.job.location?.display_name || meta.name,
-        countryName: meta.name,
-        salary: formatJobSalary(item.job, meta),
-        score: item.score,
-        visaTag: item.visaTag,
-        snippet: (item.job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500),
-        url: item.job.redirect_url || ""
-      };
-      state.shortlist = [entry, ...(state.shortlist || []).filter(x => !(x.title === entry.title && x.company === entry.company))].slice(0, 30);
-      localStorage.setItem(pKey("shortlist"), JSON.stringify(state.shortlist));
-      renderShortlist();
-      document.getElementById("adzuna-status").textContent = `⭐ Shortlisted "${entry.title}" (${entry.score}% match).`;
-    }
-
-    function removeShortlistItem(id) {
-      state.shortlist = (state.shortlist || []).filter(x => x.id !== id);
-      localStorage.setItem(pKey("shortlist"), JSON.stringify(state.shortlist));
-      renderShortlist();
-    }
-
-    function renderShortlist() {
-      const list = state.shortlist || [];
-      const countEl = document.getElementById("shortlist-count");
-      const box = document.getElementById("shortlist-results");
-      if (countEl) countEl.textContent = list.length;
-      if (!box) return;
-
-      if (!list.length) {
-        box.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); padding:8px;">No shortlisted roles yet. Click <strong>⭐ Shortlist</strong> on any job or PhD match to save it here.</div>`;
-        return;
-      }
-
-      box.innerHTML = list.map((item, idx) => `
-        <div class="job-card">
-          <div class="job-card-top">
-            <div class="job-card-title">${escapeHtml(item.title)}</div>
-            <span class="match-pill ${item.score >= 75 ? "match-high" : "match-mid"}">${escapeHtml(String(item.score))}% Match</span>
-          </div>
-          <div class="job-card-meta">
-            <span>${escapeHtml(item.company)} • ${escapeHtml(item.location)}</span>
-            <span class="salary-pill">${escapeHtml(item.salary)}</span>
-            <span class="visa-tag">${escapeHtml(item.visaTag)}</span>
-          </div>
-          <div class="job-card-actions">
-            <button class="primary" onclick="runShortlistAction(${idx}, 'tailor')">✨ Prepare My Application</button>
-            <button onclick="runShortlistAction(${idx}, 'household')">💷 Household & Stipend Check</button>
-            <button onclick="removeShortlistItem('${escapeHtml(item.id)}')">Remove</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function runShortlistAction(index, mode) {
-      const item = (state.shortlist || [])[index];
-      if (!item) return;
-      closeJobFinder();
-      const promptText = mode === "household"
-        ? `Check how this opportunity affects our household budget, net pay/stipend, relocation, and UK/global visa/settlement rules for ${state.name} (and our dual-income / marine & higher-study goals):\n\nCountry: ${item.countryName}\nRole: ${item.title}\nEmployer: ${item.company}\nLocation: ${item.location}\nPay/Stipend: ${item.salary}\nNotes: ${item.snippet}`
-        : `Prepare a tailored application pack (CV highlights, cover letter / statement framing my transferable experience naturally, and a quick pre-submit checklist) for this shortlisted role:\n\nCountry: ${item.countryName}\nRole: ${item.title}\nEmployer: ${item.company}\nLocation: ${item.location}\nPay/Stipend: ${item.salary}\nDetails:\n${item.snippet}`;
-      document.getElementById("prompt").value = promptText;
-      await sendMessage();
-    }
-
-    async function evaluateScoredJob(index, mode) {
-      const item = scoredQualifyingJobs[index];
-      if (!item) return;
-      const { job, score, visaTag } = item;
-      const meta = COUNTRY_META[lastAdzunaCountry] || COUNTRY_META.gb;
-      const title = job.title || "Role";
-      const company = job.company?.display_name || `${meta.name} Employer`;
-      const loc = job.location?.display_name || meta.name;
-      const salary = formatJobSalary(job, meta);
-      const desc = (job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-      closeJobFinder();
-
-      let promptText = "";
-      if (mode === "tailor") {
-        promptText = `Prepare a tailored application pack for this ${score}% match role in ${meta.name}, weaving in my real experience and transferable skills naturally based on my memory:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nInitial Visa/Pay Tag: ${visaTag}\nDetails:\n${desc}`;
-      } else if (mode === "interview") {
-        promptText = `Help me prepare for an interview or supervisor discussion for this role in ${meta.name}. Give me the top 5 likely questions (including bridging my background into this role), strong STAR/evidence-based talking points from my memory, and 2 smart questions to ask:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nDetails:\n${desc}`;
-      } else {
-        promptText = `Give a clear, friendly fit, salary/stipend, household impact, and visa/sponsorship reality check for this role in ${meta.name} (initial estimate: ${score}% match | ${visaTag}) using my profile memory:\n\nCountry: ${meta.name}\nRole: ${title}\nEmployer: ${company}\nLocation: ${loc}\nSalary/Stipend: ${salary}\nDetails:\n${desc}`;
-      }
-
-      document.getElementById("prompt").value = promptText;
-      await sendMessage();
-    }
-
-    async function runPastedJobAction(mode) {
-      const title = document.getElementById("paste-job-title").value.trim();
-      const org = document.getElementById("paste-job-org").value.trim();
-      const rawAd = document.getElementById("paste-job-text").value.trim();
-      if (!rawAd) {
-        alert("Paste the job, research role, or PhD advert text first.");
-        return;
-      }
-      closeJobFinder();
-
-      const headerLine = [title ? `Role/Project Title: ${title}` : "", org ? `Employer/University/Country: ${org}` : ""].filter(Boolean).join("\n");
-      let promptText = "";
-      if (mode === "proposal") {
-        promptText = `Based on my academic and support-work background in my profile memory and this PhD/research opportunity, draft:\n1. A clear PhD Research Proposal outline (Title, Research Questions, Methodology, Expected Contribution)\n2. A warm, concise ~150-word supervisor outreach email.\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
-      } else if (mode === "tailor") {
-        promptText = `Prepare a tailored application pack (CV bullet highlights, natural cover letter / personal statement bridging my experience, and key deadline/eligibility items to log) for this opportunity:\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
-      } else {
-        promptText = `Score my fit (50%+ threshold check), salary/stipend and household impact, PhD funding rules (home vs international), visa/settlement rules, and essential vs. desirable criteria match using my profile memory:\n\n${headerLine ? headerLine + "\n\n" : ""}Advert Text:\n${rawAd}`;
-      }
-
-      document.getElementById("prompt").value = promptText;
-      await sendMessage();
-    }
-
-    /* Switch Profile */
-    function syncSwitchPinLabels() {
-      const target = document.getElementById("switch-target").value;
-      const mode = document.getElementById("switch-extra-mode").value;
-      const hint = document.getElementById("switch-hint");
-      const p1 = document.getElementById("switch-pin-1");
-      const p2 = document.getElementById("switch-pin-2");
-      document.getElementById("switch-error").textContent = "";
-
-      if (mode === "unlocked") {
-        hint.textContent = "Session unlocked: switch directly between Kishore Clement and Aleesha Albert without entering a code.";
-        p1.disabled = true;
-        p2.disabled = true;
-        p1.value = "";
-        p2.value = "";
-        p1.placeholder = "No code needed (session unlocked)";
-        p2.placeholder = "No code needed (session unlocked)";
-        return;
-      }
-
-      hint.textContent = "Code required: enter the opposite person's number code to switch.";
-      if (target === "erik") {
-        p1.disabled = false;
-        p2.disabled = true;
-        p2.value = "";
-        p1.placeholder = "Enter Kishore Clement 4+ digit code";
-        p2.placeholder = "Disabled for Kishore Clement";
-        p1.focus();
-      } else {
-        p1.disabled = true;
-        p1.value = "";
-        p2.disabled = false;
-        p1.placeholder = "Disabled for Aleesha Albert";
-        p2.placeholder = "Enter Aleesha Albert 4+ digit code";
-        p2.focus();
-      }
-    }
-
-    function openSwitchProfile() {
-      const sel = document.getElementById("switch-target");
-      sel.value = currentProfile === "erik" ? "alee" : "erik";
-      const savedMode = localStorage.getItem("hm_switch_extra_mode");
-      document.getElementById("switch-extra-mode").value = (savedMode === "require_code") ? "require_code" : "unlocked";
-      document.getElementById("switch-pin-1").value = "";
-      document.getElementById("switch-pin-2").value = "";
-      document.getElementById("switch-error").textContent = "";
-      document.getElementById("switch-backdrop").style.display = "flex";
-      syncSwitchPinLabels();
-    }
-
-    function closeSwitchProfile() {
-      document.getElementById("switch-backdrop").style.display = "none";
-      document.getElementById("switch-pin-1").value = "";
-      document.getElementById("switch-pin-2").value = "";
-      document.getElementById("switch-error").textContent = "";
-    }
-
-    function handleSwitchKey(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        confirmSwitchProfile();
-      } else if (e.key === "Escape") {
-        closeSwitchProfile();
-      }
-    }
-
-    async function confirmSwitchProfile() {
-      const targetId = document.getElementById("switch-target").value;
-      const extraMode = document.getElementById("switch-extra-mode").value;
-      const errEl = document.getElementById("switch-error");
-      errEl.textContent = "";
-      localStorage.setItem("hm_switch_extra_mode", extraMode);
-
-      if (extraMode === "require_code") {
-        const pin = targetId === "erik"
-          ? document.getElementById("switch-pin-1").value.trim()
-          : document.getElementById("switch-pin-2").value.trim();
-
-        if (!/^\d{4,}$/.test(pin)) {
-          errEl.textContent = "Enter a 4+ digit number code for " + PROFILE_DEFAULTS[targetId].name + ".";
-          return;
-        }
-
-        const enteredHash = await hashPin(pin);
-        const storedHash = await getStoredPinHashForProfile(targetId);
-
-        if (!storedHash) {
-          if (!state.isAdmin && targetId !== "erik") {
-            errEl.textContent = "Code not set yet. Admin approval required.";
-            return;
-          }
-          localStorage.setItem(pKeyFor(targetId, "pin_hash"), enteredHash);
-        } else if (enteredHash !== storedHash) {
-          errEl.textContent = "Incorrect number code for " + PROFILE_DEFAULTS[targetId].name + ".";
-          return;
-        }
-      }
-
-      closeSwitchProfile();
-      await selectProfile(targetId);
-    }
-
-    function extractConfigFromMarkdown(mdText) {
-      const raw = String(mdText || "");
-      const startIdx = raw.indexOf(CONFIG_START);
-      const endIdx = raw.indexOf(CONFIG_END);
-      const cleanMemory = (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx)
-        ? (raw.slice(0, startIdx) + raw.slice(endIdx + CONFIG_END.length)).trim() + "\n"
-        : raw;
-
-      let parsedCfg = null;
-      if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
-        const inner = raw.slice(startIdx + CONFIG_START.length, endIdx).trim();
-        const jsonMatch = inner.match(/```json\s*([\s\S]*?)```/i) || [null, inner];
-        try {
-          parsedCfg = JSON.parse(jsonMatch[1].trim());
-        } catch (e) {
-          parsedCfg = null;
-        }
-      }
-      return { cleanMemory, parsedCfg };
-    }
-
-    function embedConfigInMarkdown(cleanMemory, cfg) {
-      const base = String(cleanMemory || "").trim();
-      const block = `${CONFIG_START}\n\`\`\`json\n${JSON.stringify(cfg, null, 2)}\n\`\`\`\n${CONFIG_END}`;
-      return `${base}\n\n${block}\n`;
-    }
-
-    function buildConfigPayload() {
-      return {
-        name: state.name,
-        pinHash: state.pinHash || "",
-        themeMode: state.themeMode || "dark",
-        geminiKey: state.geminiKey,
-        openrouterKey: state.openrouterKey,
-        groqKey: state.groqKey || "",
-        adzunaAppId: state.adzunaAppId || "",
-        adzunaAppKey: state.adzunaAppKey || "",
-        ghUser: state.ghUser,
-        ghRepo: state.ghRepo,
-        ghFile: state.ghFile,
-        ghToken: state.ghToken,
-        persona: state.persona
-      };
-    }
-
-    function applyConfigToState(cfg) {
-      if (!cfg || typeof cfg !== "object") return;
-      const def = PROFILE_DEFAULTS[currentProfile];
-      if (cfg.name) state.name = String(cfg.name).trim() || def.name;
-      if (typeof cfg.pinHash === "string" && cfg.pinHash.trim()) {
-        state.pinHash = cfg.pinHash.trim();
-        localStorage.setItem(pKey("pin_hash"), state.pinHash);
-      }
-      if (cfg.themeMode === "normal" || cfg.themeMode === "dark") {
-        state.themeMode = cfg.themeMode;
-        localStorage.setItem(pKey("theme_mode"), state.themeMode);
-      }
-      if (typeof cfg.geminiKey === "string" && cfg.geminiKey.trim()) state.geminiKey = cfg.geminiKey.trim();
-      if (typeof cfg.openrouterKey === "string" && cfg.openrouterKey.trim()) state.openrouterKey = cfg.openrouterKey.trim();
-      if (typeof cfg.groqKey === "string" && cfg.groqKey.trim()) state.groqKey = cfg.groqKey.trim();
-      if (typeof cfg.adzunaAppId === "string" && cfg.adzunaAppId.trim()) state.adzunaAppId = cfg.adzunaAppId.trim();
-      if (typeof cfg.adzunaAppKey === "string" && cfg.adzunaAppKey.trim()) state.adzunaAppKey = cfg.adzunaAppKey.trim();
-      if (typeof cfg.ghUser === "string" && cfg.ghUser.trim()) state.ghUser = cfg.ghUser.trim();
-      if (typeof cfg.ghRepo === "string" && cfg.ghRepo.trim()) state.ghRepo = cfg.ghRepo.trim();
-      if (typeof cfg.ghFile === "string" && cfg.ghFile.trim()) state.ghFile = cfg.ghFile.trim();
-      if (typeof cfg.ghToken === "string" && cfg.ghToken.trim()) state.ghToken = cfg.ghToken.trim();
-      if (typeof cfg.persona === "string" && cfg.persona.trim()) {
-        const p = cfg.persona.trim();
-        state.persona = p.includes("STRICT IDENTITY RULE:") ? p : (p + STRICT_IDENTITY_RULE);
-      }
-
-      localStorage.setItem(pKey("name"), state.name);
-      if (state.geminiKey) localStorage.setItem(pKey("gemini"), state.geminiKey);
-      if (state.openrouterKey) localStorage.setItem(pKey("openrouter"), state.openrouterKey);
-      if (state.groqKey) localStorage.setItem(pKey("groq"), state.groqKey);
-      if (state.adzunaAppId) localStorage.setItem(pKey("adzuna_id"), state.adzunaAppId);
-      if (state.adzunaAppKey) localStorage.setItem(pKey("adzuna_key"), state.adzunaAppKey);
-      if (state.ghUser) localStorage.setItem(pKey("gh_user"), state.ghUser);
-      if (state.ghRepo) localStorage.setItem(pKey("gh_repo"), state.ghRepo);
-      if (state.ghFile) localStorage.setItem(pKey("gh_file"), state.ghFile);
-      if (state.ghToken) localStorage.setItem(pKey("gh_token"), state.ghToken);
-      if (state.persona) localStorage.setItem(pKey("persona"), state.persona);
-    }
-
-    async function getStoredPinHashForProfile(profileId) {
-      const localHash = localStorage.getItem(pKeyFor(profileId, "pin_hash"));
-      if (localHash) return localHash;
-      const rawMem = localStorage.getItem(pKeyFor(profileId, "memory"));
-      if (rawMem) {
-        const { parsedCfg } = extractConfigFromMarkdown(rawMem);
-        if (parsedCfg?.pinHash) {
-          localStorage.setItem(pKeyFor(profileId, "pin_hash"), parsedCfg.pinHash);
-          return parsedCfg.pinHash;
-        }
-      }
-      return "";
-    }
-
+    function handleLoginKey(e) { if (e.key === "Enter") { e.preventDefault(); submitLogin(); } }
     async function submitLogin() {
-      setLoginError("");
-      const profileId = resolveProfileId(document.getElementById("login-user").value);
+      const pid = resolveProfileId(document.getElementById("login-user").value);
       const pin = document.getElementById("login-pin").value.trim();
-
-      if (!profileId) {
-        setLoginError("Invalid username.");
-        return;
-      }
-      if (!/^\d{4,}$/.test(pin)) {
-        setLoginError("Enter your numeric code (4+ digits).");
-        return;
-      }
-
-      const enteredHash = await hashPin(pin);
-      const storedHash = await getStoredPinHashForProfile(profileId);
-
-      if (!storedHash) {
-        if (profileId !== "erik") {
-          setLoginError("Code not initialized yet. Ask admin to set your code.");
-          return;
-        }
-        localStorage.setItem(pKeyFor(profileId, "pin_hash"), enteredHash);
-      } else if (enteredHash !== storedHash) {
-        setLoginError("Incorrect number code.");
-        return;
-      }
-
-      document.getElementById("login-pin").value = "";
+      const err = document.getElementById("login-error");
+      if (!pid) return (err.textContent = "Invalid username.");
+      if (!/^\d{4,}$/.test(pin)) return (err.textContent = "Enter 4+ digit code.");
+      const h = await hashPin(pin);
+      const stored = localStorage.getItem(pKeyFor(pid, "pin_hash"));
+      if (!stored) {
+        if (pid !== "erik") return (err.textContent = "Code not set.");
+        localStorage.setItem(pKeyFor(pid, "pin_hash"), h);
+      } else if (stored !== h) return (err.textContent = "Incorrect code.");
       document.getElementById("login-screen").style.display = "none";
-      selectProfile(profileId);
+      selectProfile(pid);
+    }
+    function lockToLogin() { clearSelection(); clearReplyTarget(); currentProfile = null; document.getElementById("login-screen").style.display = "flex"; }
+
+    function extractConfigFromMarkdown(raw) {
+      const s = raw.indexOf(CONFIG_START), e = raw.indexOf(CONFIG_END);
+      return { cleanMemory: (s !== -1 && e !== -1) ? (raw.slice(0, s) + raw.slice(e + CONFIG_END.length)).trim() + "\n" : raw };
     }
 
-    function lockToLogin() {
-      closeSettings();
-      closeSwitchProfile();
-      closeJobFinder();
-      stagedAttachments = [];
-      renderStagedFiles();
-      document.getElementById("prompt").value = "";
-      currentProfile = null;
-      document.getElementById("login-pin").value = "";
-      setLoginError("");
-      document.getElementById("login-screen").style.display = "flex";
-    }
-
-    function isGeminiInCooldown() {
-      return Boolean(state.geminiCooldownUntil && Date.now() < state.geminiCooldownUntil);
-    }
-
-    function tripGeminiCooldown() {
-      state.geminiCooldownUntil = Date.now() + GEMINI_COOLDOWN_MS;
-      localStorage.setItem(pKey("gemini_cooldown_until"), String(state.geminiCooldownUntil));
-    }
-
-    function clearGeminiCooldown() {
-      state.geminiCooldownUntil = 0;
-      localStorage.removeItem(pKey("gemini_cooldown_until"));
-    }
-
-    function loadProfileState(profileId) {
-      currentProfile = profileId;
-      const def = PROFILE_DEFAULTS[profileId];
-      const savedAuto = localStorage.getItem(pKey("autosave"));
-      const savedBackup = localStorage.getItem(pKey("chat_backup"));
-      const savedCooldown = Number(localStorage.getItem(pKey("gemini_cooldown_until")) || "0");
-      const savedTheme = localStorage.getItem(pKey("theme_mode")) || localStorage.getItem("hm_global_theme_mode") || "dark";
-
-      let savedSessions = [];
-      let savedShortlist = [];
-      try {
-        savedSessions = JSON.parse(localStorage.getItem(pKey("sessions")) || "[]");
-      } catch (e) {
-        savedSessions = [];
-      }
-      try {
-        savedShortlist = JSON.parse(localStorage.getItem(pKey("shortlist")) || "[]");
-      } catch (e) {
-        savedShortlist = [];
-      }
-
-      const rawMem = localStorage.getItem(pKey("memory")) || def.starterMemory;
-      const { cleanMemory, parsedCfg } = extractConfigFromMarkdown(rawMem);
-
-      const rawPersona = localStorage.getItem(pKey("persona")) || def.persona;
-      const enforcedPersona = rawPersona.includes("STRICT IDENTITY RULE:") ? rawPersona : (rawPersona + STRICT_IDENTITY_RULE);
-
+    function loadProfileState(pid) {
+      currentProfile = pid;
+      const def = PROFILE_DEFAULTS[pid];
+      let sessions = [], shortlist = [];
+      try { sessions = JSON.parse(localStorage.getItem(pKey("sessions")) || "[]"); } catch (_) {}
+      try { shortlist = JSON.parse(localStorage.getItem(pKey("shortlist")) || "[]"); } catch (_) {}
       state = {
         name: localStorage.getItem(pKey("name")) || def.name,
         isAdmin: Boolean(def.isAdmin),
-        pinHash: localStorage.getItem(pKey("pin_hash")) || "",
-        themeMode: savedTheme === "normal" ? "normal" : "dark",
+        themeMode: localStorage.getItem(pKey("theme_mode")) || localStorage.getItem("hm_global_theme_mode") || "dark",
         geminiKey: localStorage.getItem(pKey("gemini")) || "",
         openrouterKey: localStorage.getItem(pKey("openrouter")) || "",
         groqKey: localStorage.getItem(pKey("groq")) || "",
@@ -1888,390 +642,341 @@ Rules:
         ghRepo: localStorage.getItem(pKey("gh_repo")) || "",
         ghFile: localStorage.getItem(pKey("gh_file")) || def.file,
         ghToken: localStorage.getItem(pKey("gh_token")) || "",
-        persona: enforcedPersona,
-        memory: cleanMemory,
-        autoSave: savedAuto === null ? true : savedAuto === "true",
-        chatBackup: savedBackup === "true",
-        geminiCooldownUntil: Number.isFinite(savedCooldown) ? savedCooldown : 0,
-        memorySha: null,
-        chatBackupSha: null,
-        sessions: savedSessions,
-        shortlist: savedShortlist,
-        currentSessionId: null,
-        history: []
+        persona: localStorage.getItem(pKey("persona")) || def.persona,
+        memory: extractConfigFromMarkdown(localStorage.getItem(pKey("memory")) || def.starterMemory).cleanMemory,
+        autoSave: localStorage.getItem(pKey("autosave")) !== "false",
+        chatBackup: localStorage.getItem(pKey("chat_backup")) === "true",
+        sessions, shortlist, currentSessionId: null, history: []
       };
-      applyConfigToState(parsedCfg);
       applyThemeMode(state.themeMode);
     }
 
-    function getCompactSessions() {
-      return state.sessions.slice(0, 40).map(s => ({
-        ...s,
-        history: s.history.map(m => ({
-          role: m.role,
-          content: m.content,
-          attachments: (m.attachments || []).map(a => ({
-            kind: a.kind,
-            name: a.name,
-            text: a.text ? a.text.slice(0, 120000) : undefined
-          }))
-        }))
-      }));
+    async function selectProfile(pid) {
+      loadProfileState(pid);
+      clearSelection(); clearReplyTarget();
+      const badge = document.getElementById("profile-badge");
+      badge.textContent = state.name;
+      badge.className = "badge" + (pid === "alee" ? " alee" : "");
+      document.getElementById("mem-filename").textContent = state.ghFile;
+      document.getElementById("memory-preview").textContent = state.memory;
+      renderChatList();
+      if (state.sessions.length) loadSession(state.sessions[0].id); else newChat();
+    }
+
+    function estimateSessionChars(s) {
+      return (s.history || []).reduce((sum, m) => sum + (m.content || "").length + (m.attachments || []).reduce((a, x) => a + (x.text || "").length, 0), 0);
+    }
+    function purgeLargeChats() {
+      const large = state.sessions.filter(s => estimateSessionChars(s) >= LARGE_CHAT_THRESHOLD);
+      if (!large.length) return alert("No large chats found.");
+      if (!confirm(`Delete ${large.length} large chat(s)?`)) return;
+      const ids = new Set(large.map(s => s.id));
+      state.sessions = state.sessions.filter(s => !ids.has(s.id));
+      persistSessions();
+      if (ids.has(state.currentSessionId)) newChat();
     }
 
     function persistSessions() {
-      const compactSessions = getCompactSessions();
-      try {
-        localStorage.setItem(pKey("sessions"), JSON.stringify(compactSessions));
-      } catch (e) {
-        const slim = compactSessions.slice(0, 15).map(s => ({
-          ...s,
-          history: s.history.map(m => ({ role: m.role, content: m.content }))
-        }));
-        localStorage.setItem(pKey("sessions"), JSON.stringify(slim));
-      }
+      const compact = state.sessions.slice(0, 40).map(s => ({
+        ...s,
+        history: s.history.map(m => ({ role: m.role, content: m.content, replyTo: m.replyTo || null, attachments: (m.attachments || []).map(a => ({ kind: a.kind, name: a.name, text: a.text ? a.text.slice(0, 120000) : undefined })) }))
+      }));
+      localStorage.setItem(pKey("sessions"), JSON.stringify(compact));
       renderChatList();
-      if (state.chatBackup && state.ghToken && state.ghUser && state.ghRepo) {
-        backupChatsToGitHub(compactSessions).catch(() => {});
-      }
-    }
-
-    function getChatBackupPath() {
-      return `chats-${currentProfile}.json`;
-    }
-
-    async function backupChatsToGitHub(compactSessions = null) {
-      if (!state.ghToken || !state.ghUser || !state.ghRepo) return;
-      const payload = compactSessions || getCompactSessions();
-      const path = getChatBackupPath();
-      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${path}`;
-      const body = {
-        message: `Backup ${path}`,
-        content: encodeB64(JSON.stringify(payload, null, 2))
-      };
-      if (state.chatBackupSha) body.sha = state.chatBackupSha;
-      const res = await fetch(url, {
-        method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${state.ghToken}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(body)
-      });
-      if (res.ok) {
-        const data = await res.json();
-        state.chatBackupSha = data.content?.sha || state.chatBackupSha;
-      }
-    }
-
-    async function restoreChatsFromGitHubIfEmpty() {
-      if (!state.ghToken || !state.ghUser || !state.ghRepo) return;
-      const path = getChatBackupPath();
-      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${path}`;
-      try {
-        const res = await fetch(url, {
-          headers: {
-            "Authorization": `Bearer ${state.ghToken}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        state.chatBackupSha = data.sha;
-        const parsed = JSON.parse(decodeB64(data.content));
-        if (Array.isArray(parsed) && parsed.length && !state.sessions.length) {
-          state.sessions = parsed;
-          localStorage.setItem(pKey("sessions"), JSON.stringify(parsed));
-          renderChatList();
-          loadSession(parsed[0].id);
-          setStatus("ok", `Restored chats from ${path}`);
-        }
-      } catch (e) {}
-    }
-
-    function toggleChatBackup() {
-      state.chatBackup = document.getElementById("chat-backup-toggle").checked;
-      localStorage.setItem(pKey("chat_backup"), String(state.chatBackup));
-      if (state.chatBackup) {
-        backupChatsToGitHub().then(() => setStatus("ok", "Chat backup enabled")).catch(() => {});
-      } else {
-        setStatus("ok", "30-day local chat retention active");
-      }
-    }
-
-    function formatRemaining(msLeft) {
-      if (msLeft <= 0) return "now (30-day limit reached)";
-      const hours = Math.ceil(msLeft / (60 * 60 * 1000));
-      if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"}`;
-      const days = Math.ceil(msLeft / ONE_DAY_MS);
-      return `${days} day${days === 1 ? "" : "s"}`;
-    }
-
-    function checkExpiringSessions() {
-      const now = Date.now();
-      expiryQueue = state.sessions.filter(s => {
-        if (s.pinned) return false;
-        const msLeft = s.expiresAt - now;
-        const alreadyWarned = s.warnedAt && (now - s.warnedAt) < 12 * 60 * 60 * 1000;
-        return msLeft <= ONE_DAY_MS && !alreadyWarned;
-      });
-      showNextExpiryPrompt();
-    }
-
-    function showNextExpiryPrompt() {
-      if (!expiryQueue.length) {
-        document.getElementById("expiry-backdrop").style.display = "none";
-        activeExpirySession = null;
-        return;
-      }
-      activeExpirySession = expiryQueue.shift();
-      const msLeft = activeExpirySession.expiresAt - Date.now();
-      const timeLabel = formatRemaining(msLeft);
-      document.getElementById("expiry-message").innerHTML =
-        `<strong>"${escapeHtml(activeExpirySession.title)}"</strong> will delete in <strong>${escapeHtml(timeLabel)}</strong>. If needed, please select <strong>Keep It</strong>.`;
-      document.getElementById("expiry-backdrop").style.display = "flex";
-    }
-
-    function keepExpiringChat() {
-      if (activeExpirySession) {
-        const s = state.sessions.find(x => x.id === activeExpirySession.id);
-        if (s) {
-          s.expiresAt = Date.now() + THIRTY_DAYS_MS;
-          s.warnedAt = null;
-          persistSessions();
-        }
-      }
-      showNextExpiryPrompt();
-    }
-
-    function confirmDeleteExpiring() {
-      if (activeExpirySession) {
-        deleteSessionById(activeExpirySession.id, true);
-      }
-      showNextExpiryPrompt();
-    }
-
-    function togglePinSessionById(id, e) {
-      if (e) e.stopPropagation();
-      const s = state.sessions.find(x => x.id === id);
-      if (!s) return;
-      s.pinned = !s.pinned;
-      if (!s.pinned) {
-        s.expiresAt = Date.now() + THIRTY_DAYS_MS;
-      }
-      persistSessions();
-      setStatus("ok", s.pinned ? `Pinned "${s.title}" forever` : `Unpinned "${s.title}" (30-day window)`);
-    }
-
-    function keepSessionById(id, e) {
-      if (e) e.stopPropagation();
-      const s = state.sessions.find(x => x.id === id);
-      if (!s) return;
-      s.expiresAt = Date.now() + THIRTY_DAYS_MS;
-      s.warnedAt = null;
-      persistSessions();
-      setStatus("ok", `Kept "${s.title}" for 30 days`);
-    }
-
-    function deleteSessionById(id, skipConfirm = false, e = null) {
-      if (e) e.stopPropagation();
-      const s = state.sessions.find(x => x.id === id);
-      if (!s) return;
-      if (!skipConfirm) {
-        const ttlLabel = s.pinned ? "pinned forever" : `deleting in ${formatRemaining(s.expiresAt - Date.now())}`;
-        const ok = confirm(`"${s.title}" (${ttlLabel}).\n\nClick OK to delete now, or Cancel to keep it.`);
-        if (!ok) return;
-      }
-      state.sessions = state.sessions.filter(x => x.id !== id);
-      persistSessions();
-      if (state.currentSessionId === id) {
-        newChat();
-      }
     }
 
     function renderChatList() {
       const list = document.getElementById("chat-list");
       document.getElementById("chat-count").textContent = state.sessions.length;
-      if (!state.sessions.length) {
-        list.innerHTML = `<div style="font-size:0.76rem; color:var(--muted); padding:6px;">No saved chats yet. Chats stay 30 days (or pin forever).</div>`;
-        return;
-      }
       const now = Date.now();
       list.innerHTML = state.sessions.map(s => {
-        const activeClass = s.id === state.currentSessionId ? " active" : "";
-        let ttlHtml = "";
-        if (s.pinned) {
-          ttlHtml = `<div class="chat-ttl pinned">📌 Pinned</div>`;
-        } else {
-          const msLeft = s.expiresAt - now;
-          const daysLeft = Math.max(0, Math.ceil(msLeft / ONE_DAY_MS));
-          const soon = msLeft <= ONE_DAY_MS * 2;
-          ttlHtml = `<div class="chat-ttl${soon ? " soon" : ""}">${daysLeft === 0 ? "Expiring today" : daysLeft + "d left"}</div>`;
-        }
-        return `
-          <div class="chat-item${activeClass}" onclick="loadSession('${s.id}')">
-            <div class="chat-meta">
-              <div class="chat-title" title="${escapeHtml(s.title)}">${escapeHtml(s.title)}</div>
-              ${ttlHtml}
-            </div>
-            <div class="chat-actions">
-              <button class="mini-btn${s.pinned ? " active-pin" : ""}" title="${s.pinned ? "Unpin chat" : "Pin forever"}" onclick="togglePinSessionById('${s.id}', event)">📌</button>
-              <button class="mini-btn" title="Extend 30 days" onclick="keepSessionById('${s.id}', event)">↻</button>
-              <button class="mini-btn del" title="Delete chat" onclick="deleteSessionById('${s.id}', false, event)">🗑️</button>
-            </div>
-          </div>
-        `;
+        const kb = Math.max(1, Math.round(estimateSessionChars(s) / 1000));
+        const ttl = s.pinned ? `📌 Pinned · ~${kb}k` : `${Math.max(0, Math.ceil((s.expiresAt - now) / ONE_DAY_MS))}d left · ~${kb}k`;
+        return `<div class="chat-item${s.id === state.currentSessionId ? " active" : ""}" onclick="loadSession('${s.id}')">
+          <div class="chat-meta"><div class="chat-title">${escapeHtml(s.title)}</div><div class="chat-ttl">${ttl}</div></div>
+          <div class="chat-actions"><button class="mini-btn del" onclick="deleteSessionById('${s.id}', event)">🗑️</button></div>
+        </div>`;
       }).join("");
     }
 
-    function deriveTitle(text, attachments) {
-      const clean = (text || "").replace(/\s+/g, " ").trim();
-      if (clean) return clean.length > 36 ? clean.slice(0, 36) + "…" : clean;
-      if (attachments && attachments.length) return `File: ${attachments[0].name}`;
-      return "Untitled Chat";
+    function deleteSessionById(id, e) {
+      if (e) e.stopPropagation();
+      state.sessions = state.sessions.filter(s => s.id !== id);
+      persistSessions();
+      if (state.currentSessionId === id) newChat();
     }
 
-    function saveCurrentSessionToHistory(firstUserText = "", firstAttachments = []) {
+    function saveCurrentSessionToHistory(firstText = "", firstAtts = []) {
       if (!state.history.length) return;
       const now = Date.now();
-      let session = state.sessions.find(s => s.id === state.currentSessionId);
-      if (!session) {
-        const id = "chat_" + now + "_" + Math.random().toString(36).slice(2, 6);
-        state.currentSessionId = id;
-        session = {
-          id,
-          title: deriveTitle(firstUserText, firstAttachments),
-          createdAt: now,
-          updatedAt: now,
-          expiresAt: now + THIRTY_DAYS_MS,
-          pinned: false,
-          history: []
-        };
-        state.sessions.unshift(session);
+      let s = state.sessions.find(x => x.id === state.currentSessionId);
+      if (!s) {
+        s = { id: "chat_" + now, title: (firstText || firstAtts[0]?.name || "Chat").slice(0, 36), createdAt: now, updatedAt: now, expiresAt: now + THIRTY_DAYS_MS, pinned: false, history: [] };
+        state.currentSessionId = s.id;
+        state.sessions.unshift(s);
       } else {
-        session.updatedAt = now;
-        if (!session.pinned) session.expiresAt = now + THIRTY_DAYS_MS;
-        state.sessions = [session, ...state.sessions.filter(s => s.id !== session.id)];
+        s.updatedAt = now;
+        state.sessions = [s, ...state.sessions.filter(x => x.id !== s.id)];
       }
-      session.history = [...state.history];
+      s.history = state.history.map(m => ({ ...m }));
       persistSessions();
     }
 
     function loadSession(id) {
-      const s = state.sessions.find(x => x.id === id);
-      if (!s) return;
+      const s = state.sessions.find(x => x.id === id); if (!s) return;
+      clearSelection(); clearReplyTarget();
       state.currentSessionId = s.id;
       state.history = s.history.map(m => ({ ...m }));
+      rerenderMessages();
+      renderChatList();
+    }
+
+    function newChat() {
+      clearSelection(); clearReplyTarget();
+      state.currentSessionId = null; state.history = [];
+      document.getElementById("messages").innerHTML = "";
+      renderChatList();
+      addBubble("assistant", `Hey **${state.name}**, ready when you are.`, [], 0);
+    }
+
+    /* WhatsApp-style Selection & Top Action Bar */
+    function toggleSelectMessage(index) {
+      if (selectedIndices.has(index)) selectedIndices.delete(index);
+      else selectedIndices.add(index);
+      updateSelectionBar();
+      rerenderMessages();
+    }
+
+    function clearSelection() {
+      selectedIndices.clear();
+      updateSelectionBar();
+      rerenderMessages();
+    }
+
+    function updateSelectionBar() {
+      const bar = document.getElementById("selection-bar");
+      const count = selectedIndices.size;
+      document.body.classList.toggle("selecting", count > 0);
+      bar.classList.toggle("active", count > 0);
+      document.getElementById("selection-count").textContent = `${count} selected`;
+      // Reply in top bar is enabled for single selection (and merges context if needed)
+      document.getElementById("sel-reply-btn").style.display = count >= 1 ? "inline-block" : "none";
+    }
+
+    function getSelectedMessages() {
+      return Array.from(selectedIndices).sort((a, b) => a - b).map(i => state.history[i]).filter(Boolean);
+    }
+
+    function copySelected() {
+      const chosen = getSelectedMessages();
+      if (!chosen.length) return;
+      const text = chosen.map(m => `${m.role === "user" ? state.name : "Hail Mary"}: ${m.content || ""}`).join("\n\n");
+      navigator.clipboard?.writeText(text).catch(() => {});
+      clearSelection();
+    }
+
+    function deleteSelected() {
+      if (!selectedIndices.size) return;
+      state.history = state.history.filter((_, idx) => !selectedIndices.has(idx));
+      selectedIndices.clear();
+      saveCurrentSessionToHistory();
+      updateSelectionBar();
+      rerenderMessages();
+    }
+
+    function replyToSelected() {
+      const chosen = getSelectedMessages();
+      if (!chosen.length) return;
+      const combinedSnippet = chosen.map(m => (m.content || m.attachments?.[0]?.name || "Attachment").replace(/\s+/g, " ").trim()).join(" / ").slice(0, 220);
+      const lastRole = chosen[chosen.length - 1].role;
+      activeReply = { role: lastRole, snippet: combinedSnippet, count: chosen.length };
+      document.getElementById("reply-preview").innerHTML = `↩ Replying to <strong>${chosen.length > 1 ? chosen.length + " selected messages" : (lastRole === "user" ? state.name : "Hail Mary")}</strong>: ${escapeHtml(combinedSnippet)}`;
+      document.getElementById("reply-bar").style.display = "flex";
+      clearSelection();
+      document.getElementById("prompt").focus();
+    }
+
+    function clearReplyTarget() {
+      activeReply = null;
+      document.getElementById("reply-bar").style.display = "none";
+      document.getElementById("reply-preview").textContent = "";
+    }
+
+    function rerenderMessages() {
       const box = document.getElementById("messages");
       box.innerHTML = "";
-      for (const m of state.history) {
-        addBubble(m.role, m.content, m.attachments || []);
-      }
-      renderChatList();
+      state.history.forEach((m, idx) => addBubble(m.role, m.content, m.attachments || [], idx, m.replyTo || null, selectedIndices.has(idx)));
     }
 
-    function toggleAutoSave() {
-      state.autoSave = document.getElementById("autosave-toggle").checked;
-      localStorage.setItem(pKey("autosave"), String(state.autoSave));
-      setStatus("ok", state.autoSave ? "Smart Auto-Save ON" : "Auto-Save OFF");
+    function addBubble(role, text, attachments = [], index = null, replyTo = null, isSelected = false) {
+      const box = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.className = `msg ${role}${isSelected ? " selected" : ""}`;
+
+      const tick = document.createElement("button");
+      tick.type = "button";
+      tick.className = "msg-tick";
+      tick.title = "Select message";
+      tick.textContent = isSelected ? "✓" : "";
+      tick.onclick = (e) => {
+        e.stopPropagation();
+        const idx = index !== null ? index : Math.max(0, state.history.length - 1);
+        toggleSelectMessage(idx);
+      };
+      div.appendChild(tick);
+
+      const quoteHtml = replyTo ? `<div class="reply-quote">↩ ${escapeHtml(replyTo.snippet)}</div>` : "";
+      const attHtml = attachments?.length ? `<div class="msg-attachments">` + attachments.map(a => a.kind === "image" && a.dataUrl ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />` : `<span class="file-pill">📄 ${escapeHtml(a.name)}</span>`).join("") + `</div>` : "";
+      const bodyHtml = role === "assistant" ? marked.parse(text || "") : (text ? escapeHtml(text).replace(/\n/g, "<br>") : "");
+      const body = document.createElement("div");
+      body.className = "msg-body";
+      body.innerHTML = quoteHtml + attHtml + bodyHtml;
+      div.appendChild(body);
+
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
     }
 
-    async function selectProfile(profileId) {
-      loadProfileState(profileId);
-      const badge = document.getElementById("profile-badge");
-      badge.textContent = state.name;
-      badge.className = "badge" + (profileId === "alee" ? " alee" : "");
-      document.getElementById("mem-filename").textContent = state.ghFile;
-      document.getElementById("autosave-toggle").checked = state.autoSave;
-      document.getElementById("chat-backup-toggle").checked = state.chatBackup;
-      scoredQualifyingJobs = [];
-      visibleBatchCount = BATCH_SIZE;
-      document.getElementById("adzuna-results").innerHTML = "";
-      document.getElementById("funnel-footer").innerHTML = "";
-      document.getElementById("adzuna-status").textContent = "";
+    function updateAssistantBubble(div, markdownText) {
+      const body = div.querySelector(".msg-body");
+      if (body) body.innerHTML = marked.parse(markdownText);
+      document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
+    }
 
-      stagedAttachments = [];
-      renderStagedFiles();
-      renderMemory();
-      renderChatList();
-      renderShortlist();
-      document.getElementById("messages").innerHTML = "";
-
-      if (state.sessions.length) {
-        loadSession(state.sessions[0].id);
-      } else {
-        newChat();
-      }
-
-      if (state.ghToken && state.ghUser && state.ghRepo) {
-        await syncMemoryFromGitHub();
-        if (!state.sessions.length) {
-          await restoreChatsFromGitHubIfEmpty();
+    /* Attachments & Send */
+    function readFileAsDataUrl(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
+    function readFileAsText(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); }); }
+    async function addFilesToStage(files) {
+      for (const file of Array.from(files)) {
+        const isImage = file.type.startsWith("image/");
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        if (isImage || isPdf) {
+          const dataUrl = await readFileAsDataUrl(file);
+          stagedAttachments.push({ kind: isImage ? "image" : "pdf", name: file.name, mimeType: isPdf ? "application/pdf" : (file.type || "image/png"), base64: dataUrl.split(",")[1] || "", dataUrl });
+        } else {
+          stagedAttachments.push({ kind: "text", name: file.name, text: (await readFileAsText(file)).slice(0, 120000) });
         }
       }
-      checkExpiringSessions();
+      renderStagedFiles();
+    }
+    async function handleFileSelect(e) { if (e.target.files?.length) { await addFilesToStage(e.target.files); e.target.value = ""; } }
+    async function handlePaste(e) {
+      const imgs = [];
+      for (const it of (e.clipboardData?.items || [])) { if (it.kind === "file" && it.type.startsWith("image/")) { const f = it.getAsFile(); if (f) imgs.push(f); } }
+      if (imgs.length) await addFilesToStage(imgs);
+    }
+    function renderStagedFiles() {
+      const el = document.getElementById("staged-files");
+      if (!stagedAttachments.length) { el.style.display = "none"; el.innerHTML = ""; return; }
+      el.style.display = "flex";
+      el.innerHTML = stagedAttachments.map((a, i) => `<div class="staged-chip"><span>${escapeHtml(a.name)}</span><button type="button" class="remove-chip" onclick="stagedAttachments.splice(${i},1);renderStagedFiles();">✕</button></div>`).join("");
     }
 
-    function updateModelList() {
-      const p = document.getElementById("provider").value;
-      const sel = document.getElementById("model");
-      sel.innerHTML = MODELS[p].map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+    function handleKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+    function formatOpenAiMessages(msgs, maxChars = 120000) {
+      return msgs.map(m => {
+        const replyPrefix = m.replyTo ? `[Continuity Reply Context — directly answer in relation to: "${m.replyTo.snippet}"]\n` : "";
+        const extra = (m.attachments || []).map(a => `\n[File: ${a.name}]\n${(a.text || "").slice(0, maxChars)}`).join("");
+        return { role: m.role, content: (replyPrefix + (m.content || "") + extra).slice(0, maxChars) };
+      });
     }
 
-    function renderMemory() {
-      document.getElementById("memory-preview").textContent = state.memory;
+    async function callGroqSingle(msgs, modelId = "openai/gpt-oss-120b") {
+      const sys = `You are Hail Mary for ${state.name}.${STRICT_IDENTITY_RULE}\n${(state.memory || "").slice(0, 3500)}`;
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${state.groqKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: modelId, messages: [{ role: "system", content: sys }, ...formatOpenAiMessages(msgs.slice(-4), 5000)] })
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error?.message || `Groq HTTP ${res.status}`);
+      return d.choices?.[0]?.message?.content || "";
     }
 
-    function setStatus(level, text) {
-      const dot = document.getElementById("sync-dot");
-      dot.className = "dot " + (level === "ok" ? "ok" : level === "warn" ? "warn" : level === "err" ? "err" : "");
-      document.getElementById("sync-text").textContent = text;
+    async function callOpenRouterSingle(msgs, modelId = "nvidia/nemotron-3-ultra-550b-a55b:free") {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${state.openrouterKey}`, "Content-Type": "application/json", "HTTP-Referer": window.location.origin, "X-Title": "Hail Mary" },
+        body: JSON.stringify({ model: modelId, messages: [{ role: "system", content: `${state.persona}\n${state.memory}` }, ...formatOpenAiMessages(msgs)] })
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error?.message || `OpenRouter HTTP ${res.status}`);
+      return d.choices?.[0]?.message?.content || "";
     }
 
+    async function callGeminiSingle(msgs, modelId = "gemini-3.5-flash-lite") {
+      const contents = msgs.map(m => {
+        const parts = [];
+        for (const a of (m.attachments || [])) {
+          if ((a.kind === "image" || a.kind === "pdf") && a.base64) parts.push({ inlineData: { mimeType: a.mimeType, data: a.base64 } });
+          else if (a.text) parts.push({ text: `[File: ${a.name}]\n${a.text}` });
+        }
+        const prefix = m.replyTo ? `[Continuity Reply Context — directly answer in relation to: "${m.replyTo.snippet}"]\n` : "";
+        if (m.content || prefix) parts.push({ text: prefix + (m.content || "") });
+        return { role: m.role === "assistant" ? "model" : "user", parts: parts.length ? parts : [{ text: "(file)" }] };
+      });
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: `${state.persona}\n${state.memory}` }] }, contents })
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error?.message || `Gemini HTTP ${res.status}`);
+      return d.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    }
+
+    async function callLLM(msgs) {
+      const provider = document.getElementById("provider").value;
+      const model = document.getElementById("model").value;
+      const totalChars = msgs.reduce((s, m) => s + (m.content || "").length + (m.replyTo?.snippet || "").length, 0);
+      const hasMedia = Boolean(msgs[msgs.length - 1]?.attachments?.some(a => a.base64));
+      if (provider === "groq") return totalChars > GROQ_SAFE_CHAR_LIMIT && state.openrouterKey ? callOpenRouterSingle(msgs) : callGroqSingle(msgs, model);
+      if (provider === "openrouter") return callOpenRouterSingle(msgs, model);
+      if (provider === "gemini") return callGeminiSingle(msgs, model);
+      if (hasMedia && state.geminiKey) return callGeminiSingle(msgs, "gemini-3.5-flash-lite");
+      if (totalChars > GROQ_SAFE_CHAR_LIMIT && state.openrouterKey) return callOpenRouterSingle(msgs, "nvidia/nemotron-3-ultra-550b-a55b:free");
+      if (totalChars <= GROQ_SAFE_CHAR_LIMIT && state.groqKey) return callGroqSingle(msgs, "openai/gpt-oss-120b");
+      if (state.openrouterKey) return callOpenRouterSingle(msgs, "nvidia/nemotron-3-ultra-550b-a55b:free");
+      return callGeminiSingle(msgs, "gemini-3.5-flash-lite");
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("prompt");
+      const rawText = input.value.trim();
+      if (!rawText && !stagedAttachments.length) return;
+      const atts = [...stagedAttachments];
+      const replySnapshot = activeReply;
+      stagedAttachments = []; renderStagedFiles(); clearReplyTarget(); input.value = "";
+
+      state.history.push({ role: "user", content: rawText, attachments: atts, replyTo: replySnapshot });
+      saveCurrentSessionToHistory(rawText, atts);
+      rerenderMessages();
+
+      const btn = document.getElementById("send-btn"); btn.disabled = true;
+      const thinking = addBubble("assistant", "_Thinking..._", [], state.history.length);
+      try {
+        const reply = await callLLM(state.history);
+        state.history.push({ role: "assistant", content: reply });
+        saveCurrentSessionToHistory(rawText, atts);
+        updateAssistantBubble(thinking, reply);
+      } catch (err) {
+        updateAssistantBubble(thinking, `<span style="color:var(--red);">Error: ${escapeHtml(err.message)}</span>`);
+      } finally { btn.disabled = false; }
+    }
+
+    /* Modals & Settings */
     function openSettings() {
-      document.getElementById("modal-title").textContent = `Hail Mary — ${state.name}'s Configuration`;
-      document.getElementById("cfg-name").value = state.name;
-      const pinInput = document.getElementById("cfg-pin");
-      pinInput.value = "";
-      pinInput.disabled = !state.isAdmin;
-      pinInput.placeholder = state.isAdmin ? "Admin: enter 4+ digit code" : "Locked (Admin approval required)";
-
-      document.getElementById("cfg-gemini").value = state.geminiKey;
-      document.getElementById("cfg-openrouter").value = state.openrouterKey;
-      document.getElementById("cfg-groq").value = state.groqKey || "";
-      document.getElementById("cfg-adzuna-id").value = state.adzunaAppId;
-      document.getElementById("cfg-adzuna-key").value = state.adzunaAppKey;
-      document.getElementById("cfg-gh-user").value = state.ghUser;
-      document.getElementById("cfg-gh-repo").value = state.ghRepo;
-      document.getElementById("cfg-gh-file").value = state.ghFile;
-      document.getElementById("cfg-gh-token").value = state.ghToken;
-      document.getElementById("cfg-persona").value = state.persona;
+      document.getElementById("modal-title").textContent = `${state.name} — Configuration`;
+      for (const [id, val] of [["cfg-name",state.name],["cfg-gemini",state.geminiKey],["cfg-openrouter",state.openrouterKey],["cfg-groq",state.groqKey],["cfg-adzuna-id",state.adzunaAppId],["cfg-adzuna-key",state.adzunaAppKey],["cfg-gh-user",state.ghUser],["cfg-gh-repo",state.ghRepo],["cfg-gh-file",state.ghFile],["cfg-gh-token",state.ghToken],["cfg-persona",state.persona]]) {
+        document.getElementById(id).value = val || "";
+      }
       document.getElementById("modal-backdrop").style.display = "flex";
     }
-
-    function closeSettings() {
-      document.getElementById("modal-backdrop").style.display = "none";
-    }
-
+    function closeSettings() { document.getElementById("modal-backdrop").style.display = "none"; }
     async function saveSettings() {
-      const prevGeminiKey = state.geminiKey;
-      const newPin = document.getElementById("cfg-pin").value.trim();
-      if (newPin) {
-        if (!state.isAdmin) {
-          alert("Only admin can change or approve a number code.");
-          return;
-        }
-        if (!/^\d{4,}$/.test(newPin)) {
-          alert("Number code must be at least 4 digits.");
-          return;
-        }
-        const hashed = await hashPin(newPin);
-        state.pinHash = hashed;
-        localStorage.setItem(pKey("pin_hash"), hashed);
-      }
-
-      state.name = document.getElementById("cfg-name").value.trim() || PROFILE_DEFAULTS[currentProfile].name;
+      state.name = document.getElementById("cfg-name").value.trim() || state.name;
       state.geminiKey = document.getElementById("cfg-gemini").value.trim();
       state.openrouterKey = document.getElementById("cfg-openrouter").value.trim();
       state.groqKey = document.getElementById("cfg-groq").value.trim();
@@ -2279,806 +984,27 @@ Rules:
       state.adzunaAppKey = document.getElementById("cfg-adzuna-key").value.trim();
       state.ghUser = document.getElementById("cfg-gh-user").value.trim();
       state.ghRepo = document.getElementById("cfg-gh-repo").value.trim();
-      state.ghFile = document.getElementById("cfg-gh-file").value.trim() || PROFILE_DEFAULTS[currentProfile].file;
+      state.ghFile = document.getElementById("cfg-gh-file").value.trim() || state.ghFile;
       state.ghToken = document.getElementById("cfg-gh-token").value.trim();
-      const rawPersonaInput = document.getElementById("cfg-persona").value.trim() || PROFILE_DEFAULTS[currentProfile].persona;
-      state.persona = rawPersonaInput.includes("STRICT IDENTITY RULE:") ? rawPersonaInput : (rawPersonaInput + STRICT_IDENTITY_RULE);
-
-      if (state.geminiKey !== prevGeminiKey) {
-        clearGeminiCooldown();
+      state.persona = document.getElementById("cfg-persona").value.trim() || state.persona;
+      for (const [k, v] of [["name",state.name],["gemini",state.geminiKey],["openrouter",state.openrouterKey],["groq",state.groqKey],["adzuna_id",state.adzunaAppId],["adzuna_key",state.adzunaAppKey],["gh_user",state.ghUser],["gh_repo",state.ghRepo],["gh_file",state.ghFile],["gh_token",state.ghToken],["persona",state.persona]]) {
+        localStorage.setItem(pKey(k), v);
       }
-
-      localStorage.setItem(pKey("name"), state.name);
-      localStorage.setItem(pKey("gemini"), state.geminiKey);
-      localStorage.setItem(pKey("openrouter"), state.openrouterKey);
-      localStorage.setItem(pKey("groq"), state.groqKey);
-      localStorage.setItem(pKey("adzuna_id"), state.adzunaAppId);
-      localStorage.setItem(pKey("adzuna_key"), state.adzunaAppKey);
-      localStorage.setItem(pKey("gh_user"), state.ghUser);
-      localStorage.setItem(pKey("gh_repo"), state.ghRepo);
-      localStorage.setItem(pKey("gh_file"), state.ghFile);
-      localStorage.setItem(pKey("gh_token"), state.ghToken);
-      localStorage.setItem(pKey("persona"), state.persona);
-
-      document.getElementById("profile-badge").textContent = state.name;
-      document.getElementById("mem-filename").textContent = state.ghFile;
-
       closeSettings();
-      await pushMemoryToGitHub(`Save config & memory for ${state.ghFile}`);
     }
-
-    function encodeB64(str) {
-      return btoa(unescape(encodeURIComponent(str)));
+    function openSwitchProfile() { document.getElementById("switch-target").value = currentProfile === "erik" ? "alee" : "erik"; document.getElementById("switch-backdrop").style.display = "flex"; }
+    function closeSwitchProfile() { document.getElementById("switch-backdrop").style.display = "none"; }
+    async function confirmSwitchProfile() { const t = document.getElementById("switch-target").value; closeSwitchProfile(); await selectProfile(t); }
+    function openJobFinder() { document.getElementById("jobs-profile-label").textContent = state.name; document.getElementById("jobs-backdrop").style.display = "flex"; }
+    function closeJobFinder() { document.getElementById("jobs-backdrop").style.display = "none"; }
+    async function searchAdzunaJobs() {
+      if (!state.adzunaAppId || !state.adzunaAppKey) return (document.getElementById("adzuna-status").textContent = "Add Adzuna keys in Settings.");
+      const c = document.getElementById("job-country").value, q = document.getElementById("job-query").value.trim(), w = document.getElementById("job-where").value.trim();
+      const res = await fetch(`https://api.adzuna.com/v1/api/jobs/${c}/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=15&what_or=${encodeURIComponent(q)}${w ? `&where=${encodeURIComponent(w)}` : ""}`);
+      const d = await res.json();
+      document.getElementById("adzuna-results").innerHTML = (d.results || []).map(j => `<div class="job-card"><strong>${escapeHtml(j.title || "Role")}</strong><span>${escapeHtml(j.company?.display_name || "")}</span></div>`).join("");
     }
-    function decodeB64(b64) {
-      return decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
-    }
-
-    async function syncMemoryFromGitHub() {
-      if (!state.ghToken || !state.ghUser || !state.ghRepo) {
-        setStatus(null, "Memory local on device");
-        return;
-      }
-      setStatus(null, "Loading private memory...");
-      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
-      try {
-        const res = await fetch(url, {
-          headers: {
-            "Authorization": `Bearer ${state.ghToken}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-        if (res.status === 404) {
-          await pushMemoryToGitHub(`Initialize ${state.ghFile}`);
-          return;
-        }
-        if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
-        const data = await res.json();
-        state.memorySha = data.sha;
-        const decoded = decodeB64(data.content);
-        const { cleanMemory, parsedCfg } = extractConfigFromMarkdown(decoded);
-        state.memory = cleanMemory;
-        applyConfigToState(parsedCfg);
-        applyThemeMode(state.themeMode);
-        document.getElementById("profile-badge").textContent = state.name;
-        document.getElementById("mem-filename").textContent = state.ghFile;
-        localStorage.setItem(pKey("memory"), embedConfigInMarkdown(state.memory, buildConfigPayload()));
-        renderMemory();
-        setStatus("ok", `Loaded from ${state.ghFile}`);
-      } catch (e) {
-        setStatus("err", "Sync error: " + e.message);
-      }
-    }
-
-    async function pushMemoryToGitHub(commitMsg = "Update memory") {
-      const fullMarkdown = embedConfigInMarkdown(state.memory, buildConfigPayload());
-      localStorage.setItem(pKey("memory"), fullMarkdown);
-      renderMemory();
-
-      if (!state.ghToken || !state.ghUser || !state.ghRepo) {
-        setStatus("warn", "Saved locally on device");
-        return;
-      }
-      const url = `https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`;
-      const body = {
-        message: commitMsg,
-        content: encodeB64(fullMarkdown)
-      };
-      if (state.memorySha) body.sha = state.memorySha;
-      let res = await fetch(url, {
-        method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${state.ghToken}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(body)
-      });
-      if (res.status === 409) {
-        const latest = await fetch(url, {
-          headers: {
-            "Authorization": `Bearer ${state.ghToken}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-        if (latest.ok) {
-          const latestData = await latest.json();
-          body.sha = latestData.sha;
-          res = await fetch(url, {
-            method: "PUT",
-            headers: {
-              "Authorization": `Bearer ${state.ghToken}`,
-              "Accept": "application/vnd.github+json",
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body)
-          });
-        }
-      }
-      if (!res.ok) throw new Error(`Push HTTP ${res.status}`);
-      const data = await res.json();
-      state.memorySha = data.content.sha;
-      setStatus("ok", `Saved (${state.ghFile})`);
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function readFileAsText(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsText(file);
-      });
-    }
-
-    async function extractPdfText(file) {
-      try {
-        if (!window.pdfjsLib) return "";
-        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-        const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-        const pages = [];
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          pages.push(content.items.map(item => item.str).join(" "));
-        }
-        return pages.join("\n\n").trim();
-      } catch (e) {
-        return "";
-      }
-    }
-
-    async function extractDocxText(file) {
-      try {
-        const buf = await file.arrayBuffer();
-        const raw = new TextDecoder("latin1").decode(buf);
-        const matches = raw.match(/<w:t[^>]*>([^<]+)<\/w:t>/g);
-        if (matches && matches.length) {
-          return matches.map(m => m.replace(/<[^>]+>/g, "")).join(" ");
-        }
-      } catch (e) {}
-      return "";
-    }
-
-    async function addFilesToStage(fileList) {
-      for (const file of Array.from(fileList)) {
-        const isImage = file.type.startsWith("image/");
-        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-        const isVideo = file.type.startsWith("video/") || /\.(mp4|mov|avi|mkv|webm)$/i.test(file.name);
-        const isDocx = file.name.toLowerCase().endsWith(".docx");
-        const isLarge = file.size > MAX_INLINE_BYTES;
-
-        if (isVideo || isLarge) {
-          const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-          stagedAttachments.push({
-            kind: isVideo ? "video" : "large-file",
-            name: file.name,
-            sizeMb,
-            largeFile: true,
-            text: `[Large/Media File Attached: ${file.name} (${sizeMb} MB, type: ${file.type || "unknown"}). Provide transcript, research context, or key timestamps if specific audio/visual segments require analysis.]`
-          });
-        } else if (isImage || isPdf) {
-          const dataUrl = await readFileAsDataUrl(file);
-          const base64Data = dataUrl.split(",")[1] || "";
-          const mimeType = isPdf ? "application/pdf" : (file.type || "image/png");
-          const extractedPdf = isPdf ? await extractPdfText(file) : "";
-          stagedAttachments.push({
-            kind: isImage ? "image" : "pdf",
-            name: file.name || (isImage ? "pasted-image.png" : "document.pdf"),
-            mimeType,
-            base64: base64Data,
-            dataUrl,
-            text: extractedPdf ? extractedPdf.slice(0, 120000) : ""
-          });
-        } else if (isDocx) {
-          const extracted = await extractDocxText(file);
-          stagedAttachments.push({
-            kind: "text",
-            name: file.name,
-            mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            text: (extracted || "[Word document attached — export as PDF if formatting/tables need full visual parsing.]").slice(0, 120000)
-          });
-        } else {
-          const textContent = await readFileAsText(file);
-          stagedAttachments.push({
-            kind: "text",
-            name: file.name,
-            mimeType: file.type || "text/plain",
-            text: textContent.slice(0, 120000)
-          });
-        }
-      }
-      renderStagedFiles();
-    }
-
-    async function handleFileSelect(e) {
-      if (e.target.files && e.target.files.length) {
-        await addFilesToStage(e.target.files);
-        e.target.value = "";
-      }
-    }
-
-    async function handlePaste(e) {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      const imageFiles = [];
-      for (const item of items) {
-        if (item.kind === "file" && item.type.startsWith("image/")) {
-          const f = item.getAsFile();
-          if (f) imageFiles.push(f);
-        }
-      }
-      if (imageFiles.length) {
-        await addFilesToStage(imageFiles);
-      }
-    }
-
-    function removeStaged(index) {
-      stagedAttachments.splice(index, 1);
-      renderStagedFiles();
-    }
-
-    function renderStagedFiles() {
-      const container = document.getElementById("staged-files");
-      if (!stagedAttachments.length) {
-        container.style.display = "none";
-        container.innerHTML = "";
-        return;
-      }
-      container.style.display = "flex";
-      container.innerHTML = stagedAttachments.map((att, idx) => {
-        const icon = att.kind === "pdf" ? "📄" : att.kind === "video" ? "🎬" : "📝";
-        const thumb = att.kind === "image" ? `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />` : `<span>${icon}</span>`;
-        return `<div class="staged-chip">${thumb}<span>${escapeHtml(att.name)}</span><button type="button" class="remove-chip" onclick="removeStaged(${idx})" title="Remove">✕</button></div>`;
-      }).join("");
-    }
-
-    function stripMarkdownForCopy(md) {
-      return String(md || "")
-        .replace(/```[\s\S]*?```/g, m => m.replace(/```[^\n]*\n?|```/g, ""))
-        .replace(/\*\*([^*]+)\*\*/g, "$1")
-        .replace(/\*([^*]+)\*/g, "$1")
-        .replace(/^#+\s*/gm, "")
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
-        .trim();
-    }
-
-    function addBubble(role, text, attachments = []) {
-      const box = document.getElementById("messages");
-      const div = document.createElement("div");
-      div.className = "msg " + role;
-
-      let attHtml = "";
-      if (attachments && attachments.length) {
-        attHtml = `<div class="msg-attachments">` + attachments.map(a => {
-          if (a.kind === "image" && a.dataUrl) {
-            return `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />`;
-          }
-          const icon = a.kind === "pdf" ? "📄" : a.kind === "video" ? "🎬" : "📝";
-          return `<span class="file-pill">${icon} ${escapeHtml(a.name)}</span>`;
-        }).join("") + `</div>`;
-      }
-
-      const bodyHtml = role === "assistant"
-        ? marked.parse(text)
-        : (text ? escapeHtml(text).replace(/\n/g, "<br>") : "");
-
-      div.innerHTML = attHtml + `<div class="msg-body">${bodyHtml}</div>`;
-
-      if (role === "assistant") {
-        const tools = document.createElement("div");
-        tools.className = "msg-tools";
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "copy-clean-btn";
-        copyBtn.textContent = "📋 Copy Clean Text";
-        copyBtn.onclick = () => {
-          const clean = stripMarkdownForCopy(div.dataset.rawText || text);
-          navigator.clipboard?.writeText(clean).then(() => {
-            copyBtn.textContent = "✅ Copied";
-            setTimeout(() => { copyBtn.textContent = "📋 Copy Clean Text"; }, 1600);
-          }).catch(() => {});
-        };
-        tools.appendChild(copyBtn);
-        div.appendChild(tools);
-      }
-      div.dataset.rawText = text || "";
-
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      return div;
-    }
-
-    function updateAssistantBubble(bubbleDiv, markdownText) {
-      bubbleDiv.dataset.rawText = markdownText;
-      const bodyEl = bubbleDiv.querySelector(".msg-body");
-      if (bodyEl) {
-        bodyEl.innerHTML = marked.parse(markdownText);
-      } else {
-        bubbleDiv.innerHTML = `<div class="msg-body">${marked.parse(markdownText)}</div>`;
-      }
-      document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-
-    function newChat() {
-      state.currentSessionId = null;
-      state.history = [];
-      document.getElementById("messages").innerHTML = "";
-      renderChatList();
-      addBubble("assistant", buildDailyBriefText());
-    }
-
-    function handleKey(e) {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
-    }
-
-    function isCasualReply(text, attachments) {
-      if (attachments && attachments.length > 0) return false;
-      const cleaned = (text || "").toLowerCase().replace(/[!.,?]+/g, "").trim();
-      const casualSet = new Set([
-        "ok", "okay", "k", "kk", "thanks", "thank you", "thank you so much", "thx", "ty",
-        "got it", "noted", "cool", "great", "awesome", "nice", "good", "fine", "yes", "no",
-        "yep", "nope", "sure", "alright", "all right", "understood", "done", "hi", "hello", "hey"
-      ]);
-      return casualSet.has(cleaned);
-    }
-
-    function getAutoReplyForCasual(text) {
-      const cleaned = (text || "").toLowerCase().replace(/[!.,?]+/g, "").trim();
-      if (["hi", "hello", "hey"].includes(cleaned)) {
-        return `Hi **${state.name}**.`;
-      }
-      return `Got it, **${state.name}**.`;
-    }
-
-    function looksLikePastedAdvert(text) {
-      const t = (text || "").trim();
-      if (t.length < 180) return false;
-      const lower = t.toLowerCase();
-      const advertMarkers = [
-        "responsibilities", "duties", "requirements", "qualifications", "salary",
-        "stipend", "phd", "studentship", "closing date", "application", "essential criteria",
-        "desirable", "visa", "sponsorship", "marine", "ocean", "gis", "support worker",
-        "informatics", "clinical coder", "data analyst"
-      ];
-      const hits = advertMarkers.filter(m => lower.includes(m)).length;
-      return hits >= 2;
-    }
-
-    function shouldTriggerMemorySave(text, attachments) {
-      if (attachments && attachments.length > 0) return true;
-      if (looksLikePastedAdvert(text)) return true;
-      const lower = (text || "").toLowerCase();
-      const triggers = [
-        "keep in mind", "save this", "remember this", "remember that", "note this",
-        "don't forget", "dont forget", "my visa", "visa status", "right to work",
-        "my cv", "my resume", "personal statement", "eligibility", "applied for",
-        "job application", "phd", "research proposal", "cover letter", "advert text", "deadline"
-      ];
-      return triggers.some(t => lower.includes(t));
-    }
-
-    function needsDeepCrossCheck(text, attachments) {
-      if (attachments && attachments.length > 0) return true;
-      if (looksLikePastedAdvert(text)) return true;
-      const clean = (text || "").trim();
-      if (clean.length > 260) return true;
-      const lower = clean.toLowerCase();
-      const deepKeywords = [
-        "analyse", "analyze", "analysis", "cross check", "cross-check", "crosscheck",
-        "compare", "evaluate", "research", "coursework", "assignment", "essay",
-        "personal statement", "eligibility", "cv", "resume", "visa", "right to work",
-        "proposal", "phd", "oceanography", "gis", "international law", "review", "draft", "cover letter", "why ", "how "
-      ];
-      return deepKeywords.some(k => lower.includes(k));
-    }
-
-    function buildSystemPrompt() {
-      return `${state.persona}\n\nActive User Profile: ${state.name}\n\n--- PERSISTENT MEMORY (${state.name}) ---\n${state.memory}`;
-    }
-
-    function buildCompactSystemPromptForGroq() {
-      const shortMem = (state.memory || "").slice(0, 3500);
-      return `You are Hail Mary, a helpful personal career and academic advisor for ${state.name}. ${STRICT_IDENTITY_RULE}\n\n--- MEMORY SUMMARY (${state.name}) ---\n${shortMem}`;
-    }
-
-    function estimateTotalChars(messagesArray) {
-      let total = 0;
-      for (const m of messagesArray) {
-        total += (m.content || "").length;
-        if (m.attachments && m.attachments.length) {
-          for (const a of m.attachments) {
-            total += (a.text || "").length;
-          }
-        }
-      }
-      return total;
-    }
-
-    function hasBinaryAttachment(messagesArray) {
-      const last = messagesArray[messagesArray.length - 1];
-      if (!last || !last.attachments) return false;
-      return last.attachments.some(a => (a.kind === "image" || a.kind === "pdf") && a.base64);
-    }
-
-    function buildGeminiContents(messagesArray) {
-      const mapped = messagesArray.map(m => {
-        const parts = [];
-        if (m.attachments && m.attachments.length) {
-          for (const att of m.attachments) {
-            if ((att.kind === "image" || att.kind === "pdf") && att.base64) {
-              parts.push({
-                inlineData: {
-                  mimeType: att.mimeType,
-                  data: att.base64
-                }
-              });
-            } else if (att.text) {
-              parts.push({
-                text: `[Attached File: ${att.name}]\n\`\`\`\n${att.text}\n\`\`\``
-              });
-            } else if (att.name) {
-              parts.push({
-                text: `[Previously attached ${att.kind || "file"}: ${att.name}]`
-              });
-            }
-          }
-        }
-        if (m.content) {
-          parts.push({ text: m.content });
-        }
-        if (!parts.length) {
-          parts.push({ text: "(Attached file)" });
-        }
-        return {
-          role: m.role === "assistant" ? "model" : "user",
-          parts
-        };
-      });
-      while (mapped.length > 1 && mapped[mapped.length - 1].role === "model") {
-        mapped.pop();
-      }
-      return mapped;
-    }
-
-    function isQuotaOrRateError(msg = "") {
-      const m = msg.toLowerCase();
-      return m.includes("quota") || m.includes("rate limit") || m.includes("429") || m.includes("resource_exhausted");
-    }
-
-    async function callGeminiSingle(messagesArray, modelId = "gemini-3.5-flash-lite") {
-      if (!state.geminiKey) throw new Error("Missing Google AI Studio API Key.");
-      const contents = buildGeminiContents(messagesArray);
-      const payload = {
-        systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-        contents
-      };
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 30000);
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          const errMsg = data.error?.message || `Gemini HTTP ${res.status}`;
-          if (res.status === 429 || isQuotaOrRateError(errMsg)) {
-            tripGeminiCooldown();
-          }
-          throw new Error(errMsg);
-        }
-        clearGeminiCooldown();
-        return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "(Empty response)";
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    function formatOpenAiMessages(messagesArray, maxPerMessageChars = 120000) {
-      return messagesArray.map(m => {
-        let extra = "";
-        if (m.attachments && m.attachments.length) {
-          for (const att of m.attachments) {
-            if (att.text) {
-              const snippet = att.text.length > maxPerMessageChars
-                ? att.text.slice(0, maxPerMessageChars) + "\n...[truncated]..."
-                : att.text;
-              extra += `\n\n[Attached File: ${att.name}]\n\`\`\`\n${snippet}\n\`\`\``;
-            } else {
-              extra += `\n\n[Attached ${(att.kind || "file").toUpperCase()}: ${att.name} — no extractable text found in file; state clearly that the file content could not be read rather than guessing.]`;
-            }
-          }
-        }
-        const rawContent = (m.content || "") + extra;
-        return {
-          role: m.role,
-          content: rawContent.length > maxPerMessageChars ? rawContent.slice(0, maxPerMessageChars) + "\n...[truncated]..." : rawContent
-        };
-      });
-    }
-
-    async function callOpenRouterSingle(messagesArray, modelId = "nvidia/nemotron-3-ultra-550b-a55b:free", customSystemOverride = null) {
-      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key.");
-      const systemPrompt = customSystemOverride || buildSystemPrompt();
-      const formatted = formatOpenAiMessages(messagesArray);
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${state.openrouterKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": window.location.origin,
-          "X-Title": "Hail Mary"
-        },
-        body: JSON.stringify({
-          model: modelId,
-          messages: [{ role: "system", content: systemPrompt }, ...formatted]
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || `OpenRouter HTTP ${res.status}`);
-      return data.choices?.[0]?.message?.content || "(Empty response)";
-    }
-
-    async function callGroqSingle(messagesArray, modelId = "openai/gpt-oss-120b", customSystemOverride = null) {
-      if (!state.groqKey) throw new Error("Missing Groq API Key.");
-      const systemPrompt = customSystemOverride || buildCompactSystemPromptForGroq();
-      // Keep only last 4 turns and cap characters so Groq never exceeds its 8,000 TPM free limit
-      const trimmedTurns = messagesArray.slice(-4);
-      const formatted = formatOpenAiMessages(trimmedTurns, 5000);
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${state.groqKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: modelId,
-          messages: [{ role: "system", content: systemPrompt }, ...formatted]
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || `Groq HTTP ${res.status}`);
-      return data.choices?.[0]?.message?.content || "(Empty response)";
-    }
-
-    async function runSingleCall(messagesArray, preferredProvider = "openrouter", preferredModel = "openrouter/free") {
-      const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
-      const totalChars = estimateTotalChars(messagesArray);
-
-      if (preferredProvider === "groq" && state.groqKey) {
-        if (totalChars > GROQ_SAFE_CHAR_LIMIT) {
-          if (state.openrouterKey) {
-            setStatus("warn", "Large message → Auto-routed to OpenRouter (1M free)");
-            return await callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free");
-          }
-          if (geminiAvailable) {
-            setStatus("warn", "Large message → Auto-routed to Gemini");
-            return await callGeminiSingle(messagesArray, "gemini-3.5-flash-lite");
-          }
-        }
-        const gqModel = preferredModel || "openai/gpt-oss-120b";
-        setStatus("ok", `Small chat → Groq (${gqModel})`);
-        return await callGroqSingle(messagesArray, gqModel);
-      }
-
-      if (preferredProvider === "gemini" && geminiAvailable) {
-        try {
-          const out = await callGeminiSingle(messagesArray, preferredModel);
-          setStatus("ok", `Gemini (${preferredModel})`);
-          return out;
-        } catch (err) {
-          if (state.openrouterKey) {
-            setStatus("warn", "Gemini cooldown → OpenRouter (1M free)");
-            return await callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free");
-          }
-          if (state.groqKey && totalChars <= GROQ_SAFE_CHAR_LIMIT) {
-            setStatus("warn", "Gemini cooldown → Groq");
-            return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
-          }
-          throw err;
-        }
-      }
-
-      if (state.openrouterKey) {
-        const orModel = preferredProvider === "openrouter" ? preferredModel : "nvidia/nemotron-3-ultra-550b-a55b:free";
-        setStatus("ok", `OpenRouter (${orModel})`);
-        return await callOpenRouterSingle(messagesArray, orModel);
-      }
-
-      if (geminiAvailable) {
-        const gModel = preferredProvider === "gemini" ? preferredModel : "gemini-3.5-flash-lite";
-        const out = await callGeminiSingle(messagesArray, gModel);
-        setStatus("ok", `Gemini (${gModel})`);
-        return out;
-      }
-
-      if (state.groqKey) {
-        setStatus("ok", "Groq (trimmed)");
-        return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
-      }
-
-      throw new Error("No available API key or active provider.");
-    }
-
-    async function callLLM(messagesArray, hasLargeOrVideo = false, isDeepTask = false) {
-      const provider = document.getElementById("provider").value;
-      const model = document.getElementById("model").value;
-      const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
-      const totalChars = estimateTotalChars(messagesArray);
-      const hasMedia = hasBinaryAttachment(messagesArray);
-
-      // Manual overrides
-      if (provider === "groq") {
-        return await runSingleCall(messagesArray, "groq", model);
-      }
-      if (provider === "openrouter") {
-        return await runSingleCall(messagesArray, "openrouter", model);
-      }
-      if (provider === "gemini") {
-        return await runSingleCall(messagesArray, "gemini", model);
-      }
-
-      // SMART MODE: Small → Groq | PDF/Image/General → Gemini | Large text/adverts/backup → OpenRouter
-      if (hasMedia && geminiAvailable) {
-        return await runSingleCall(messagesArray, "gemini", "gemini-3.5-flash-lite");
-      }
-
-      if (hasLargeOrVideo || totalChars > GROQ_SAFE_CHAR_LIMIT) {
-        if (state.openrouterKey) {
-          return await runSingleCall(messagesArray, "openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free");
-        }
-        if (geminiAvailable) {
-          return await runSingleCall(messagesArray, "gemini", "gemini-3.5-flash-lite");
-        }
-      }
-
-      if (!isDeepTask && totalChars <= GROQ_SAFE_CHAR_LIMIT && state.groqKey) {
-        return await runSingleCall(messagesArray, "groq", "openai/gpt-oss-120b");
-      }
-
-      if (geminiAvailable) {
-        return await runSingleCall(messagesArray, "gemini", "gemini-3.5-flash-lite");
-      }
-
-      if (state.openrouterKey) {
-        return await runSingleCall(messagesArray, "openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free");
-      }
-
-      if (state.groqKey) {
-        return await runSingleCall(messagesArray, "groq", "openai/gpt-oss-120b");
-      }
-
-      throw new Error("No available API key or active provider.");
-    }
-
-    async function sendMessage() {
-      const input = document.getElementById("prompt");
-      const rawText = input.value.trim();
-      if (!rawText && !stagedAttachments.length) return;
-
-      const attachmentsForMsg = [...stagedAttachments];
-      stagedAttachments = [];
-      renderStagedFiles();
-      input.value = "";
-
-      const autoAdvertPrompt = looksLikePastedAdvert(rawText)
-        ? `${rawText}\n\n[Advisor Check: Evaluate fit against my profile & memory using a 50%+ match floor, check salary/stipend & visa/settlement/funding rules, highlight transferable strengths & gaps, and give clear step-by-step guidance on how to apply.]`
-        : rawText;
-
-      addBubble("user", rawText, attachmentsForMsg);
-      state.history.push({ role: "user", content: autoAdvertPrompt, attachments: attachmentsForMsg });
-      saveCurrentSessionToHistory(rawText, attachmentsForMsg);
-
-      if (isCasualReply(rawText, attachmentsForMsg)) {
-        const autoReply = getAutoReplyForCasual(rawText);
-        state.history.push({ role: "assistant", content: autoReply });
-        saveCurrentSessionToHistory(rawText, attachmentsForMsg);
-        addBubble("assistant", autoReply);
-        return;
-      }
-
-      const btn = document.getElementById("send-btn");
-      btn.disabled = true;
-      const hasLargeOrVideo = attachmentsForMsg.some(a => a.largeFile || a.kind === "video");
-      const isDeepTask = needsDeepCrossCheck(autoAdvertPrompt, attachmentsForMsg);
-      const thinking = addBubble("assistant", "_Thinking..._");
-
-      try {
-        const reply = await callLLM(state.history, hasLargeOrVideo, isDeepTask);
-        state.history.push({ role: "assistant", content: reply });
-        saveCurrentSessionToHistory(rawText, attachmentsForMsg);
-        updateAssistantBubble(thinking, reply);
-
-        if (state.autoSave && shouldTriggerMemorySave(rawText, attachmentsForMsg)) {
-          distillMemory(true);
-        }
-      } catch (err) {
-        updateAssistantBubble(thinking, `<span style="color:var(--red);">Error: ${escapeHtml(err.message)}</span>`);
-        setStatus("err", err.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function distillMemory(silent = false) {
-      if (state.history.length < 2) {
-        if (!silent) alert("Have a short exchange first so there is something to save!");
-        return;
-      }
-      if (isDistilling) return;
-      isDistilling = true;
-      setStatus(null, "Saving guided notes...");
-
-      try {
-        const recentTurns = state.history.slice(-6);
-        const distillPrompt = [
-          ...recentTurns,
-          {
-            role: "user",
-            content: MEMORY_DISTILL_INSTRUCTIONS
-          }
-        ];
-
-        let updated = "";
-        if (state.openrouterKey) {
-          try {
-            updated = await callOpenRouterSingle(distillPrompt, "nvidia/nemotron-3-ultra-550b-a55b:free");
-          } catch (e) {
-            if (state.geminiKey && !isGeminiInCooldown()) {
-              updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite");
-            } else if (state.groqKey) {
-              updated = await callGroqSingle(distillPrompt, "openai/gpt-oss-120b");
-            } else {
-              throw e;
-            }
-          }
-        } else if (state.geminiKey && !isGeminiInCooldown()) {
-          try {
-            updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite");
-          } catch (e) {
-            if (state.groqKey) {
-              updated = await callGroqSingle(distillPrompt, "openai/gpt-oss-120b");
-            } else {
-              throw e;
-            }
-          }
-        } else if (state.groqKey) {
-          updated = await callGroqSingle(distillPrompt, "openai/gpt-oss-120b");
-        } else {
-          throw new Error("No active model key available for memory synthesis.");
-        }
-
-        const { cleanMemory } = extractConfigFromMarkdown(updated.replace(/^```markdown\n?|```$/g, "").trim());
-        state.memory = cleanMemory;
-        await pushMemoryToGitHub(`Update ${state.ghFile}`);
-        if (!silent) {
-          addBubble("assistant", `✅ **Notes organized & saved** to \`${state.ghFile}\`.`);
-        }
-      } catch (err) {
-        setStatus("err", "Save error: " + err.message);
-      } finally {
-        isDistilling = false;
-      }
-    }
+    async function distillMemory() {}
 
     applyThemeMode(localStorage.getItem("hm_global_theme_mode") || "dark");
     updateModelList();
