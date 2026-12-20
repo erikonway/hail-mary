@@ -702,6 +702,7 @@
         <select id="provider" onchange="updateModelList()">
           <option value="smart">Smart Mode (1 API Chat, Cross-Check Deep Analysis)</option>
           <option value="openrouter">OpenRouter Only (Fast & Free Models)</option>
+          <option value="groq">Groq Only (Ultra-Fast Free Models)</option>
           <option value="gemini">Google AI Studio Only (Gemini)</option>
         </select>
         <select id="model"></select>
@@ -956,6 +957,10 @@
         <label>OpenRouter API Key</label>
         <input type="password" id="cfg-openrouter" autocomplete="off" />
       </div>
+      <div class="field">
+        <label>Groq API Key (Free Ultra-Fast)</label>
+        <input type="password" id="cfg-groq" autocomplete="off" placeholder="gsk_..." />
+      </div>
       <div class="row">
         <div class="field">
           <label>Adzuna App ID (UK, EU, AU, NZ & Global)</label>
@@ -1055,6 +1060,11 @@
         { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (Free)" },
         { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (Free)" }
       ],
+      groq: [
+        { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Free Fast Flagship)" },
+        { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (Ultra-Fast Free)" },
+        { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B (Free)" }
+      ],
       gemini: [
         { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
         { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite" }
@@ -1066,7 +1076,7 @@ STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, o
 
     const POLICY_AND_COACH_RULES = `
 Policy & Career Coaching Grounding (December 2026):
-- Kishore Clement and Aleesha Albert both work as support workers and pursue well-paid jobs alongside higher studies, PhDs, and ocean/marine-related work (including geography/GIS and international/maritime law). Keep each user's profile, CV, visa/funding status, shortlist, and applications strictly separate.
+- Kishore Clement and Aleesha Albert both work as support workers and pursue well-paid jobs (including beginner/entry-level healthcare data & informatics roles like Health Informatics Support Worker, Clinical Systems Support Officer, Data Quality/Admin Officer, Accredited Clinical Coder, and Junior Data Analyst) alongside higher studies, PhDs, and ocean/marine-related work (including geography/GIS and international/maritime law). Keep each user's profile, CV, visa/funding status, shortlist, and applications strictly separate.
 - When evaluating UK work or settlement options around December 2026 / January 2027: the UK Home Office laid Statement of Changes HC 791 on 10 December 2026 introducing Earned Settlement from 27 January 2027 (shifting standard Skilled Worker settlement from 5 to 10 years unless qualifying via £50,271+ salary as a one-off window within 28 days of completing 5 years, eligible RQF Level 6+ public service roles, or qualifying pre-12 May 2025 transitional care/worker rows requiring £25,000+ plus going rate and 12-month actual pay), while the Immigration Salary List is abolished from 1 January 2027 and replaced by a 28-classification schedule with transitional protections.
 - When evaluating UKRI PhD stipends for 2026/27 (from 1 October 2026): minimum stipend is £21,805/year (£23,805 with London weighting where offered), with minimum fee level £5,238 (UKRI covers up to home fee rates; international applicants may face extra fee gaps unless waived/covered).
 - Never mention PhDs or personal study plans in top header labels or outside the unlocked user's own workspace.
@@ -1077,14 +1087,14 @@ Policy & Career Coaching Grounding (December 2026):
         name: "Kishore Clement",
         isAdmin: true,
         file: "memory-erik.md",
-        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Kishore Clement (support worker seeking well-paid employment, stepping-stone roles, higher studies, PhD options, and ocean/geography/GIS/international-law opportunities). Keep Kishore Clement's records strictly separate from Aleesha Albert." + POLICY_AND_COACH_RULES,
+        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Kishore Clement (support worker seeking well-paid employment, beginner/entry-level healthcare data & informatics roles, stepping-stone roles, higher studies, PhD options, and ocean/geography/GIS/international-law opportunities). Keep Kishore Clement's records strictly separate from Aleesha Albert." + POLICY_AND_COACH_RULES,
         starterMemory: "# Kishore Clement's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Fresh start: add your current CV, support worker experience, and ocean/GIS/law/PhD goals.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Fresh memory initialized for Kishore Clement.\n"
       },
       alee: {
         name: "Aleesha Albert",
         isAdmin: false,
         file: "memory-alee.md",
-        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Aleesha Albert (support worker seeking well-paid employment, stepping-stone roles, higher studies, and ocean/marine-related research or career options). Keep Aleesha Albert's background, goals, CV, visa status, shortlist, and applications strictly separate from Kishore Clement." + POLICY_AND_COACH_RULES,
+        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Aleesha Albert (support worker seeking well-paid employment, beginner/entry-level healthcare data & informatics roles, stepping-stone roles, higher studies, and ocean/marine-related research or career options). Keep Aleesha Albert's background, goals, CV, visa status, shortlist, and applications strictly separate from Kishore Clement." + POLICY_AND_COACH_RULES,
         starterMemory: "# Aleesha Albert's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Fresh start: add your current CV, support worker experience, and career/higher-study/ocean goals.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Fresh memory initialized for Aleesha Albert.\n"
       }
     };
@@ -1094,7 +1104,7 @@ Policy & Career Coaching Grounding (December 2026):
 Organize and maintain these clear Markdown sections:
 1. ## Visa, Funding & Right-to-Work Status (visa type, validity/dates, fee status, sponsorship/settlement notes, preferred countries)
 2. ## CV, Academic & Support Worker Background (degrees, ocean/GIS/law or subject specialties, support worker experience, certifications — preserve a comprehensive structured summary if a CV or LinkedIn PDF was uploaded)
-3. ## Active Applications, Shortlist & Deadlines (for each shortlisted or applied job, bridge role, or PhD: Title, Employer/University, Country, Salary/Stipend, Deadline/Status, Match/Eligibility Fit, and Key Notes)
+3. ## Active Applications, Shortlist & Deadlines (for each shortlisted or applied job, bridge role, beginner health data role, or PhD: Title, Employer/University, Country, Salary/Stipend, Deadline/Status, Match/Eligibility Fit, and Key Notes)
 4. ## Coursework, Research & Notes (ongoing assignments, research interests, preferences, deadlines, or key instructions)
 
 Rules:
@@ -1215,9 +1225,10 @@ Rules:
       }
 
       const domainBoosts = [
-        "support", "care", "health", "nhs", "marine", "ocean", "oceanography",
-        "gis", "spatial", "geography", "environment", "coastal", "hydrographic",
-        "maritime", "international law", "phd", "research", "coordinator", "analyst"
+        "support", "care", "health", "nhs", "informatics", "clinical", "coder", "data",
+        "marine", "ocean", "oceanography", "gis", "spatial", "geography", "environment",
+        "coastal", "hydrographic", "maritime", "international law", "phd", "research",
+        "coordinator", "analyst"
       ];
       for (const term of domainBoosts) {
         if (combined.includes(term) && (memLower.includes(term) || queryText.toLowerCase().includes(term))) {
@@ -1711,6 +1722,7 @@ Rules:
         themeMode: state.themeMode || "dark",
         geminiKey: state.geminiKey,
         openrouterKey: state.openrouterKey,
+        groqKey: state.groqKey || "",
         adzunaAppId: state.adzunaAppId || "",
         adzunaAppKey: state.adzunaAppKey || "",
         ghUser: state.ghUser,
@@ -1735,6 +1747,7 @@ Rules:
       }
       if (typeof cfg.geminiKey === "string" && cfg.geminiKey.trim()) state.geminiKey = cfg.geminiKey.trim();
       if (typeof cfg.openrouterKey === "string" && cfg.openrouterKey.trim()) state.openrouterKey = cfg.openrouterKey.trim();
+      if (typeof cfg.groqKey === "string" && cfg.groqKey.trim()) state.groqKey = cfg.groqKey.trim();
       if (typeof cfg.adzunaAppId === "string" && cfg.adzunaAppId.trim()) state.adzunaAppId = cfg.adzunaAppId.trim();
       if (typeof cfg.adzunaAppKey === "string" && cfg.adzunaAppKey.trim()) state.adzunaAppKey = cfg.adzunaAppKey.trim();
       if (typeof cfg.ghUser === "string" && cfg.ghUser.trim()) state.ghUser = cfg.ghUser.trim();
@@ -1749,6 +1762,7 @@ Rules:
       localStorage.setItem(pKey("name"), state.name);
       if (state.geminiKey) localStorage.setItem(pKey("gemini"), state.geminiKey);
       if (state.openrouterKey) localStorage.setItem(pKey("openrouter"), state.openrouterKey);
+      if (state.groqKey) localStorage.setItem(pKey("groq"), state.groqKey);
       if (state.adzunaAppId) localStorage.setItem(pKey("adzuna_id"), state.adzunaAppId);
       if (state.adzunaAppKey) localStorage.setItem(pKey("adzuna_key"), state.adzunaAppKey);
       if (state.ghUser) localStorage.setItem(pKey("gh_user"), state.ghUser);
@@ -1866,6 +1880,7 @@ Rules:
         themeMode: savedTheme === "normal" ? "normal" : "dark",
         geminiKey: localStorage.getItem(pKey("gemini")) || "",
         openrouterKey: localStorage.getItem(pKey("openrouter")) || "",
+        groqKey: localStorage.getItem(pKey("groq")) || "",
         adzunaAppId: localStorage.getItem(pKey("adzuna_id")) || "",
         adzunaAppKey: localStorage.getItem(pKey("adzuna_key")) || "",
         ghUser: localStorage.getItem(pKey("gh_user")) || "",
@@ -2223,6 +2238,7 @@ Rules:
 
       document.getElementById("cfg-gemini").value = state.geminiKey;
       document.getElementById("cfg-openrouter").value = state.openrouterKey;
+      document.getElementById("cfg-groq").value = state.groqKey || "";
       document.getElementById("cfg-adzuna-id").value = state.adzunaAppId;
       document.getElementById("cfg-adzuna-key").value = state.adzunaAppKey;
       document.getElementById("cfg-gh-user").value = state.ghUser;
@@ -2257,6 +2273,7 @@ Rules:
       state.name = document.getElementById("cfg-name").value.trim() || PROFILE_DEFAULTS[currentProfile].name;
       state.geminiKey = document.getElementById("cfg-gemini").value.trim();
       state.openrouterKey = document.getElementById("cfg-openrouter").value.trim();
+      state.groqKey = document.getElementById("cfg-groq").value.trim();
       state.adzunaAppId = document.getElementById("cfg-adzuna-id").value.trim();
       state.adzunaAppKey = document.getElementById("cfg-adzuna-key").value.trim();
       state.ghUser = document.getElementById("cfg-gh-user").value.trim();
@@ -2273,6 +2290,7 @@ Rules:
       localStorage.setItem(pKey("name"), state.name);
       localStorage.setItem(pKey("gemini"), state.geminiKey);
       localStorage.setItem(pKey("openrouter"), state.openrouterKey);
+      localStorage.setItem(pKey("groq"), state.groqKey);
       localStorage.setItem(pKey("adzuna_id"), state.adzunaAppId);
       localStorage.setItem(pKey("adzuna_key"), state.adzunaAppKey);
       localStorage.setItem(pKey("gh_user"), state.ghUser);
@@ -2635,7 +2653,8 @@ Rules:
       const advertMarkers = [
         "responsibilities", "duties", "requirements", "qualifications", "salary",
         "stipend", "phd", "studentship", "closing date", "application", "essential criteria",
-        "desirable", "visa", "sponsorship", "marine", "ocean", "gis", "support worker"
+        "desirable", "visa", "sponsorship", "marine", "ocean", "gis", "support worker",
+        "informatics", "clinical coder", "data analyst"
       ];
       const hits = advertMarkers.filter(m => lower.includes(m)).length;
       return hits >= 2;
@@ -2749,10 +2768,8 @@ Rules:
       }
     }
 
-    async function callOpenRouterSingle(messagesArray, modelId = "openrouter/free", customSystemOverride = null) {
-      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key.");
-      const systemPrompt = customSystemOverride || buildSystemPrompt();
-      const formatted = messagesArray.map(m => {
+    function formatOpenAiMessages(messagesArray) {
+      return messagesArray.map(m => {
         let extra = "";
         if (m.attachments && m.attachments.length) {
           for (const att of m.attachments) {
@@ -2768,6 +2785,12 @@ Rules:
           content: (m.content || "") + extra
         };
       });
+    }
+
+    async function callOpenRouterSingle(messagesArray, modelId = "openrouter/free", customSystemOverride = null) {
+      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key.");
+      const systemPrompt = customSystemOverride || buildSystemPrompt();
+      const formatted = formatOpenAiMessages(messagesArray);
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -2786,8 +2809,34 @@ Rules:
       return data.choices?.[0]?.message?.content || "(Empty response)";
     }
 
+    async function callGroqSingle(messagesArray, modelId = "openai/gpt-oss-120b", customSystemOverride = null) {
+      if (!state.groqKey) throw new Error("Missing Groq API Key.");
+      const systemPrompt = customSystemOverride || buildSystemPrompt();
+      const formatted = formatOpenAiMessages(messagesArray);
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${state.groqKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: modelId,
+          messages: [{ role: "system", content: systemPrompt }, ...formatted]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || `Groq HTTP ${res.status}`);
+      return data.choices?.[0]?.message?.content || "(Empty response)";
+    }
+
     async function runSingleCall(messagesArray, preferredProvider = "openrouter", preferredModel = "openrouter/free") {
       const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
+
+      if (preferredProvider === "groq" && state.groqKey) {
+        const gqModel = preferredModel || "openai/gpt-oss-120b";
+        setStatus("ok", `Single call: Groq (${gqModel})`);
+        return await callGroqSingle(messagesArray, gqModel);
+      }
 
       if (preferredProvider === "gemini" && geminiAvailable) {
         try {
@@ -2795,6 +2844,10 @@ Rules:
           setStatus("ok", `Single call: Gemini (${preferredModel})`);
           return out;
         } catch (err) {
+          if (state.groqKey) {
+            setStatus("warn", "Gemini cooldown → Single call: Groq");
+            return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
+          }
           if (state.openrouterKey) {
             setStatus("warn", "Gemini cooldown → Single call: OpenRouter");
             return await callOpenRouterSingle(messagesArray, "openrouter/free");
@@ -2803,10 +2856,20 @@ Rules:
         }
       }
 
+      if (state.groqKey && preferredProvider !== "openrouter") {
+        setStatus("ok", "Single call: Groq (Fast)");
+        return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
+      }
+
       if (state.openrouterKey) {
         const orModel = preferredProvider === "openrouter" ? preferredModel : "openrouter/free";
         setStatus("ok", "Single call: OpenRouter");
         return await callOpenRouterSingle(messagesArray, orModel);
+      }
+
+      if (state.groqKey) {
+        setStatus("ok", "Single call: Groq (Fast)");
+        return await callGroqSingle(messagesArray, "openai/gpt-oss-120b");
       }
 
       if (geminiAvailable) {
@@ -2824,9 +2887,13 @@ Rules:
       const model = document.getElementById("model").value;
       const geminiAvailable = Boolean(state.geminiKey) && !isGeminiInCooldown();
 
+      if (provider === "groq") {
+        return await runSingleCall(messagesArray, "groq", model);
+      }
+
       if (hasLargeOrVideo || provider === "openrouter" || !isDeepTask) {
-        const targetProvider = provider === "gemini" ? "gemini" : "openrouter";
-        const targetModel = provider === "smart" ? "openrouter/free" : model;
+        const targetProvider = provider === "gemini" ? "gemini" : (provider === "smart" && state.groqKey ? "groq" : "openrouter");
+        const targetModel = provider === "smart" ? (state.groqKey ? "openai/gpt-oss-120b" : "openrouter/free") : model;
         return await runSingleCall(messagesArray, targetProvider, targetModel);
       }
 
@@ -2834,13 +2901,19 @@ Rules:
         return await runSingleCall(messagesArray, "gemini", model);
       }
 
+      if (!geminiAvailable && !state.openrouterKey && state.groqKey) {
+        return await runSingleCall(messagesArray, "groq", "openai/gpt-oss-120b");
+      }
+
       if (!geminiAvailable || !state.openrouterKey) {
-        return await runSingleCall(messagesArray, geminiAvailable ? "gemini" : "openrouter", "openrouter/free");
+        return await runSingleCall(messagesArray, geminiAvailable ? "gemini" : (state.groqKey ? "groq" : "openrouter"), "openrouter/free");
       }
 
       const [gRes, oRes] = await Promise.allSettled([
         callGeminiSingle(messagesArray, "gemini-3.5-flash-lite"),
-        callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free")
+        state.groqKey
+          ? callGroqSingle(messagesArray, "openai/gpt-oss-120b")
+          : callOpenRouterSingle(messagesArray, "nvidia/nemotron-3-ultra-550b-a55b:free")
       ]);
 
       const gText = gRes.status === "fulfilled" ? gRes.value : null;
@@ -2851,7 +2924,7 @@ Rules:
         return gText;
       }
       if (oText && !gText) {
-        setStatus("warn", isGeminiInCooldown() ? "Gemini cooldown → OpenRouter" : "Deep analysis: OpenRouter");
+        setStatus("warn", isGeminiInCooldown() ? "Gemini cooldown → Backup" : (state.groqKey ? "Deep analysis: Groq" : "Deep analysis: OpenRouter"));
         return oText;
       }
       if (!gText && !oText) {
@@ -2868,7 +2941,7 @@ Rules:
 
       try {
         const synthesized = await callOpenRouterSingle(synthesisPrompt, "openrouter/free");
-        setStatus("ok", "Cross-checked: Gemini + OpenRouter");
+        setStatus("ok", state.groqKey ? "Cross-checked: Gemini + Groq" : "Cross-checked: Gemini + OpenRouter");
         return synthesized;
       } catch (e) {
         setStatus("ok", "Deep analysis: Gemini");
@@ -2945,7 +3018,19 @@ Rules:
         ];
 
         let updated = "";
-        if (state.geminiKey && !isGeminiInCooldown()) {
+        if (state.groqKey) {
+          try {
+            updated = await callGroqSingle(distillPrompt, "openai/gpt-oss-120b");
+          } catch (e) {
+            if (state.geminiKey && !isGeminiInCooldown()) {
+              updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite");
+            } else if (state.openrouterKey) {
+              updated = await callOpenRouterSingle(distillPrompt, "openrouter/free");
+            } else {
+              throw e;
+            }
+          }
+        } else if (state.geminiKey && !isGeminiInCooldown()) {
           try {
             updated = await callGeminiSingle(distillPrompt, "gemini-3.5-flash-lite");
           } catch (e) {
