@@ -140,7 +140,7 @@
       margin-top: 2px;
     }
 
-    /* Chat History List */
+    /* 30-Day Chat History List */
     #chat-list {
       flex: 1.1;
       min-height: 100px;
@@ -162,6 +162,8 @@
       border-radius: 6px;
       cursor: pointer;
       border: 1px solid transparent;
+      background: transparent;
+      transition: 0.12s;
     }
     .chat-item:hover { background: var(--surface-2); }
     .chat-item.active { background: rgba(47,129,247,0.14); border-color: rgba(47,129,247,0.45); }
@@ -234,7 +236,6 @@
     }
     select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent-hover); }
     input:disabled { opacity: 0.45; cursor: not-allowed; }
-
     #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
     .msg {
       position: relative;
@@ -344,6 +345,7 @@
       padding: 5px 10px;
       font-size: 0.8rem;
     }
+    .staged-chip img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
     .remove-chip { background: transparent; border: none; color: var(--muted); padding: 0 2px; font-size: 0.9rem; line-height: 1; }
     .remove-chip:hover { color: var(--red); }
 
@@ -384,8 +386,34 @@
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; color: var(--muted); }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 145px; }
-    .job-results { display: flex; flex-direction: column; gap: 10px; max-height: 330px; overflow-y: auto; }
+
+    .hub-greeting { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; line-height: 1.45; }
+    .tab-bar { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 140px; font-weight: 600; background: var(--bg); }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .track-group { display: flex; flex-direction: column; gap: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .track-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-btn { font-size: 0.76rem; padding: 4px 9px; border-radius: 999px; background: var(--surface); }
+    .job-results { display: flex; flex-direction: column; gap: 10px; max-height: 330px; overflow-y: auto; padding-right: 4px; }
     .job-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .job-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .job-card-title { font-weight: 700; font-size: 0.95rem; }
+    .match-pill { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .match-high { background: rgba(63,185,80,0.16); color: var(--green); border: 1px solid rgba(63,185,80,0.4); }
+    .match-mid { background: rgba(210,153,34,0.16); color: var(--amber); border: 1px solid rgba(210,153,34,0.4); }
+    .job-card-meta { font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .salary-pill { display: inline-block; background: rgba(63,185,80,0.14); color: var(--green); border: 1px solid rgba(63,185,80,0.35); padding: 1px 7px; border-radius: 999px; font-weight: 600; }
+    .visa-tag { display: inline-block; background: rgba(47,129,247,0.12); color: var(--accent-hover); border: 1px solid rgba(47,129,247,0.3); padding: 1px 7px; border-radius: 999px; font-size: 0.73rem; }
+    .job-fit-note { font-size: 0.82rem; background: var(--surface); border-left: 3px solid var(--accent); padding: 6px 9px; border-radius: 6px; line-height: 1.4; }
+    .job-card-snippet { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+    .job-card-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 4px; align-items: center; }
+    .funnel-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px; }
+    .portal-link { display: flex; flex-direction: column; gap: 3px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-decoration: none; color: var(--text); }
+    .portal-link:hover { border-color: var(--accent-hover); }
+    .portal-link strong { font-size: 0.84rem; color: var(--accent-hover); }
+    .portal-link span { font-size: 0.75rem; color: var(--muted); line-height: 1.35; }
     @media (max-width: 760px) { #sidebar { display: none; } }
   </style>
 </head>
@@ -394,8 +422,14 @@
     <div id="login-card">
       <h1>Hail Mary</h1>
       <p id="login-sub">Sign in with username and number code</p>
-      <div class="field"><label>Username</label><input type="text" id="login-user" autocomplete="username" placeholder="erik or alee" onkeydown="handleLoginKey(event)" /></div>
-      <div class="field"><label>Number Code</label><input type="password" id="login-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="4+ digits" onkeydown="handleLoginKey(event)" /></div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="login-user" autocomplete="username" placeholder="erik or alee" onkeydown="handleLoginKey(event)" />
+      </div>
+      <div class="field">
+        <label>Number Code</label>
+        <input type="password" id="login-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="4+ digits" onkeydown="handleLoginKey(event)" />
+      </div>
       <div id="login-error" class="login-error"></div>
       <button class="primary" onclick="submitLogin()">Unlock</button>
     </div>
@@ -413,16 +447,33 @@
     </div>
     <div style="display:flex; gap:6px;">
       <button style="flex:1.4;" onclick="openJobFinder()">💼 Jobs, Ocean & PhD</button>
-      <button style="flex:1;" onclick="purgeLargeChats()">🧹 Trim Large</button>
+      <button style="flex:1;" onclick="purgeLargeChats()" title="Delete chats over ~25k characters">🧹 Trim Large</button>
     </div>
     <button onclick="openSettings()">⚙️ Profile Keys & Persona</button>
-    <div class="toggle-row"><span>Smart Auto-Save</span><input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" /></div>
-    <div class="toggle-row"><span>GitHub Chat Backup</span><input type="checkbox" id="chat-backup-toggle" onchange="toggleChatBackup()" /></div>
-    <div class="section-label"><span>Recent Chats (30d / Pin)</span><span id="chat-count">0</span></div>
+    <div class="toggle-row" title="Saves when files are attached or when you say 'keep in mind' / 'save this'">
+      <span>Smart Auto-Save</span>
+      <input type="checkbox" id="autosave-toggle" checked onchange="toggleAutoSave()" />
+    </div>
+    <div class="toggle-row" title="Keeps 30-day default retention while optionally backing up chats to your private GitHub repo">
+      <span>GitHub Chat Backup</span>
+      <input type="checkbox" id="chat-backup-toggle" onchange="toggleChatBackup()" />
+    </div>
+
+    <div class="section-label">
+      <span>Recent Chats (30d / Pin)</span>
+      <span id="chat-count">0</span>
+    </div>
     <div id="chat-list"></div>
-    <div class="section-label"><span>Memory (<span id="mem-filename">memory-erik.md</span>)</span></div>
+
+    <div class="section-label">
+      <span>Memory (<span id="mem-filename">memory-erik.md</span>)</span>
+    </div>
     <div id="memory-preview">No memory loaded yet.</div>
-    <div class="status"><span id="sync-dot" class="dot"></span><span id="sync-text">Not connected</span></div>
+
+    <div class="status">
+      <span id="sync-dot" class="dot"></span>
+      <span id="sync-text">Not connected</span>
+    </div>
   </aside>
 
   <main id="main">
@@ -437,15 +488,15 @@
         <select id="model"></select>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button onclick="openJobFinder()">💼 Jobs & PhDs</button>
-        <button id="theme-toggle-btn" onclick="toggleThemeMode()">☀️ Normal</button>
-        <button onclick="openSwitchProfile()">🔀 Switch</button>
-        <button onclick="distillMemory(false)">🧠 Save Now</button>
+        <button onclick="openJobFinder()" title="Good-Salary Jobs + Ocean, GIS, International Law & PhD Applications">💼 Jobs & PhDs</button>
+        <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="Switch between Normal (Light) and Dark mode">☀️ Normal</button>
+        <button onclick="openSwitchProfile()" title="Switch profile">🔀 Switch</button>
+        <button onclick="distillMemory(false)" title="Save & organize notes right now">🧠 Save Now</button>
         <button onclick="openSettings()">⚙️</button>
       </div>
     </header>
 
-    <!-- WhatsApp-style Top Selection Bar -->
+    <!-- WhatsApp-style Top Selection Action Bar -->
     <div id="selection-bar">
       <div class="selection-left">
         <button type="button" onclick="clearSelection()" title="Cancel selection">✕</button>
@@ -468,38 +519,157 @@
       <div id="staged-files"></div>
       <div id="composer">
         <input type="file" id="file-input" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.md,.csv,.json,.py,.r,.tex,.html,.xml,.log,.yaml,.yml" style="display:none;" onchange="handleFileSelect(event)" />
-        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()">📎</button>
-        <textarea id="prompt" rows="2" placeholder="Ask anything, tick messages above to reply/copy/delete, or attach files..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
+        <button id="attach-btn" type="button" onclick="document.getElementById('file-input').click()" title="Attach CV, PDF, Word doc, video, screenshot, or text file">📎</button>
+        <textarea id="prompt" rows="2" placeholder="Ask anything, tick messages above to reply/copy/delete, attach files, or say 'keep in mind...' to save..." onkeydown="handleKey(event)" onpaste="handlePaste(event)"></textarea>
         <button class="primary" id="send-btn" onclick="sendMessage()">Send</button>
       </div>
     </div>
   </main>
 
-  <!-- Jobs Hub Modal -->
+  <!-- Dual-Track Jobs, Ocean & PhD Hub Modal -->
   <div id="jobs-backdrop" class="backdrop">
     <div id="jobs-box" class="modal-box">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3>💼 Jobs, Ocean & PhD Hub (<span id="jobs-profile-label">Kishore Clement</span>)</h3>
-        <button onclick="closeJobFinder()">✕</button>
+        <h3 style="font-size:1.08rem;">💼 Jobs, Ocean & PhD Hub (<span id="jobs-profile-label">Kishore Clement</span>)</h3>
+        <button onclick="closeJobFinder()" style="padding:4px 9px;">✕</button>
       </div>
-      <div class="row">
-        <div class="field"><label>Country</label><select id="job-country"><option value="gb" selected>🇬🇧 UK</option><option value="au">🇦🇺 Australia</option><option value="nz">🇳🇿 NZ</option><option value="de">🇩🇪 Germany</option></select></div>
-        <div class="field"><label>Keywords</label><input type="text" id="job-query" value="Support Worker" /></div>
-        <div class="field"><label>City</label><input type="text" id="job-where" value="Bradford" /></div>
+      <div id="hub-greeting" class="hub-greeting"></div>
+      <div class="tab-bar">
+        <button id="tab-btn-search" class="tab-btn active" onclick="switchJobTab('search')">🔍 Smart Match (50%+ Top 10s)</button>
+        <button id="tab-btn-shortlist" class="tab-btn" onclick="switchJobTab('shortlist')">⭐ Shortlist (<span id="shortlist-count">0</span>)</button>
+        <button id="tab-btn-portals" class="tab-btn" onclick="switchJobTab('portals')">🎓 PhD, Ocean & Public Boards</button>
+        <button id="tab-btn-paste" class="tab-btn" onclick="switchJobTab('paste')">📝 Apply / Proposal Support</button>
       </div>
-      <button class="primary" onclick="searchAdzunaJobs()">Search (50%+ Match)</button>
-      <div id="adzuna-status" style="font-size:0.8rem; color:var(--muted);"></div>
-      <div id="adzuna-results" class="job-results"></div>
+
+      <div id="job-tab-search" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="row">
+          <div class="track-group">
+            <div class="track-title">Track 1: Good-Salary Jobs & Bridge Roles</div>
+            <div class="preset-row">
+              <button class="preset-btn" onclick="applySearchPreset('support_high')">💷 Senior / Complex Support</button>
+              <button class="preset-btn" onclick="applySearchPreset('healthcare_nhs')">🏥 Healthcare / NHS / Care Lead</button>
+              <button class="preset-btn" onclick="applySearchPreset('bridge_role')">🌉 Stepping-Stone Bridge</button>
+              <button class="preset-btn" onclick="applySearchPreset('marine_ops')">⚓ Marine / Port / Env Ops</button>
+            </div>
+          </div>
+          <div class="track-group">
+            <div class="track-title">Track 2: Ocean, GIS, Law & PhDs</div>
+            <div class="preset-row">
+              <button class="preset-btn" onclick="applySearchPreset('oceanography')">🌊 Oceanography & Marine</button>
+              <button class="preset-btn" onclick="applySearchPreset('gis')">🗺️ Geography & GIS</button>
+              <button class="preset-btn" onclick="applySearchPreset('law')">⚖️ International / Maritime Law</button>
+              <button class="preset-btn" onclick="applySearchPreset('phd')">🎓 PhD / Research Fellow</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Country</label>
+            <select id="job-country" onchange="onJobCountryChange()">
+              <option value="gb" selected>🇬🇧 United Kingdom (GBP £)</option>
+              <option value="au">🇦🇺 Australia (AUD $)</option>
+              <option value="nz">🇳🇿 New Zealand (NZD $)</option>
+              <option value="de">🇩🇪 Germany (EUR €)</option>
+              <option value="nl">🇳🇱 Netherlands (EUR €)</option>
+              <option value="ch">🇨🇭 Switzerland (CHF )</option>
+              <option value="fr">🇫🇷 France (EUR €)</option>
+              <option value="ca">🇨🇦 Canada (CAD $)</option>
+              <option value="us">🇺🇸 United States (USD $)</option>
+              <option value="sg">🇸🇬 Singapore (SGD $)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Keywords</label>
+            <input type="text" id="job-query" value="Support Worker" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          </div>
+          <div class="field">
+            <label>City / Region (Blank = All)</label>
+            <input type="text" id="job-where" value="Bradford" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAdzunaJobs();}" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Minimum Annual Salary (Optional)</label>
+            <input type="number" id="job-min-salary" placeholder="e.g. 28000" min="0" step="1000" />
+          </div>
+          <div class="field">
+            <label>Primary Ranking Priority</label>
+            <select id="job-sort">
+              <option value="relevance" selected>Best Profile Match First</option>
+              <option value="salary">Highest Salary First</option>
+              <option value="date">Most Recent First</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+          <button onclick="openSettings(); closeJobFinder();" style="font-size:0.78rem;">🔑 Set Adzuna API Keys</button>
+          <button class="primary" id="adzuna-search-btn" onclick="searchAdzunaJobs()">Find Top 10 Matches (50%+)</button>
+        </div>
+        <div id="adzuna-status" style="font-size:0.8rem; color:var(--muted);"></div>
+        <div id="adzuna-results" class="job-results"></div>
+        <div id="funnel-footer" class="funnel-footer"></div>
+      </div>
+
+      <div id="job-tab-shortlist" style="display:none; flex-direction:column; gap:10px;">
+        <div id="shortlist-results" class="job-results"></div>
+      </div>
+
+      <div id="job-tab-portals" style="display:none; flex-direction:column; gap:10px;">
+        <div class="portal-grid">
+          <a class="portal-link" href="https://www.findaphd.com/phds/?Keywords=marine+ocean+gis+law" target="_blank" rel="noopener"><strong>FindAPhD ↗</strong><span>Funded PhDs, oceanography, marine spatial planning & governance.</span></a>
+          <a class="portal-link" href="https://www.jobs.ac.uk/search/?keywords=oceanography+marine+gis+international+law" target="_blank" rel="noopener"><strong>Jobs.ac.uk ↗</strong><span>University research associates, PhD studentships & law roles.</span></a>
+          <a class="portal-link" href="https://euraxess.ec.europa.eu/jobs/search?keywords=marine+oceanography+international+law" target="_blank" rel="noopener"><strong>EURAXESS ↗</strong><span>European PhDs, MSCA fellowships & marine law.</span></a>
+          <a class="portal-link" href="https://www.jobs.nhs.uk/" target="_blank" rel="noopener"><strong>NHS Jobs ↗</strong><span>Direct UK healthcare, support & informatics roles.</span></a>
+        </div>
+      </div>
+
+      <div id="job-tab-paste" style="display:none; flex-direction:column; gap:10px;">
+        <div class="row">
+          <div class="field"><label>Job / PhD Project Title</label><input type="text" id="paste-job-title" /></div>
+          <div class="field"><label>Employer / University / Country</label><input type="text" id="paste-job-org" /></div>
+        </div>
+        <div class="field">
+          <label>Full Advert Description</label>
+          <textarea id="paste-job-text" rows="7"></textarea>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          <button onclick="runPastedJobAction('eligibility')">✅ Check Fit, Pay & Visa</button>
+          <button onclick="runPastedJobAction('proposal')">🔬 PhD Proposal & Supervisor Email</button>
+          <button class="primary" onclick="runPastedJobAction('tailor')">✨ Prepare My Application</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Switch Profile Modal -->
   <div id="switch-backdrop" class="backdrop">
     <div id="switch-box" class="modal-box">
-      <h3>🔀 Switch Profile</h3>
-      <div class="field"><label>Target</label><select id="switch-target"><option value="erik">Kishore Clement</option><option value="alee">Aleesha Albert</option></select></div>
+      <h3 style="font-size:1.05rem;">🔀 Switch Profile</h3>
+      <p id="switch-hint" style="font-size:0.8rem; color:var(--muted);"></p>
+      <div class="field">
+        <label>Target Profile</label>
+        <select id="switch-target" onchange="syncSwitchPinLabels()">
+          <option value="erik">Kishore Clement (Code 1)</option>
+          <option value="alee">Aleesha Albert (Code 2)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Kishore Clement Number Code (Code 1)</label>
+        <input type="password" id="switch-pin-1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" onkeydown="handleSwitchKey(event)" />
+      </div>
+      <div class="field">
+        <label>Aleesha Albert Number Code (Code 2)</label>
+        <input type="password" id="switch-pin-2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" onkeydown="handleSwitchKey(event)" />
+      </div>
+      <div class="field">
+        <label>Extra Switch Option</label>
+        <select id="switch-extra-mode" onchange="syncSwitchPinLabels()">
+          <option value="unlocked">Keep session unlocked after switching</option>
+          <option value="require_code">Require opposite person's code to switch</option>
+        </select>
+      </div>
       <div id="switch-error" class="login-error"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
         <button onclick="closeSwitchProfile()">Cancel</button>
         <button class="primary" onclick="confirmSwitchProfile()">Switch Now</button>
       </div>
@@ -509,26 +679,38 @@
   <!-- Settings Modal -->
   <div id="modal-backdrop" class="backdrop">
     <div id="modal" class="modal-box">
-      <h3 id="modal-title">Profile Configuration</h3>
-      <div class="field"><label>Display Name</label><input type="text" id="cfg-name" /></div>
-      <div class="field"><label>Admin New PIN</label><input type="password" id="cfg-pin" inputmode="numeric" /></div>
-      <div class="field"><label>Gemini API Key</label><input type="password" id="cfg-gemini" /></div>
-      <div class="field"><label>OpenRouter API Key</label><input type="password" id="cfg-openrouter" /></div>
-      <div class="field"><label>Groq API Key</label><input type="password" id="cfg-groq" /></div>
+      <h3 id="modal-title" style="font-size:1.05rem;">Hail Mary — Profile Configuration</h3>
+      <div class="field"><label>Display Name</label><input type="text" id="cfg-name" autocomplete="off" /></div>
+      <div class="field"><label>Admin Approval & New Number Code</label><input type="password" id="cfg-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" /></div>
+      <div class="field"><label>Google AI Studio API Key</label><input type="password" id="cfg-gemini" autocomplete="off" /></div>
+      <div class="field"><label>OpenRouter API Key</label><input type="password" id="cfg-openrouter" autocomplete="off" /></div>
+      <div class="field"><label>Groq API Key (Free Ultra-Fast)</label><input type="password" id="cfg-groq" autocomplete="off" placeholder="gsk_..." /></div>
       <div class="row">
-        <div class="field"><label>Adzuna App ID</label><input type="text" id="cfg-adzuna-id" /></div>
-        <div class="field"><label>Adzuna App Key</label><input type="password" id="cfg-adzuna-key" /></div>
+        <div class="field"><label>Adzuna App ID</label><input type="text" id="cfg-adzuna-id" autocomplete="off" /></div>
+        <div class="field"><label>Adzuna App Key</label><input type="password" id="cfg-adzuna-key" autocomplete="off" /></div>
       </div>
       <div class="row">
-        <div class="field"><label>GitHub User</label><input type="text" id="cfg-gh-user" /></div>
-        <div class="field"><label>GitHub Repo</label><input type="text" id="cfg-gh-repo" /></div>
+        <div class="field"><label>GitHub Username</label><input type="text" id="cfg-gh-user" autocomplete="off" /></div>
+        <div class="field"><label>Private Memory Repo</label><input type="text" id="cfg-gh-repo" autocomplete="off" /></div>
       </div>
-      <div class="field"><label>Memory File</label><input type="text" id="cfg-gh-file" /></div>
-      <div class="field"><label>GitHub Token</label><input type="password" id="cfg-gh-token" /></div>
-      <div class="field"><label>Persona</label><textarea id="cfg-persona" rows="3"></textarea></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <div class="field"><label>Memory File Path in Repo</label><input type="text" id="cfg-gh-file" autocomplete="off" /></div>
+      <div class="field"><label>GitHub Fine-Grained Token</label><input type="password" id="cfg-gh-token" autocomplete="off" /></div>
+      <div class="field"><label>Core Persona, Career & Research Goals</label><textarea id="cfg-persona" rows="3"></textarea></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
         <button onclick="closeSettings()">Cancel</button>
         <button class="primary" onclick="saveSettings()">Save & Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30-Day Expiration Pop-Up Warning -->
+  <div id="expiry-backdrop" class="backdrop">
+    <div id="expiry-box" class="modal-box">
+      <h3 style="font-size:1.05rem; color:var(--amber);">⏳ Chat Expiration Notice</h3>
+      <p id="expiry-message" style="font-size:0.92rem; line-height:1.5;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button style="color:var(--red); border-color:rgba(248,81,73,0.4);" onclick="confirmDeleteExpiring()">Delete Now</button>
+        <button class="primary" onclick="keepExpiringChat()">Keep It (Extend 30 Days)</button>
       </div>
     </div>
   </div>
@@ -536,22 +718,50 @@
   <script>
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const GEMINI_COOLDOWN_MS = 10 * 60 * 1000;
+    const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
     const GROQ_SAFE_CHAR_LIMIT = 14000;
     const LARGE_CHAT_THRESHOLD = 25000;
-    const MAX_INLINE_BYTES = 4.5 * 1024 * 1024;
+    const MATCH_CUTOFF = 50;
+    const BATCH_SIZE = 10;
     const CONFIG_START = "<!-- HAIL_MARY_CONFIG_START -->";
     const CONFIG_END = "<!-- HAIL_MARY_CONFIG_END -->";
+
+    const COUNTRY_META = {
+      gb: { name: "United Kingdom", currency: "£" },
+      au: { name: "Australia", currency: "AUD $" },
+      nz: { name: "New Zealand", currency: "NZD $" },
+      de: { name: "Germany", currency: "€" },
+      nl: { name: "Netherlands", currency: "€" },
+      ch: { name: "Switzerland", currency: "CHF " },
+      fr: { name: "France", currency: "€" },
+      ca: { name: "Canada", currency: "CAD $" },
+      us: { name: "United States", currency: "USD $" },
+      sg: { name: "Singapore", currency: "SGD $" }
+    };
+
+    const SEARCH_PRESETS = {
+      support_high: { query: "Senior Support Worker Complex Care Team Leader", clearWhere: false },
+      healthcare_nhs: { query: "Healthcare Assistant Clinical Support NHS Coordinator", clearWhere: false },
+      bridge_role: { query: "Research Assistant Marine Technician GIS Officer Project Coordinator", clearWhere: true },
+      marine_ops: { query: "Marine Coastal Environmental Port Hydrographic", clearWhere: true },
+      oceanography: { query: "oceanography marine coastal hydrographic ocean", clearWhere: true },
+      gis: { query: "GIS spatial geography remote sensing geospatial", clearWhere: true },
+      law: { query: "international law maritime ocean governance environmental law", clearWhere: true },
+      phd: { query: "PhD studentship doctoral research fellow marine ocean GIS", clearWhere: true }
+    };
 
     const MODELS = {
       smart: [{ id: "smart-default", name: "Auto: Small→Groq, PDF/Img→Gemini, Large→OpenRouter" }],
       openrouter: [
         { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (1M Free)" },
         { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (262K Free)" },
-        { id: "openrouter/free", name: "OpenRouter Free Router" }
+        { id: "openrouter/free", name: "OpenRouter Free Router (Auto)" }
       ],
       groq: [
-        { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Free Fast)" },
-        { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (Ultra-Fast Free)" }
+        { id: "openai/gpt-oss-120b", name: "GPT-OSS 120B (Free Fast Flagship)" },
+        { id: "openai/gpt-oss-20b", name: "GPT-OSS 20B (Ultra-Fast Free)" },
+        { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B (Free)" }
       ],
       gemini: [
         { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash" },
@@ -559,39 +769,62 @@
       ]
     };
 
-    const STRICT_IDENTITY_RULE = "\nSTRICT IDENTITY RULE: Use ONLY facts in persistent memory, this chat, or attached files.";
+    const STRICT_IDENTITY_RULE = `
+STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, or web biographies for Kishore Clement or Aleesha Albert. Never guess, invent, or pull biographical details from training data about other people with similar names. Use ONLY facts explicitly written in the PERSISTENT MEMORY section below or shared in this chat or attached files.`;
+
     const PROFILE_DEFAULTS = {
-      erik: { name: "Kishore Clement", isAdmin: true, file: "memory-erik.md", persona: "You are Hail Mary for Kishore Clement." + STRICT_IDENTITY_RULE, starterMemory: "# Kishore Clement's Memory\n" },
-      alee: { name: "Aleesha Albert", isAdmin: false, file: "memory-alee.md", persona: "You are Hail Mary for Aleesha Albert." + STRICT_IDENTITY_RULE, starterMemory: "# Aleesha Albert's Memory\n" }
+      erik: {
+        name: "Kishore Clement",
+        isAdmin: true,
+        file: "memory-erik.md",
+        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Kishore Clement." + STRICT_IDENTITY_RULE,
+        starterMemory: "# Kishore Clement's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Fresh start.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Fresh memory initialized.\n"
+      },
+      alee: {
+        name: "Aleesha Albert",
+        isAdmin: false,
+        file: "memory-alee.md",
+        persona: "You are Hail Mary, a friendly, sharp personal career and academic advisor for Aleesha Albert." + STRICT_IDENTITY_RULE,
+        starterMemory: "# Aleesha Albert's Memory\n\n## Visa, Funding & Right-to-Work Status\n- Not recorded yet.\n\n## CV, Academic & Support Worker Background\n- Fresh start.\n\n## Active Applications, Shortlist & Deadlines\n- Not recorded yet.\n\n## Coursework, Research & Notes\n- Fresh memory initialized.\n"
+      }
     };
+
+    const MEMORY_DISTILL_INSTRUCTIONS = `Merge new facts into the existing Markdown memory without losing prior records. Return ONLY the updated Markdown document.`;
 
     let currentProfile = null;
     let state = {};
     let stagedAttachments = [];
     let selectedIndices = new Set();
     let activeReply = null;
+    let isDistilling = false;
+    let expiryQueue = [];
+    let activeExpirySession = null;
+    let scoredQualifyingJobs = [];
+    let visibleBatchCount = BATCH_SIZE;
+    let lastAdzunaCountry = "gb";
 
-    function pKeyFor(pid, k) { return `hm_${pid}_${k}`; }
+    function pKeyFor(profileId, k) { return `hm_${profileId}_${k}`; }
     function pKey(k) { return `hm_${currentProfile}_${k}`; }
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function encodeB64(str) { return btoa(unescape(encodeURIComponent(str))); }
     function decodeB64(b64) { return decodeURIComponent(escape(atob(b64.replace(/\n/g, "")))); }
 
     function applyThemeMode(mode) {
-      const n = mode === "normal" ? "normal" : "dark";
-      document.body.classList.toggle("normal-mode", n === "normal");
-      document.getElementById("theme-toggle-btn").textContent = n === "normal" ? "🌙 Dark" : "☀️ Normal";
-      if (currentProfile) { state.themeMode = n; localStorage.setItem(pKey("theme_mode"), n); }
-      else localStorage.setItem("hm_global_theme_mode", n);
+      const normalized = mode === "normal" ? "normal" : "dark";
+      document.body.classList.toggle("normal-mode", normalized === "normal");
+      const btn = document.getElementById("theme-toggle-btn");
+      if (btn) btn.textContent = normalized === "normal" ? "🌙 Dark" : "☀️ Normal";
+      if (currentProfile) {
+        state.themeMode = normalized;
+        localStorage.setItem(pKey("theme_mode"), normalized);
+      } else {
+        localStorage.setItem("hm_global_theme_mode", normalized);
+      }
     }
     function toggleThemeMode() { applyThemeMode(document.body.classList.contains("normal-mode") ? "dark" : "normal"); }
-    function updateModelList() {
-      const p = document.getElementById("provider").value;
-      document.getElementById("model").innerHTML = MODELS[p].map(m => `<option value="${m.id}">${m.name}</option>`).join("");
-    }
 
-    function resolveProfileId(raw) {
-      const u = (raw || "").trim().toLowerCase();
+    function resolveProfileId(rawUser) {
+      const u = (rawUser || "").trim().toLowerCase();
       if (["erik", "kishore", "kishore clement"].includes(u)) return "erik";
       if (["alee", "aleesha", "aleesha albert"].includes(u)) return "alee";
       return null;
@@ -600,38 +833,106 @@
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
+    function setLoginError(msg) { document.getElementById("login-error").textContent = msg || ""; }
     function handleLoginKey(e) { if (e.key === "Enter") { e.preventDefault(); submitLogin(); } }
+
+    async function getStoredPinHashForProfile(profileId) {
+      const localHash = localStorage.getItem(pKeyFor(profileId, "pin_hash"));
+      if (localHash) return localHash;
+      const rawMem = localStorage.getItem(pKeyFor(profileId, "memory"));
+      if (rawMem) {
+        const { parsedCfg } = extractConfigFromMarkdown(rawMem);
+        if (parsedCfg?.pinHash) {
+          localStorage.setItem(pKeyFor(profileId, "pin_hash"), parsedCfg.pinHash);
+          return parsedCfg.pinHash;
+        }
+      }
+      return "";
+    }
+
     async function submitLogin() {
-      const pid = resolveProfileId(document.getElementById("login-user").value);
+      setLoginError("");
+      const profileId = resolveProfileId(document.getElementById("login-user").value);
       const pin = document.getElementById("login-pin").value.trim();
-      const err = document.getElementById("login-error");
-      if (!pid) return (err.textContent = "Invalid username.");
-      if (!/^\d{4,}$/.test(pin)) return (err.textContent = "Enter 4+ digit code.");
-      const h = await hashPin(pin);
-      const stored = localStorage.getItem(pKeyFor(pid, "pin_hash"));
-      if (!stored) {
-        if (pid !== "erik") return (err.textContent = "Code not set.");
-        localStorage.setItem(pKeyFor(pid, "pin_hash"), h);
-      } else if (stored !== h) return (err.textContent = "Incorrect code.");
+      if (!profileId) return setLoginError("Invalid username.");
+      if (!/^\d{4,}$/.test(pin)) return setLoginError("Enter your numeric code (4+ digits).");
+      const enteredHash = await hashPin(pin);
+      const storedHash = await getStoredPinHashForProfile(profileId);
+      if (!storedHash) {
+        if (profileId !== "erik") return setLoginError("Code not initialized yet.");
+        localStorage.setItem(pKeyFor(profileId, "pin_hash"), enteredHash);
+      } else if (enteredHash !== storedHash) {
+        return setLoginError("Incorrect number code.");
+      }
+      document.getElementById("login-pin").value = "";
       document.getElementById("login-screen").style.display = "none";
-      selectProfile(pid);
-    }
-    function lockToLogin() { clearSelection(); clearReplyTarget(); currentProfile = null; document.getElementById("login-screen").style.display = "flex"; }
-
-    function extractConfigFromMarkdown(raw) {
-      const s = raw.indexOf(CONFIG_START), e = raw.indexOf(CONFIG_END);
-      return { cleanMemory: (s !== -1 && e !== -1) ? (raw.slice(0, s) + raw.slice(e + CONFIG_END.length)).trim() + "\n" : raw };
+      selectProfile(profileId);
     }
 
-    function loadProfileState(pid) {
-      currentProfile = pid;
-      const def = PROFILE_DEFAULTS[pid];
-      let sessions = [], shortlist = [];
-      try { sessions = JSON.parse(localStorage.getItem(pKey("sessions")) || "[]"); } catch (_) {}
-      try { shortlist = JSON.parse(localStorage.getItem(pKey("shortlist")) || "[]"); } catch (_) {}
+    function lockToLogin() {
+      closeSettings(); closeSwitchProfile(); closeJobFinder(); clearSelection(); clearReplyTarget();
+      stagedAttachments = []; renderStagedFiles();
+      document.getElementById("prompt").value = "";
+      currentProfile = null;
+      setLoginError("");
+      document.getElementById("login-screen").style.display = "flex";
+    }
+
+    function isGeminiInCooldown() { return Boolean(state.geminiCooldownUntil && Date.now() < state.geminiCooldownUntil); }
+    function tripGeminiCooldown() { state.geminiCooldownUntil = Date.now() + GEMINI_COOLDOWN_MS; localStorage.setItem(pKey("gemini_cooldown_until"), String(state.geminiCooldownUntil)); }
+    function clearGeminiCooldown() { state.geminiCooldownUntil = 0; localStorage.removeItem(pKey("gemini_cooldown_until")); }
+
+    function extractConfigFromMarkdown(mdText) {
+      const raw = String(mdText || "");
+      const s = raw.indexOf(CONFIG_START);
+      const e = raw.indexOf(CONFIG_END);
+      const cleanMemory = (s !== -1 && e !== -1 && e > s) ? (raw.slice(0, s) + raw.slice(e + CONFIG_END.length)).trim() + "\n" : raw;
+      let parsedCfg = null;
+      if (s !== -1 && e !== -1 && e > s) {
+        const inner = raw.slice(s + CONFIG_START.length, e).trim();
+        const m = inner.match(/```json\s*([\s\S]*?)```/i) || [null, inner];
+        try { parsedCfg = JSON.parse(m[1].trim()); } catch (_) {}
+      }
+      return { cleanMemory, parsedCfg };
+    }
+    function embedConfigInMarkdown(cleanMemory, cfg) {
+      return `${String(cleanMemory || "").trim()}\n\n${CONFIG_START}\n\`\`\`json\n${JSON.stringify(cfg, null, 2)}\n\`\`\`\n${CONFIG_END}\n`;
+    }
+    function buildConfigPayload() {
+      return {
+        name: state.name, pinHash: state.pinHash || "", themeMode: state.themeMode || "dark",
+        geminiKey: state.geminiKey, openrouterKey: state.openrouterKey, groqKey: state.groqKey || "",
+        adzunaAppId: state.adzunaAppId || "", adzunaAppKey: state.adzunaAppKey || "",
+        ghUser: state.ghUser, ghRepo: state.ghRepo, ghFile: state.ghFile, ghToken: state.ghToken, persona: state.persona
+      };
+    }
+    function applyConfigToState(cfg) {
+      if (!cfg || typeof cfg !== "object") return;
+      const def = PROFILE_DEFAULTS[currentProfile];
+      if (cfg.name) state.name = String(cfg.name).trim() || def.name;
+      if (cfg.pinHash) state.pinHash = cfg.pinHash;
+      if (cfg.themeMode === "normal" || cfg.themeMode === "dark") state.themeMode = cfg.themeMode;
+      for (const k of ["geminiKey","openrouterKey","groqKey","adzunaAppId","adzunaAppKey","ghUser","ghRepo","ghFile","ghToken"]) {
+        if (typeof cfg[k] === "string" && cfg[k].trim()) state[k] = cfg[k].trim();
+      }
+      if (typeof cfg.persona === "string" && cfg.persona.trim()) {
+        state.persona = cfg.persona.includes("STRICT IDENTITY RULE:") ? cfg.persona : (cfg.persona + STRICT_IDENTITY_RULE);
+      }
+    }
+
+    function loadProfileState(profileId) {
+      currentProfile = profileId;
+      const def = PROFILE_DEFAULTS[profileId];
+      let savedSessions = [], savedShortlist = [];
+      try { savedSessions = JSON.parse(localStorage.getItem(pKey("sessions")) || "[]"); } catch (_) {}
+      try { savedShortlist = JSON.parse(localStorage.getItem(pKey("shortlist")) || "[]"); } catch (_) {}
+      const rawMem = localStorage.getItem(pKey("memory")) || def.starterMemory;
+      const { cleanMemory, parsedCfg } = extractConfigFromMarkdown(rawMem);
+      const rawPersona = localStorage.getItem(pKey("persona")) || def.persona;
       state = {
         name: localStorage.getItem(pKey("name")) || def.name,
         isAdmin: Boolean(def.isAdmin),
+        pinHash: localStorage.getItem(pKey("pin_hash")) || "",
         themeMode: localStorage.getItem(pKey("theme_mode")) || localStorage.getItem("hm_global_theme_mode") || "dark",
         geminiKey: localStorage.getItem(pKey("gemini")) || "",
         openrouterKey: localStorage.getItem(pKey("openrouter")) || "",
@@ -642,83 +943,160 @@
         ghRepo: localStorage.getItem(pKey("gh_repo")) || "",
         ghFile: localStorage.getItem(pKey("gh_file")) || def.file,
         ghToken: localStorage.getItem(pKey("gh_token")) || "",
-        persona: localStorage.getItem(pKey("persona")) || def.persona,
-        memory: extractConfigFromMarkdown(localStorage.getItem(pKey("memory")) || def.starterMemory).cleanMemory,
+        persona: rawPersona.includes("STRICT IDENTITY RULE:") ? rawPersona : (rawPersona + STRICT_IDENTITY_RULE),
+        memory: cleanMemory,
         autoSave: localStorage.getItem(pKey("autosave")) !== "false",
         chatBackup: localStorage.getItem(pKey("chat_backup")) === "true",
-        sessions, shortlist, currentSessionId: null, history: []
+        geminiCooldownUntil: Number(localStorage.getItem(pKey("gemini_cooldown_until")) || "0"),
+        memorySha: null, chatBackupSha: null,
+        sessions: savedSessions, shortlist: savedShortlist,
+        currentSessionId: null, history: []
       };
+      applyConfigToState(parsedCfg);
       applyThemeMode(state.themeMode);
     }
 
-    async function selectProfile(pid) {
-      loadProfileState(pid);
-      clearSelection(); clearReplyTarget();
-      const badge = document.getElementById("profile-badge");
-      badge.textContent = state.name;
-      badge.className = "badge" + (pid === "alee" ? " alee" : "");
-      document.getElementById("mem-filename").textContent = state.ghFile;
-      document.getElementById("memory-preview").textContent = state.memory;
-      renderChatList();
-      if (state.sessions.length) loadSession(state.sessions[0].id); else newChat();
+    /* Chat Size & Bulk Trim */
+    function estimateSessionChars(session) {
+      return (session.history || []).reduce((sum, m) => {
+        const attChars = (m.attachments || []).reduce((aSum, a) => aSum + (a.text || "").length, 0);
+        return sum + (m.content || "").length + attChars;
+      }, 0);
     }
 
-    function estimateSessionChars(s) {
-      return (s.history || []).reduce((sum, m) => sum + (m.content || "").length + (m.attachments || []).reduce((a, x) => a + (x.text || "").length, 0), 0);
-    }
-    function purgeLargeChats() {
-      const large = state.sessions.filter(s => estimateSessionChars(s) >= LARGE_CHAT_THRESHOLD);
-      if (!large.length) return alert("No large chats found.");
-      if (!confirm(`Delete ${large.length} large chat(s)?`)) return;
+    function purgeLargeChats(thresholdChars = LARGE_CHAT_THRESHOLD) {
+      const large = state.sessions.filter(s => estimateSessionChars(s) >= thresholdChars);
+      if (!large.length) {
+        alert(`No large chats found above ~${Math.round(thresholdChars / 1000)}k characters.`);
+        return;
+      }
+      const preview = large.slice(0, 6).map(s => `• ${s.title} (~${Math.round(estimateSessionChars(s) / 1000)}k chars)`).join("\n");
+      if (!confirm(`Delete ${large.length} large chat(s)?\n\n${preview}`)) return;
       const ids = new Set(large.map(s => s.id));
       state.sessions = state.sessions.filter(s => !ids.has(s.id));
       persistSessions();
       if (ids.has(state.currentSessionId)) newChat();
+      setStatus("ok", `Deleted ${large.length} large chat(s)`);
+    }
+
+    function getCompactSessions() {
+      return state.sessions.slice(0, 40).map(s => ({
+        ...s,
+        history: s.history.map(m => ({
+          role: m.role,
+          content: m.content,
+          replyTo: m.replyTo || null,
+          attachments: (m.attachments || []).map(a => ({ kind: a.kind, name: a.name, text: a.text ? a.text.slice(0, 120000) : undefined }))
+        }))
+      }));
     }
 
     function persistSessions() {
-      const compact = state.sessions.slice(0, 40).map(s => ({
-        ...s,
-        history: s.history.map(m => ({ role: m.role, content: m.content, replyTo: m.replyTo || null, attachments: (m.attachments || []).map(a => ({ kind: a.kind, name: a.name, text: a.text ? a.text.slice(0, 120000) : undefined })) }))
-      }));
-      localStorage.setItem(pKey("sessions"), JSON.stringify(compact));
+      const compact = getCompactSessions();
+      try { localStorage.setItem(pKey("sessions"), JSON.stringify(compact)); } catch (_) {}
       renderChatList();
+      if (state.chatBackup && state.ghToken && state.ghUser && state.ghRepo) backupChatsToGitHub(compact).catch(() => {});
+    }
+
+    async function backupChatsToGitHub(compactSessions = null) {
+      if (!state.ghToken || !state.ghUser || !state.ghRepo) return;
+      const path = `chats-${currentProfile}.json`;
+      const body = { message: `Backup ${path}`, content: encodeB64(JSON.stringify(compactSessions || getCompactSessions(), null, 2)) };
+      if (state.chatBackupSha) body.sha = state.chatBackupSha;
+      const res = await fetch(`https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${path}`, {
+        method: "PUT",
+        headers: { "Authorization": `Bearer ${state.ghToken}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) { const d = await res.json(); state.chatBackupSha = d.content?.sha || state.chatBackupSha; }
+    }
+
+    function formatRemaining(msLeft) {
+      if (msLeft <= 0) return "now";
+      const hours = Math.ceil(msLeft / (60 * 60 * 1000));
+      return hours < 24 ? `${hours}h` : `${Math.ceil(msLeft / ONE_DAY_MS)}d`;
+    }
+
+    function checkExpiringSessions() {
+      const now = Date.now();
+      expiryQueue = state.sessions.filter(s => !s.pinned && (s.expiresAt - now) <= ONE_DAY_MS);
+      showNextExpiryPrompt();
+    }
+    function showNextExpiryPrompt() {
+      if (!expiryQueue.length) { document.getElementById("expiry-backdrop").style.display = "none"; activeExpirySession = null; return; }
+      activeExpirySession = expiryQueue.shift();
+      document.getElementById("expiry-message").innerHTML = `<strong>"${escapeHtml(activeExpirySession.title)}"</strong> expires in <strong>${formatRemaining(activeExpirySession.expiresAt - Date.now())}</strong>.`;
+      document.getElementById("expiry-backdrop").style.display = "flex";
+    }
+    function keepExpiringChat() {
+      if (activeExpirySession) {
+        const s = state.sessions.find(x => x.id === activeExpirySession.id);
+        if (s) { s.expiresAt = Date.now() + THIRTY_DAYS_MS; persistSessions(); }
+      }
+      showNextExpiryPrompt();
+    }
+    function confirmDeleteExpiring() {
+      if (activeExpirySession) deleteSessionById(activeExpirySession.id, true);
+      showNextExpiryPrompt();
+    }
+
+    function togglePinSessionById(id, e) { if (e) e.stopPropagation(); const s = state.sessions.find(x => x.id === id); if (!s) return; s.pinned = !s.pinned; if (!s.pinned) s.expiresAt = Date.now() + THIRTY_DAYS_MS; persistSessions(); }
+    function keepSessionById(id, e) { if (e) e.stopPropagation(); const s = state.sessions.find(x => x.id === id); if (!s) return; s.expiresAt = Date.now() + THIRTY_DAYS_MS; persistSessions(); }
+    function deleteSessionById(id, skipConfirm = false, e = null) {
+      if (e) e.stopPropagation();
+      const s = state.sessions.find(x => x.id === id); if (!s) return;
+      if (!skipConfirm && !confirm(`Delete "${s.title}"?`)) return;
+      state.sessions = state.sessions.filter(x => x.id !== id);
+      persistSessions();
+      if (state.currentSessionId === id) newChat();
     }
 
     function renderChatList() {
       const list = document.getElementById("chat-list");
       document.getElementById("chat-count").textContent = state.sessions.length;
+      if (!state.sessions.length) {
+        list.innerHTML = `<div style="font-size:0.76rem; color:var(--muted); padding:6px;">No saved chats yet.</div>`;
+        return;
+      }
       const now = Date.now();
       list.innerHTML = state.sessions.map(s => {
         const kb = Math.max(1, Math.round(estimateSessionChars(s) / 1000));
-        const ttl = s.pinned ? `📌 Pinned · ~${kb}k` : `${Math.max(0, Math.ceil((s.expiresAt - now) / ONE_DAY_MS))}d left · ~${kb}k`;
-        return `<div class="chat-item${s.id === state.currentSessionId ? " active" : ""}" onclick="loadSession('${s.id}')">
-          <div class="chat-meta"><div class="chat-title">${escapeHtml(s.title)}</div><div class="chat-ttl">${ttl}</div></div>
-          <div class="chat-actions"><button class="mini-btn del" onclick="deleteSessionById('${s.id}', event)">🗑️</button></div>
-        </div>`;
+        const ttl = s.pinned
+          ? `<div class="chat-ttl pinned">📌 Pinned · ~${kb}k</div>`
+          : `<div class="chat-ttl${(s.expiresAt - now) <= ONE_DAY_MS * 2 ? " soon" : ""}">${Math.max(0, Math.ceil((s.expiresAt - now) / ONE_DAY_MS))}d left · ~${kb}k</div>`;
+        return `
+          <div class="chat-item${s.id === state.currentSessionId ? " active" : ""}" onclick="loadSession('${s.id}')">
+            <div class="chat-meta"><div class="chat-title">${escapeHtml(s.title)}</div>${ttl}</div>
+            <div class="chat-actions">
+              <button class="mini-btn${s.pinned ? " active-pin" : ""}" onclick="togglePinSessionById('${s.id}', event)">📌</button>
+              <button class="mini-btn" onclick="keepSessionById('${s.id}', event)">↻</button>
+              <button class="mini-btn del" onclick="deleteSessionById('${s.id}', false, event)">🗑️</button>
+            </div>
+          </div>`;
       }).join("");
     }
 
-    function deleteSessionById(id, e) {
-      if (e) e.stopPropagation();
-      state.sessions = state.sessions.filter(s => s.id !== id);
-      persistSessions();
-      if (state.currentSessionId === id) newChat();
+    function deriveTitle(text, attachments) {
+      const clean = (text || "").replace(/\s+/g, " ").trim();
+      if (clean) return clean.length > 36 ? clean.slice(0, 36) + "…" : clean;
+      if (attachments?.length) return `File: ${attachments[0].name}`;
+      return "Untitled Chat";
     }
 
-    function saveCurrentSessionToHistory(firstText = "", firstAtts = []) {
+    function saveCurrentSessionToHistory(firstUserText = "", firstAttachments = []) {
       if (!state.history.length) return;
       const now = Date.now();
-      let s = state.sessions.find(x => x.id === state.currentSessionId);
-      if (!s) {
-        s = { id: "chat_" + now, title: (firstText || firstAtts[0]?.name || "Chat").slice(0, 36), createdAt: now, updatedAt: now, expiresAt: now + THIRTY_DAYS_MS, pinned: false, history: [] };
-        state.currentSessionId = s.id;
-        state.sessions.unshift(s);
+      let session = state.sessions.find(s => s.id === state.currentSessionId);
+      if (!session) {
+        session = { id: "chat_" + now, title: deriveTitle(firstUserText, firstAttachments), createdAt: now, updatedAt: now, expiresAt: now + THIRTY_DAYS_MS, pinned: false, history: [] };
+        state.currentSessionId = session.id;
+        state.sessions.unshift(session);
       } else {
-        s.updatedAt = now;
-        state.sessions = [s, ...state.sessions.filter(x => x.id !== s.id)];
+        session.updatedAt = now;
+        if (!session.pinned) session.expiresAt = now + THIRTY_DAYS_MS;
+        state.sessions = [session, ...state.sessions.filter(s => s.id !== session.id)];
       }
-      s.history = state.history.map(m => ({ ...m }));
+      session.history = state.history.map(m => ({ ...m }));
       persistSessions();
     }
 
@@ -731,12 +1109,175 @@
       renderChatList();
     }
 
-    function newChat() {
+    function toggleAutoSave() { state.autoSave = document.getElementById("autosave-toggle").checked; localStorage.setItem(pKey("autosave"), String(state.autoSave)); }
+    function toggleChatBackup() { state.chatBackup = document.getElementById("chat-backup-toggle").checked; localStorage.setItem(pKey("chat_backup"), String(state.chatBackup)); }
+
+    async function selectProfile(profileId) {
+      loadProfileState(profileId);
       clearSelection(); clearReplyTarget();
-      state.currentSessionId = null; state.history = [];
-      document.getElementById("messages").innerHTML = "";
-      renderChatList();
-      addBubble("assistant", `Hey **${state.name}**, ready when you are.`, [], 0);
+      const badge = document.getElementById("profile-badge");
+      badge.textContent = state.name;
+      badge.className = "badge" + (profileId === "alee" ? " alee" : "");
+      document.getElementById("mem-filename").textContent = state.ghFile;
+      document.getElementById("autosave-toggle").checked = state.autoSave;
+      document.getElementById("chat-backup-toggle").checked = state.chatBackup;
+      renderMemory(); renderChatList(); renderShortlist();
+      if (state.sessions.length) loadSession(state.sessions[0].id); else newChat();
+      if (state.ghToken && state.ghUser && state.ghRepo) await syncMemoryFromGitHub();
+      checkExpiringSessions();
+    }
+
+    function updateModelList() {
+      const p = document.getElementById("provider").value;
+      document.getElementById("model").innerHTML = MODELS[p].map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+    }
+    function renderMemory() { document.getElementById("memory-preview").textContent = state.memory; }
+    function setStatus(level, text) {
+      document.getElementById("sync-dot").className = "dot " + (level || "");
+      document.getElementById("sync-text").textContent = text;
+    }
+
+    function openSettings() {
+      document.getElementById("cfg-name").value = state.name;
+      const pinInput = document.getElementById("cfg-pin"); pinInput.value = ""; pinInput.disabled = !state.isAdmin;
+      for (const [id, val] of [["cfg-gemini",state.geminiKey],["cfg-openrouter",state.openrouterKey],["cfg-groq",state.groqKey],["cfg-adzuna-id",state.adzunaAppId],["cfg-adzuna-key",state.adzunaAppKey],["cfg-gh-user",state.ghUser],["cfg-gh-repo",state.ghRepo],["cfg-gh-file",state.ghFile],["cfg-gh-token",state.ghToken],["cfg-persona",state.persona]]) {
+        document.getElementById(id).value = val || "";
+      }
+      document.getElementById("modal-backdrop").style.display = "flex";
+    }
+    function closeSettings() { document.getElementById("modal-backdrop").style.display = "none"; }
+
+    async function saveSettings() {
+      const prevGemini = state.geminiKey;
+      const newPin = document.getElementById("cfg-pin").value.trim();
+      if (newPin && state.isAdmin && /^\d{4,}$/.test(newPin)) {
+        state.pinHash = await hashPin(newPin);
+        localStorage.setItem(pKey("pin_hash"), state.pinHash);
+      }
+      state.name = document.getElementById("cfg-name").value.trim() || PROFILE_DEFAULTS[currentProfile].name;
+      state.geminiKey = document.getElementById("cfg-gemini").value.trim();
+      state.openrouterKey = document.getElementById("cfg-openrouter").value.trim();
+      state.groqKey = document.getElementById("cfg-groq").value.trim();
+      state.adzunaAppId = document.getElementById("cfg-adzuna-id").value.trim();
+      state.adzunaAppKey = document.getElementById("cfg-adzuna-key").value.trim();
+      state.ghUser = document.getElementById("cfg-gh-user").value.trim();
+      state.ghRepo = document.getElementById("cfg-gh-repo").value.trim();
+      state.ghFile = document.getElementById("cfg-gh-file").value.trim() || PROFILE_DEFAULTS[currentProfile].file;
+      state.ghToken = document.getElementById("cfg-gh-token").value.trim();
+      const rawP = document.getElementById("cfg-persona").value.trim() || PROFILE_DEFAULTS[currentProfile].persona;
+      state.persona = rawP.includes("STRICT IDENTITY RULE:") ? rawP : (rawP + STRICT_IDENTITY_RULE);
+      if (state.geminiKey !== prevGemini) clearGeminiCooldown();
+      for (const [k, v] of [["name",state.name],["gemini",state.geminiKey],["openrouter",state.openrouterKey],["groq",state.groqKey],["adzuna_id",state.adzunaAppId],["adzuna_key",state.adzunaAppKey],["gh_user",state.ghUser],["gh_repo",state.ghRepo],["gh_file",state.ghFile],["gh_token",state.ghToken],["persona",state.persona]]) {
+        localStorage.setItem(pKey(k), v);
+      }
+      closeSettings();
+      await pushMemoryToGitHub(`Save config for ${state.ghFile}`);
+    }
+
+    async function syncMemoryFromGitHub() {
+      if (!state.ghToken || !state.ghUser || !state.ghRepo) return;
+      const res = await fetch(`https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`, {
+        headers: { "Authorization": `Bearer ${state.ghToken}`, "Accept": "application/vnd.github+json" }
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      state.memorySha = d.sha;
+      const { cleanMemory, parsedCfg } = extractConfigFromMarkdown(decodeB64(d.content));
+      state.memory = cleanMemory; applyConfigToState(parsedCfg); applyThemeMode(state.themeMode); renderMemory();
+      setStatus("ok", `Loaded ${state.ghFile}`);
+    }
+
+    async function pushMemoryToGitHub(commitMsg = "Update memory") {
+      const fullMarkdown = embedConfigInMarkdown(state.memory, buildConfigPayload());
+      localStorage.setItem(pKey("memory"), fullMarkdown);
+      renderMemory();
+      if (!state.ghToken || !state.ghUser || !state.ghRepo) return setStatus("warn", "Saved locally");
+      const body = { message: commitMsg, content: encodeB64(fullMarkdown) };
+      if (state.memorySha) body.sha = state.memorySha;
+      const res = await fetch(`https://api.github.com/repos/${state.ghUser}/${state.ghRepo}/contents/${state.ghFile}`, {
+        method: "PUT",
+        headers: { "Authorization": `Bearer ${state.ghToken}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) { const d = await res.json(); state.memorySha = d.content.sha; setStatus("ok", `Saved ${state.ghFile}`); }
+    }
+
+    /* Switch Profile */
+    function syncSwitchPinLabels() {
+      const target = document.getElementById("switch-target").value;
+      const unlocked = document.getElementById("switch-extra-mode").value === "unlocked";
+      const p1 = document.getElementById("switch-pin-1"), p2 = document.getElementById("switch-pin-2");
+      document.getElementById("switch-hint").textContent = unlocked ? "Session unlocked: switches directly." : "Enter the opposite person's code.";
+      p1.disabled = unlocked || target !== "erik";
+      p2.disabled = unlocked || target !== "alee";
+    }
+    function openSwitchProfile() {
+      document.getElementById("switch-error").textContent = "";
+      document.getElementById("switch-pin-1").value = "";
+      document.getElementById("switch-pin-2").value = "";
+      document.getElementById("switch-target").value = currentProfile === "erik" ? "alee" : "erik";
+      document.getElementById("switch-backdrop").style.display = "flex";
+      syncSwitchPinLabels();
+    }
+    function closeSwitchProfile() { document.getElementById("switch-backdrop").style.display = "none"; }
+    function handleSwitchKey(e) { if (e.key === "Enter") { e.preventDefault(); confirmSwitchProfile(); } }
+    async function confirmSwitchProfile() {
+      const targetId = document.getElementById("switch-target").value;
+      if (document.getElementById("switch-extra-mode").value === "require_code") {
+        const pin = (targetId === "erik" ? document.getElementById("switch-pin-1") : document.getElementById("switch-pin-2")).value.trim();
+        const stored = await getStoredPinHashForProfile(targetId);
+        if (!stored || (await hashPin(pin)) !== stored) return (document.getElementById("switch-error").textContent = "Invalid code.");
+      }
+      closeSwitchProfile();
+      await selectProfile(targetId);
+    }
+
+    /* Attachments */
+    function readFileAsDataUrl(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+    function readFileAsText(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(file); }); }
+    async function extractPdfText(file) {
+      try {
+        if (!window.pdfjsLib) return "";
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const pages = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const p = await pdf.getPage(i);
+          const c = await p.getTextContent();
+          pages.push(c.items.map(it => it.str).join(" "));
+        }
+        return pages.join("\n\n").trim();
+      } catch (_) { return ""; }
+    }
+    async function addFilesToStage(fileList) {
+      for (const file of Array.from(fileList)) {
+        const isImage = file.type.startsWith("image/");
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        const isVideo = file.type.startsWith("video/");
+        if (isVideo || file.size > MAX_INLINE_BYTES) {
+          stagedAttachments.push({ kind: isVideo ? "video" : "large-file", name: file.name, largeFile: true, text: `[Large file: ${file.name}]` });
+        } else if (isImage || isPdf) {
+          const dataUrl = await readFileAsDataUrl(file);
+          const extractedPdf = isPdf ? await extractPdfText(file) : "";
+          stagedAttachments.push({ kind: isImage ? "image" : "pdf", name: file.name, mimeType: isPdf ? "application/pdf" : (file.type || "image/png"), base64: dataUrl.split(",")[1] || "", dataUrl, text: extractedPdf.slice(0, 120000) });
+        } else {
+          stagedAttachments.push({ kind: "text", name: file.name, text: (await readFileAsText(file)).slice(0, 120000) });
+        }
+      }
+      renderStagedFiles();
+    }
+    async function handleFileSelect(e) { if (e.target.files?.length) { await addFilesToStage(e.target.files); e.target.value = ""; } }
+    async function handlePaste(e) {
+      const imgs = [];
+      for (const it of (e.clipboardData?.items || [])) { if (it.kind === "file" && it.type.startsWith("image/")) { const f = it.getAsFile(); if (f) imgs.push(f); } }
+      if (imgs.length) await addFilesToStage(imgs);
+    }
+    function removeStaged(i) { stagedAttachments.splice(i, 1); renderStagedFiles(); }
+    function renderStagedFiles() {
+      const el = document.getElementById("staged-files");
+      if (!stagedAttachments.length) { el.style.display = "none"; el.innerHTML = ""; return; }
+      el.style.display = "flex";
+      el.innerHTML = stagedAttachments.map((a, i) => `<div class="staged-chip">${a.kind === "image" && a.dataUrl ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />` : ""}<span>${escapeHtml(a.name)}</span><button type="button" class="remove-chip" onclick="removeStaged(${i})">✕</button></div>`).join("");
     }
 
     /* WhatsApp-style Selection & Top Action Bar */
@@ -746,27 +1287,22 @@
       updateSelectionBar();
       rerenderMessages();
     }
-
     function clearSelection() {
       selectedIndices.clear();
       updateSelectionBar();
       rerenderMessages();
     }
-
     function updateSelectionBar() {
       const bar = document.getElementById("selection-bar");
       const count = selectedIndices.size;
       document.body.classList.toggle("selecting", count > 0);
       bar.classList.toggle("active", count > 0);
       document.getElementById("selection-count").textContent = `${count} selected`;
-      // Reply in top bar is enabled for single selection (and merges context if needed)
       document.getElementById("sel-reply-btn").style.display = count >= 1 ? "inline-block" : "none";
     }
-
     function getSelectedMessages() {
       return Array.from(selectedIndices).sort((a, b) => a - b).map(i => state.history[i]).filter(Boolean);
     }
-
     function copySelected() {
       const chosen = getSelectedMessages();
       if (!chosen.length) return;
@@ -774,7 +1310,6 @@
       navigator.clipboard?.writeText(text).catch(() => {});
       clearSelection();
     }
-
     function deleteSelected() {
       if (!selectedIndices.size) return;
       state.history = state.history.filter((_, idx) => !selectedIndices.has(idx));
@@ -783,7 +1318,6 @@
       updateSelectionBar();
       rerenderMessages();
     }
-
     function replyToSelected() {
       const chosen = getSelectedMessages();
       if (!chosen.length) return;
@@ -795,7 +1329,6 @@
       clearSelection();
       document.getElementById("prompt").focus();
     }
-
     function clearReplyTarget() {
       activeReply = null;
       document.getElementById("reply-bar").style.display = "none";
@@ -826,7 +1359,7 @@
       div.appendChild(tick);
 
       const quoteHtml = replyTo ? `<div class="reply-quote">↩ ${escapeHtml(replyTo.snippet)}</div>` : "";
-      const attHtml = attachments?.length ? `<div class="msg-attachments">` + attachments.map(a => a.kind === "image" && a.dataUrl ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />` : `<span class="file-pill">📄 ${escapeHtml(a.name)}</span>`).join("") + `</div>` : "";
+      const attHtml = attachments?.length ? `<div class="msg-attachments">` + attachments.map(a => a.kind === "image" && a.dataUrl ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />` : `<span class="file-pill">${a.kind === "video" ? "🎬" : "📄"} ${escapeHtml(a.name)}</span>`).join("") + `</div>` : "";
       const bodyHtml = role === "assistant" ? marked.parse(text || "") : (text ? escapeHtml(text).replace(/\n/g, "<br>") : "");
       const body = document.createElement("div");
       body.className = "msg-body";
@@ -844,46 +1377,36 @@
       document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
     }
 
-    /* Attachments & Send */
-    function readFileAsDataUrl(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
-    function readFileAsText(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); }); }
-    async function addFilesToStage(files) {
-      for (const file of Array.from(files)) {
-        const isImage = file.type.startsWith("image/");
-        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-        if (isImage || isPdf) {
-          const dataUrl = await readFileAsDataUrl(file);
-          stagedAttachments.push({ kind: isImage ? "image" : "pdf", name: file.name, mimeType: isPdf ? "application/pdf" : (file.type || "image/png"), base64: dataUrl.split(",")[1] || "", dataUrl });
-        } else {
-          stagedAttachments.push({ kind: "text", name: file.name, text: (await readFileAsText(file)).slice(0, 120000) });
-        }
-      }
-      renderStagedFiles();
+    function newChat() {
+      clearSelection(); clearReplyTarget();
+      state.currentSessionId = null; state.history = [];
+      document.getElementById("messages").innerHTML = "";
+      renderChatList();
+      addBubble("assistant", `Hey **${state.name}**, ready when you are.`, [], 0);
     }
-    async function handleFileSelect(e) { if (e.target.files?.length) { await addFilesToStage(e.target.files); e.target.value = ""; } }
-    async function handlePaste(e) {
-      const imgs = [];
-      for (const it of (e.clipboardData?.items || [])) { if (it.kind === "file" && it.type.startsWith("image/")) { const f = it.getAsFile(); if (f) imgs.push(f); } }
-      if (imgs.length) await addFilesToStage(imgs);
-    }
-    function renderStagedFiles() {
-      const el = document.getElementById("staged-files");
-      if (!stagedAttachments.length) { el.style.display = "none"; el.innerHTML = ""; return; }
-      el.style.display = "flex";
-      el.innerHTML = stagedAttachments.map((a, i) => `<div class="staged-chip"><span>${escapeHtml(a.name)}</span><button type="button" class="remove-chip" onclick="stagedAttachments.splice(${i},1);renderStagedFiles();">✕</button></div>`).join("");
-    }
-
     function handleKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
 
+    /* Routing & LLM Calls */
+    function estimateTotalChars(msgs) {
+      return msgs.reduce((sum, m) => sum + (m.content || "").length + (m.replyTo?.snippet || "").length + (m.attachments || []).reduce((a, x) => a + (x.text || "").length, 0), 0);
+    }
+    function hasBinaryAttachment(msgs) {
+      const last = msgs[msgs.length - 1];
+      return Boolean(last?.attachments?.some(a => (a.kind === "image" || a.kind === "pdf") && a.base64));
+    }
     function formatOpenAiMessages(msgs, maxChars = 120000) {
       return msgs.map(m => {
-        const replyPrefix = m.replyTo ? `[Continuity Reply Context — directly answer in relation to: "${m.replyTo.snippet}"]\n` : "";
-        const extra = (m.attachments || []).map(a => `\n[File: ${a.name}]\n${(a.text || "").slice(0, maxChars)}`).join("");
-        return { role: m.role, content: (replyPrefix + (m.content || "") + extra).slice(0, maxChars) };
+        let extra = "";
+        if (m.attachments?.length) {
+          for (const a of m.attachments) extra += `\n\n[File: ${a.name}]\n${(a.text || "").slice(0, maxChars)}`;
+        }
+        const prefix = m.replyTo ? `[Continuity Reply Context — directly answer in relation to: "${m.replyTo.snippet}"]\n` : "";
+        return { role: m.role, content: (prefix + (m.content || "") + extra).slice(0, maxChars) };
       });
     }
 
     async function callGroqSingle(msgs, modelId = "openai/gpt-oss-120b") {
+      if (!state.groqKey) throw new Error("Missing Groq API Key.");
       const sys = `You are Hail Mary for ${state.name}.${STRICT_IDENTITY_RULE}\n${(state.memory || "").slice(0, 3500)}`;
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -892,21 +1415,24 @@
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error?.message || `Groq HTTP ${res.status}`);
-      return d.choices?.[0]?.message?.content || "";
+      return d.choices?.[0]?.message?.content || "(Empty response)";
     }
 
     async function callOpenRouterSingle(msgs, modelId = "nvidia/nemotron-3-ultra-550b-a55b:free") {
+      if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key.");
+      const sys = `${state.persona}\n\n${state.memory}`;
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { "Authorization": `Bearer ${state.openrouterKey}`, "Content-Type": "application/json", "HTTP-Referer": window.location.origin, "X-Title": "Hail Mary" },
-        body: JSON.stringify({ model: modelId, messages: [{ role: "system", content: `${state.persona}\n${state.memory}` }, ...formatOpenAiMessages(msgs)] })
+        body: JSON.stringify({ model: modelId, messages: [{ role: "system", content: sys }, ...formatOpenAiMessages(msgs)] })
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error?.message || `OpenRouter HTTP ${res.status}`);
-      return d.choices?.[0]?.message?.content || "";
+      return d.choices?.[0]?.message?.content || "(Empty response)";
     }
 
     async function callGeminiSingle(msgs, modelId = "gemini-3.5-flash-lite") {
+      if (!state.geminiKey) throw new Error("Missing Gemini API Key.");
       const contents = msgs.map(m => {
         const parts = [];
         for (const a of (m.attachments || [])) {
@@ -920,91 +1446,151 @@
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: `${state.persona}\n${state.memory}` }] }, contents })
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: `${state.persona}\n\n${state.memory}` }] }, contents })
       });
       const d = await res.json();
-      if (!res.ok) throw new Error(d.error?.message || `Gemini HTTP ${res.status}`);
-      return d.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      if (!res.ok) {
+        const msg = d.error?.message || `Gemini HTTP ${res.status}`;
+        if (res.status === 429 || /quota|rate limit/i.test(msg)) tripGeminiCooldown();
+        throw new Error(msg);
+      }
+      clearGeminiCooldown();
+      return d.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "(Empty response)";
     }
 
-    async function callLLM(msgs) {
+    async function callLLM(msgs, hasLargeOrVideo = false) {
       const provider = document.getElementById("provider").value;
       const model = document.getElementById("model").value;
-      const totalChars = msgs.reduce((s, m) => s + (m.content || "").length + (m.replyTo?.snippet || "").length, 0);
-      const hasMedia = Boolean(msgs[msgs.length - 1]?.attachments?.some(a => a.base64));
-      if (provider === "groq") return totalChars > GROQ_SAFE_CHAR_LIMIT && state.openrouterKey ? callOpenRouterSingle(msgs) : callGroqSingle(msgs, model);
-      if (provider === "openrouter") return callOpenRouterSingle(msgs, model);
-      if (provider === "gemini") return callGeminiSingle(msgs, model);
-      if (hasMedia && state.geminiKey) return callGeminiSingle(msgs, "gemini-3.5-flash-lite");
-      if (totalChars > GROQ_SAFE_CHAR_LIMIT && state.openrouterKey) return callOpenRouterSingle(msgs, "nvidia/nemotron-3-ultra-550b-a55b:free");
-      if (totalChars <= GROQ_SAFE_CHAR_LIMIT && state.groqKey) return callGroqSingle(msgs, "openai/gpt-oss-120b");
-      if (state.openrouterKey) return callOpenRouterSingle(msgs, "nvidia/nemotron-3-ultra-550b-a55b:free");
-      return callGeminiSingle(msgs, "gemini-3.5-flash-lite");
+      const totalChars = estimateTotalChars(msgs);
+      const geminiOk = Boolean(state.geminiKey) && !isGeminiInCooldown();
+
+      if (provider === "groq") {
+        if (totalChars > GROQ_SAFE_CHAR_LIMIT && state.openrouterKey) {
+          setStatus("warn", "Large → OpenRouter (1M free)");
+          return callOpenRouterSingle(msgs, "nvidia/nemotron-3-ultra-550b-a55b:free");
+        }
+        setStatus("ok", `Groq (${model})`);
+        return callGroqSingle(msgs, model);
+      }
+      if (provider === "openrouter") { setStatus("ok", `OpenRouter (${model})`); return callOpenRouterSingle(msgs, model); }
+      if (provider === "gemini") { setStatus("ok", `Gemini (${model})`); return callGeminiSingle(msgs, model); }
+
+      if (hasBinaryAttachment(msgs) && geminiOk) { setStatus("ok", "Smart → Gemini"); return callGeminiSingle(msgs, "gemini-3.5-flash-lite"); }
+      if ((hasLargeOrVideo || totalChars > GROQ_SAFE_CHAR_LIMIT) && state.openrouterKey) { setStatus("ok", "Smart → OpenRouter (1M)"); return callOpenRouterSingle(msgs, "nvidia/nemotron-3-ultra-550b-a55b:free"); }
+      if (totalChars <= GROQ_SAFE_CHAR_LIMIT && state.groqKey) { setStatus("ok", "Smart → Groq"); return callGroqSingle(msgs, "openai/gpt-oss-120b"); }
+      if (geminiOk) { setStatus("ok", "Smart → Gemini"); return callGeminiSingle(msgs, "gemini-3.5-flash-lite"); }
+      if (state.openrouterKey) { setStatus("ok", "Smart → OpenRouter"); return callOpenRouterSingle(msgs, "nvidia/nemotron-3-ultra-550b-a55b:free"); }
+      throw new Error("No available API key.");
     }
 
     async function sendMessage() {
       const input = document.getElementById("prompt");
       const rawText = input.value.trim();
       if (!rawText && !stagedAttachments.length) return;
-      const atts = [...stagedAttachments];
+      const attachmentsForMsg = [...stagedAttachments];
       const replySnapshot = activeReply;
       stagedAttachments = []; renderStagedFiles(); clearReplyTarget(); input.value = "";
 
-      state.history.push({ role: "user", content: rawText, attachments: atts, replyTo: replySnapshot });
-      saveCurrentSessionToHistory(rawText, atts);
+      state.history.push({ role: "user", content: rawText, attachments: attachmentsForMsg, replyTo: replySnapshot });
+      saveCurrentSessionToHistory(rawText, attachmentsForMsg);
       rerenderMessages();
 
       const btn = document.getElementById("send-btn"); btn.disabled = true;
       const thinking = addBubble("assistant", "_Thinking..._", [], state.history.length);
       try {
-        const reply = await callLLM(state.history);
+        const reply = await callLLM(state.history, attachmentsForMsg.some(a => a.largeFile || a.kind === "video"));
         state.history.push({ role: "assistant", content: reply });
-        saveCurrentSessionToHistory(rawText, atts);
+        saveCurrentSessionToHistory(rawText, attachmentsForMsg);
         updateAssistantBubble(thinking, reply);
+        if (state.autoSave && /keep in mind|save this|remember/i.test(rawText)) distillMemory(true);
       } catch (err) {
         updateAssistantBubble(thinking, `<span style="color:var(--red);">Error: ${escapeHtml(err.message)}</span>`);
+        setStatus("err", err.message);
       } finally { btn.disabled = false; }
     }
 
-    /* Modals & Settings */
-    function openSettings() {
-      document.getElementById("modal-title").textContent = `${state.name} — Configuration`;
-      for (const [id, val] of [["cfg-name",state.name],["cfg-gemini",state.geminiKey],["cfg-openrouter",state.openrouterKey],["cfg-groq",state.groqKey],["cfg-adzuna-id",state.adzunaAppId],["cfg-adzuna-key",state.adzunaAppKey],["cfg-gh-user",state.ghUser],["cfg-gh-repo",state.ghRepo],["cfg-gh-file",state.ghFile],["cfg-gh-token",state.ghToken],["cfg-persona",state.persona]]) {
-        document.getElementById(id).value = val || "";
-      }
-      document.getElementById("modal-backdrop").style.display = "flex";
+    async function distillMemory(silent = false) {
+      if (state.history.length < 2 || isDistilling) return;
+      isDistilling = true;
+      try {
+        const prompt = [...state.history.slice(-6), { role: "user", content: MEMORY_DISTILL_INSTRUCTIONS }];
+        const updated = state.openrouterKey ? await callOpenRouterSingle(prompt) : (state.geminiKey ? await callGeminiSingle(prompt) : await callGroqSingle(prompt));
+        state.memory = extractConfigFromMarkdown(updated.replace(/^```markdown\n?|```$/g, "").trim()).cleanMemory;
+        await pushMemoryToGitHub(`Update ${state.ghFile}`);
+        if (!silent) addBubble("assistant", `✅ Saved to \`${state.ghFile}\`.`, [], state.history.length);
+      } catch (err) { setStatus("err", err.message); } finally { isDistilling = false; }
     }
-    function closeSettings() { document.getElementById("modal-backdrop").style.display = "none"; }
-    async function saveSettings() {
-      state.name = document.getElementById("cfg-name").value.trim() || state.name;
-      state.geminiKey = document.getElementById("cfg-gemini").value.trim();
-      state.openrouterKey = document.getElementById("cfg-openrouter").value.trim();
-      state.groqKey = document.getElementById("cfg-groq").value.trim();
-      state.adzunaAppId = document.getElementById("cfg-adzuna-id").value.trim();
-      state.adzunaAppKey = document.getElementById("cfg-adzuna-key").value.trim();
-      state.ghUser = document.getElementById("cfg-gh-user").value.trim();
-      state.ghRepo = document.getElementById("cfg-gh-repo").value.trim();
-      state.ghFile = document.getElementById("cfg-gh-file").value.trim() || state.ghFile;
-      state.ghToken = document.getElementById("cfg-gh-token").value.trim();
-      state.persona = document.getElementById("cfg-persona").value.trim() || state.persona;
-      for (const [k, v] of [["name",state.name],["gemini",state.geminiKey],["openrouter",state.openrouterKey],["groq",state.groqKey],["adzuna_id",state.adzunaAppId],["adzuna_key",state.adzunaAppKey],["gh_user",state.ghUser],["gh_repo",state.ghRepo],["gh_file",state.ghFile],["gh_token",state.ghToken],["persona",state.persona]]) {
-        localStorage.setItem(pKey(k), v);
-      }
-      closeSettings();
-    }
-    function openSwitchProfile() { document.getElementById("switch-target").value = currentProfile === "erik" ? "alee" : "erik"; document.getElementById("switch-backdrop").style.display = "flex"; }
-    function closeSwitchProfile() { document.getElementById("switch-backdrop").style.display = "none"; }
-    async function confirmSwitchProfile() { const t = document.getElementById("switch-target").value; closeSwitchProfile(); await selectProfile(t); }
-    function openJobFinder() { document.getElementById("jobs-profile-label").textContent = state.name; document.getElementById("jobs-backdrop").style.display = "flex"; }
+
+    /* Full Dual-Track Jobs Hub */
+    function openJobFinder() { document.getElementById("jobs-profile-label").textContent = state.name; document.getElementById("hub-greeting").textContent = `Hi ${state.name} — 50%+ match batches of 10 across Track 1 (Good-Salary & Bridge) and Track 2 (Ocean, GIS, Law & PhDs).`; renderShortlist(); document.getElementById("jobs-backdrop").style.display = "flex"; }
     function closeJobFinder() { document.getElementById("jobs-backdrop").style.display = "none"; }
-    async function searchAdzunaJobs() {
-      if (!state.adzunaAppId || !state.adzunaAppKey) return (document.getElementById("adzuna-status").textContent = "Add Adzuna keys in Settings.");
-      const c = document.getElementById("job-country").value, q = document.getElementById("job-query").value.trim(), w = document.getElementById("job-where").value.trim();
-      const res = await fetch(`https://api.adzuna.com/v1/api/jobs/${c}/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=15&what_or=${encodeURIComponent(q)}${w ? `&where=${encodeURIComponent(w)}` : ""}`);
-      const d = await res.json();
-      document.getElementById("adzuna-results").innerHTML = (d.results || []).map(j => `<div class="job-card"><strong>${escapeHtml(j.title || "Role")}</strong><span>${escapeHtml(j.company?.display_name || "")}</span></div>`).join("");
+    function switchJobTab(tab) {
+      for (const t of ["search","shortlist","portals","paste"]) {
+        document.getElementById("job-tab-" + t).style.display = t === tab ? "flex" : "none";
+        document.getElementById("tab-btn-" + t).classList.toggle("active", t === tab);
+      }
+      if (tab === "shortlist") renderShortlist();
     }
-    async function distillMemory() {}
+    function onJobCountryChange() { const m = COUNTRY_META[document.getElementById("job-country").value] || COUNTRY_META.gb; document.getElementById("job-where").placeholder = `City or blank for ${m.name}`; }
+    function applySearchPreset(k) { const p = SEARCH_PRESETS[k]; if (!p) return; document.getElementById("job-query").value = p.query; if (p.clearWhere) document.getElementById("job-where").value = ""; searchAdzunaJobs(); }
+    function computeLocalJobMatch(job, queryText, countryCode) {
+      const words = (queryText || "").toLowerCase().split(/\s+/).filter(w => w.length >= 3);
+      const hay = `${job.title || ""} ${job.description || ""}`.toLowerCase();
+      let score = 52;
+      for (const w of words) score += hay.includes(w) ? 8 : 0;
+      return { score: Math.min(96, score), visaTag: (COUNTRY_META[countryCode] || COUNTRY_META.gb).name, whyFit: "Matches your search terms." };
+    }
+    async function searchAdzunaJobs() {
+      if (!state.adzunaAppId || !state.adzunaAppKey) { document.getElementById("adzuna-status").textContent = "Add Adzuna API keys in Settings first."; return; }
+      const code = document.getElementById("job-country").value || "gb";
+      const q = document.getElementById("job-query").value.trim() || "Support Worker";
+      const where = document.getElementById("job-where").value.trim();
+      const minSal = Number(document.getElementById("job-min-salary").value || "0");
+      const sort = document.getElementById("job-sort").value || "relevance";
+      let url = `https://api.adzuna.com/v1/api/jobs/${code}/search/1?app_id=${encodeURIComponent(state.adzunaAppId)}&app_key=${encodeURIComponent(state.adzunaAppKey)}&results_per_page=50&what_or=${encodeURIComponent(q)}`;
+      if (where) url += `&where=${encodeURIComponent(where)}`;
+      if (minSal > 0) url += `&salary_min=${minSal}`;
+      if (sort === "salary" || sort === "date") url += `&sort_by=${sort}`;
+      const res = await fetch(url); const data = await res.json();
+      lastAdzunaCountry = code;
+      scoredQualifyingJobs = (data.results || []).map(job => ({ job, ...computeLocalJobMatch(job, q, code) })).filter(x => x.score >= MATCH_CUTOFF).sort((a,b) => b.score - a.score);
+      visibleBatchCount = BATCH_SIZE;
+      document.getElementById("adzuna-status").textContent = `Found ${scoredQualifyingJobs.length} options (50%+).`;
+      renderScoredJobsBatch();
+    }
+    function renderScoredJobsBatch() {
+      const meta = COUNTRY_META[lastAdzunaCountry] || COUNTRY_META.gb;
+      const slice = scoredQualifyingJobs.slice(0, visibleBatchCount);
+      document.getElementById("adzuna-results").innerHTML = slice.map((item, i) => {
+        const sal = item.job.salary_min ? `<span class="salary-pill">${meta.currency}${Math.round(item.job.salary_min).toLocaleString()}+</span>` : "";
+        const desc = (item.job.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
+        return `<div class="job-card"><div class="job-card-top"><div class="job-card-title">${escapeHtml(item.job.title || "Role")}</div><span class="match-pill ${item.score >= 70 ? "match-high" : "match-mid"}">${item.score}%</span></div><div class="job-card-meta"><span>${escapeHtml(item.job.company?.display_name || meta.name)}</span>${sal}<span class="visa-tag">${escapeHtml(item.visaTag)}</span></div><div class="job-fit-note">${escapeHtml(item.whyFit)}</div><div class="job-card-snippet">${escapeHtml(desc)}</div><div class="job-card-actions"><button class="primary" onclick="evaluateScoredJob(${i})">✨ Prepare Application</button><button onclick="shortlistScoredJob(${i})">⭐ Shortlist</button>${item.job.redirect_url ? `<a class="portal-link" style="padding:5px 9px;" href="${escapeHtml(item.job.redirect_url)}" target="_blank" rel="noopener"><strong>Apply ↗</strong></a>` : ""}</div></div>`;
+      }).join("");
+      const rem = scoredQualifyingJobs.length - slice.length;
+      document.getElementById("funnel-footer").innerHTML = rem > 0 ? `<button class="primary" onclick="visibleBatchCount += BATCH_SIZE; renderScoredJobsBatch();">Show Next ${Math.min(BATCH_SIZE, rem)}</button>` : "";
+    }
+    function shortlistScoredJob(i) {
+      const it = scoredQualifyingJobs[i]; if (!it) return;
+      state.shortlist = [{ id: "sl_" + Date.now(), title: it.job.title, company: it.job.company?.display_name || "", score: it.score, visaTag: it.visaTag }, ...(state.shortlist || [])].slice(0, 30);
+      localStorage.setItem(pKey("shortlist"), JSON.stringify(state.shortlist)); renderShortlist();
+    }
+    function renderShortlist() {
+      const list = state.shortlist || [];
+      document.getElementById("shortlist-count").textContent = list.length;
+      document.getElementById("shortlist-results").innerHTML = list.map(x => `<div class="job-card"><div class="job-card-title">${escapeHtml(x.title)}</div><div class="job-card-meta">${escapeHtml(x.company)} · ${x.score}% · ${escapeHtml(x.visaTag || "")}</div></div>`).join("");
+    }
+    async function evaluateScoredJob(i) {
+      const it = scoredQualifyingJobs[i]; if (!it) return;
+      closeJobFinder();
+      document.getElementById("prompt").value = `Prepare an application pack for: ${it.job.title}\n\n${(it.job.description || "").replace(/<[^>]+>/g, " ").slice(0, 1200)}`;
+      await sendMessage();
+    }
+    async function runPastedJobAction(mode) {
+      const txt = document.getElementById("paste-job-text").value.trim(); if (!txt) return;
+      closeJobFinder();
+      document.getElementById("prompt").value = `[${mode}] ${document.getElementById("paste-job-title").value} (${document.getElementById("paste-job-org").value})\n\n${txt}`;
+      await sendMessage();
+    }
 
     applyThemeMode(localStorage.getItem("hm_global_theme_mode") || "dark");
     updateModelList();
