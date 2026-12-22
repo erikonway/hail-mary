@@ -1419,7 +1419,7 @@ STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, o
       return d.choices?.[0]?.message?.content || "(Empty response)";
     }
 
-    async function callOpenRouterSingle(msgs, modelId = "nvidia/nemotron-3-ultra-550b-a55b:free") {
+    async function callOpenRouterSingle(msgs, modelId = "openrouter/free") {
       if (!state.openrouterKey) throw new Error("Missing OpenRouter API Key.");
       const sys = `${state.persona}\n\n${state.memory}`;
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
