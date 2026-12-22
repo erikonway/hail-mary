@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:,">
   <title>Hail Mary</title>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0d1117;
@@ -1238,6 +1237,15 @@ STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, o
     function readFileAsText(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(file); }); }
     async function extractPdfText(file) {
       try {
+        if (!window.pdfjsLib) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+            script.onload = resolve;
+            script.onerror = () => reject(new Error("PDF support could not be loaded."));
+            document.head.appendChild(script);
+          });
+        }
         if (!window.pdfjsLib) return "";
         pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
         const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -1249,6 +1257,19 @@ STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, o
         }
         return pages.join("\n\n").trim();
       } catch (_) { return ""; }
+    }
+
+    function renderMarkdown(text) {
+      if (window.marked?.parse) return marked.parse(text || "");
+      const escaped = escapeHtml(text || "").replace(/\r\n?/g, "\n");
+      const blocks = escaped.split(/\n{2,}/);
+      return blocks.map(block => {
+        if (/^(?:[-*] ){1}/.test(block)) {
+          const items = block.split("\n").filter(line => /^[-*] /.test(line));
+          return `<ul>${items.map(line => `<li>${line.replace(/^[-*] /, "")}</li>`).join("")}</ul>`;
+        }
+        return `<p>${block.replace(/\n/g, "<br>")}</p>`;
+      }).join("");
     }
     async function addFilesToStage(fileList) {
       for (const file of Array.from(fileList)) {
@@ -1361,7 +1382,7 @@ STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, o
 
       const quoteHtml = replyTo ? `<div class="reply-quote">↩ ${escapeHtml(replyTo.snippet)}</div>` : "";
       const attHtml = attachments?.length ? `<div class="msg-attachments">` + attachments.map(a => a.kind === "image" && a.dataUrl ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" />` : `<span class="file-pill">${a.kind === "video" ? "🎬" : "📄"} ${escapeHtml(a.name)}</span>`).join("") + `</div>` : "";
-      const bodyHtml = role === "assistant" ? marked.parse(text || "") : (text ? escapeHtml(text).replace(/\n/g, "<br>") : "");
+      const bodyHtml = role === "assistant" ? renderMarkdown(text) : (text ? escapeHtml(text).replace(/\n/g, "<br>") : "");
       const body = document.createElement("div");
       body.className = "msg-body";
       body.innerHTML = quoteHtml + attHtml + bodyHtml;
@@ -1374,7 +1395,7 @@ STRICT IDENTITY RULE: You do NOT have access to public profiles, social media, o
 
     function updateAssistantBubble(div, markdownText) {
       const body = div.querySelector(".msg-body");
-      if (body) body.innerHTML = marked.parse(markdownText);
+      if (body) body.innerHTML = renderMarkdown(markdownText);
       document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
     }
 
